@@ -7435,4 +7435,31 @@ final class ChorusTests: XCTestCase {
     }
     #endif
 
+    func testAppPresenceModeFlagsMatchDockAndMenuBar() {
+        XCTAssertTrue(AppPresenceMode.dock.showsInDock)
+        XCTAssertFalse(AppPresenceMode.dock.showsInMenuBar)
+
+        XCTAssertFalse(AppPresenceMode.menuBar.showsInDock)
+        XCTAssertTrue(AppPresenceMode.menuBar.showsInMenuBar)
+
+        XCTAssertTrue(AppPresenceMode.both.showsInDock)
+        XCTAssertTrue(AppPresenceMode.both.showsInMenuBar)
+    }
+
+    @MainActor
+    func testAppStateApplyPresenceModeUpdatesShowMenuBarExtra() {
+        let state = AppState()
+        state.applyPresenceMode(.dock)
+        XCTAssertFalse(state.showMenuBarExtra)
+
+        state.applyPresenceMode(.menuBar)
+        XCTAssertTrue(state.showMenuBarExtra)
+
+        state.applyPresenceMode(.both)
+        XCTAssertTrue(state.showMenuBarExtra)
+
+        state.applyPresenceMode(.dock)
+        XCTAssertFalse(state.showMenuBarExtra)
+    }
+
 }
