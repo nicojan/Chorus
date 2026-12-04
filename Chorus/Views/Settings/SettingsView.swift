@@ -117,7 +117,7 @@ struct GeneralSettingsView: View {
                     get: { prefs.appPresenceMode },
                     set: { mode in
                         ensurePrefs().appPresenceMode = mode
-                        presenceManager.apply(mode: mode)
+                        appState.applyPresenceMode(mode)
                         save("app presence mode")
                     }
                 )) {
