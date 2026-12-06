@@ -6,7 +6,34 @@ import AppKit
 final class ChorusAppDelegate: NSObject, NSApplicationDelegate {
     /// Set once the main window appears. Until then there are no pages to
     /// release, and a quit goes straight through.
-    weak var appState: AppState?
+    weak var appState: AppState? {
+        didSet { deliverPendingURLs() }
+    }
+
+    /// Links that came before the main window did, such as the
+    /// `chorus://activate` link that launched Chorus.
+    private var pendingURLs: [URL] = []
+
+    /// `chorus://activate?license=…`, from the license Worker's success page.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        pendingURLs += urls.filter { $0.scheme?.lowercased() == PlusActivation.scheme }
+        guard appState == nil, !pendingURLs.isEmpty else { return deliverPendingURLs() }
+        // A link that launched Chorus: the main window, whose appearance hands
+        // over `appState` and with it these links, may not be up yet.
+        DispatchQueue.main.async { Self.sendReopenEvent() }
+    }
+
+    private func deliverPendingURLs() {
+        guard let appState, !pendingURLs.isEmpty else { return }
+        let urls = pendingURLs
+        pendingURLs = []
+        for url in urls where appState.handlePlusURL(url) {
+            NSApp.activate()
+            if NSApp.windows.first(where: { $0.identifier?.rawValue == "main" })?.isVisible != true {
+                openMainWindow?()
+            }
+        }
+    }
 
     /// Opens the main window, from SwiftUI's `openWindow`. The main window
     /// sets it when it first appears.
@@ -40,16 +67,20 @@ final class ChorusAppDelegate: NSObject, NSApplicationDelegate {
               let flag = launch?.paramDescriptor(forKeyword: keyAEPropData),
               flag.typeCodeValue == loginItem || flag.enumCodeValue == loginItem
         else { return }
-        DispatchQueue.main.async {
-            let reopen = NSAppleEventDescriptor(
-                eventClass: AEEventClass(kCoreEventClass),
-                eventID: AEEventID(kAEReopenApplication),
-                targetDescriptor: NSAppleEventDescriptor.currentProcess(),
-                returnID: AEReturnID(kAutoGenerateReturnID),
-                transactionID: AETransactionID(kAnyTransactionID)
-            )
-            _ = try? reopen.sendEvent(options: [.noReply], timeout: 1)
-        }
+        DispatchQueue.main.async { Self.sendReopenEvent() }
+    }
+
+    /// The reopen event a Dock click sends; it opens the main window through
+    /// `applicationShouldHandleReopen`, or SwiftUI's own handling before then.
+    private static func sendReopenEvent() {
+        let reopen = NSAppleEventDescriptor(
+            eventClass: AEEventClass(kCoreEventClass),
+            eventID: AEEventID(kAEReopenApplication),
+            targetDescriptor: NSAppleEventDescriptor.currentProcess(),
+            returnID: AEReturnID(kAutoGenerateReturnID),
+            transactionID: AETransactionID(kAnyTransactionID)
+        )
+        _ = try? reopen.sendEvent(options: [.noReply], timeout: 1)
     }
 
     /// The handoff runs once. The second `terminate` it triggers, and any quit

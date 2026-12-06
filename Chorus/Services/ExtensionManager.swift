@@ -82,10 +82,27 @@ final class ExtensionManager {
 
     // MARK: - Launch
 
+    /// Whether extensions may run: false while Chorus Plus does not cover
+    /// extensions. Launch then runs none of them, and keeps every one.
+    @ObservationIgnored var mayRun: () -> Bool = { true }
+    /// Launch held the extensions back for Plus; `startHeldForPlus` runs them
+    /// once a trial starts or a license arrives.
+    private(set) var isHeldForPlus = false
+
+    func startHeldForPlus() async {
+        guard isHeldForPlus else { return }
+        await startEnabled()
+    }
+
     func startEnabled() async {
         // App-hosted tests build an AppState; they must not run the
         // developer's own extensions.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil || isTestLibrary else { return }
+        guard mayRun() else {
+            isHeldForPlus = records.contains(where: \.isEnabled)
+            return
+        }
+        isHeldForPlus = false
         for record in records where record.isEnabled {
             await start(record)
         }

@@ -32,6 +32,12 @@ final class AppState {
     let downloadCenter = DownloadCenter()
     /// The user's web extensions and the host that runs them.
     let extensions = ExtensionManager(library: WebExtensionLibrary(directory: ExtensionManager.defaultDirectory))
+    /// Which Chorus Plus features are open. Built as a stored property so the
+    /// founder check reads `chorus.lastRunAppVersion` before launch overwrites
+    /// it (`recordLaunchVersionAndCheckUpdate`).
+    let plus: Entitlements
+    /// The Plus sheet: which feature a gate asked for, and what it holds back.
+    let plusGate: PlusGate
 
     /// Navigation state (back/forward/loading) for the active service's web view,
     /// shared so the top tab bar can host the nav buttons.
@@ -422,6 +428,12 @@ final class AppState {
     }
 
     init() {
+        // First, while `chorus.lastRunAppVersion` still holds the previous
+        // launch's version: `recordLaunchVersionAndCheckUpdate` overwrites it
+        // further down, and the founder check reads it.
+        let plus = Entitlements.forLaunch()
+        self.plus = plus
+        self.plusGate = PlusGate(entitlements: plus)
         // The current shipping shape, pinned as an explicit `VersionedSchema`.
         // `loadContainer` opens it through `ChorusMigrationPlan`, so an older
         // store migrates through named, tested stages instead of inference. See
@@ -593,6 +605,7 @@ final class AppState {
         setupExternalLinkRouting()
         setupDownloads()
         setupExtensions()
+        setupPlus()
         setupMediaPermissions()
         setupTerminationRecording()
         let didSeedDefaults = seedDefaultDataIfNeeded()
@@ -881,6 +894,7 @@ final class AppState {
     func clearPromptsForQuit() {
         drainAllMediaRequests()
         presencePrompt = nil
+        plusGate.clear()
     }
 
     /// Denies, without remembering, and clears every queued prompt. Used when the app locks — a capture
@@ -3317,7 +3331,7 @@ final class AppState {
         }
     }
 
-    private static let lastRunVersionKey = "chorus.lastRunAppVersion"
+    private static let lastRunVersionKey = Entitlements.lastRunVersionKey
 
     /// Records the current app version and reports whether this launch follows an
     /// update (a different version ran last time). Used to refresh the icon caches

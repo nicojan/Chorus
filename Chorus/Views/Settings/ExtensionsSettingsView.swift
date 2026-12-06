@@ -37,6 +37,16 @@ struct ExtensionsSettingsView: View {
                 }
             }
 
+            if manager.isHeldForPlus, !appState.plus.isEntitled(.extensions) {
+                Section {
+                    HStack {
+                        Text("Your extensions are kept but not running. Extensions are part of Chorus Plus.")
+                        Spacer()
+                        Button("Get Extensions") { appState.withPlus(.extensions, in: .settings) {} }
+                    }
+                }
+            }
+
             Section {
                 if manager.records.isEmpty {
                     Text("No extensions yet.")
@@ -55,8 +65,12 @@ struct ExtensionsSettingsView: View {
 
             Section {
                 HStack {
-                    Button("Add Safari Extension\u{2026}") { sheet = .safariList }
-                    Button("Add from a Folder or File\u{2026}") { pickPackage() }
+                    Button("Add Safari Extension\u{2026}") {
+                        appState.withPlus(.extensions, in: .settings) { sheet = .safariList }
+                    }
+                    Button("Add from a Folder or File\u{2026}") {
+                        appState.withPlus(.extensions, in: .settings) { pickPackage() }
+                    }
                     if isWorking { ProgressView().controlSize(.small) }
                 }
             } footer: {
@@ -188,11 +202,22 @@ private struct ExtensionRow: View {
             Spacer()
             Toggle("On", isOn: Binding(
                 get: { record.isEnabled },
-                set: { value in Task { await manager.setEnabled(record.id, value) } }
+                set: { value in
+                    guard value else {
+                        Task { await manager.setEnabled(record.id, false) }
+                        return
+                    }
+                    appState.withPlus(.extensions, in: .settings) {
+                        Task { await manager.setEnabled(record.id, true) }
+                    }
+                }
             ))
             .labelsHidden()
             .toggleStyle(.switch)
             .controlSize(.small)
+            // Rebuilt when the Plus sheet comes and goes, so a refused switch
+            // does not stay on screen as On.
+            .id(appState.plusRequest?.id)
             Menu {
                 if hasOptions {
                     Button("Extension Settings\u{2026}") { openOptions() }

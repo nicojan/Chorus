@@ -13,6 +13,7 @@ struct AddServicePlacementPage: View {
     let spaceName: String
     /// A Mac app has no sign-in, so it only chooses where it shows.
     let isMacApp: Bool
+    @Environment(AppState.self) private var appState
     @Binding var showInEverySpace: Bool
     @Binding var keepSeparate: Bool
     /// The services already on the sign-in it would share, by name.
@@ -38,12 +39,21 @@ struct AddServicePlacementPage: View {
                 .fontWeight(.semibold)
 
             section("Show it") {
-                Picker("Show it", selection: $showInEverySpace) {
+                Picker("Show it", selection: Binding(
+                    get: { showInEverySpace },
+                    set: { everySpace in
+                        guard everySpace else { return showInEverySpace = false }
+                        appState.withPlus(.everySpace, in: .addService) { showInEverySpace = true }
+                    }
+                )) {
                     Text("In \(spaceName)").tag(false)
                     Text("In every space").tag(true)
                 }
                 .pickerStyle(.radioGroup)
                 .labelsHidden()
+                // Rebuilt when the Plus sheet comes and goes, so a refused
+                // "In every space" does not stay selected on screen.
+                .id(appState.plusRequest?.id)
             }
 
             if !isMacApp {

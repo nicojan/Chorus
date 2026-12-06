@@ -86,6 +86,29 @@ final class ExtensionManagerTests: XCTestCase {
         XCTAssertNotNil(manager.failures[gone.id], "Settings shows why it is not running")
     }
 
+    /// Without Plus for extensions, launch leaves every extension where it is
+    /// and runs none of them; the list and the files stay.
+    func testLaunchHoldsExtensionsBackWithoutPlus() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let library = WebExtensionLibrary(directory: root.appending(path: "Library", directoryHint: .isDirectory))
+        let gone = WebExtensionRecord(
+            source: .appExtension(path: root.appending(path: "Gone.app/Contents/PlugIns/Gone.appex").path),
+            name: "Gone", grantedPermissions: [], grantedMatchPatterns: []
+        )
+        try library.saveRecords([gone])
+        let manager = ExtensionManager(library: library, storageIdentifier: nil)
+        manager.mayRun = { false }
+        await manager.startEnabled()
+        XCTAssertNil(manager.failures[gone.id], "nothing tried to start")
+        XCTAssertTrue(manager.isHeldForPlus)
+        XCTAssertEqual(manager.records.map(\.id), [gone.id], "the extension stays in the list")
+
+        manager.mayRun = { true }
+        await manager.startHeldForPlus()
+        XCTAssertFalse(manager.isHeldForPlus)
+        XCTAssertNotNil(manager.failures[gone.id], "a purchase starts what launch held back")
+    }
+
     func testDebugAndReleaseKeepSeparateLists() {
         XCTAssertTrue(ExtensionManager.defaultDirectory.path.contains("Chorus-debug"),
                       "tests run Debug, which must never read the release list")

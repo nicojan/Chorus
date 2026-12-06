@@ -116,6 +116,7 @@ struct EditServiceSheet: View {
             .padding(20)
         }
         .frame(width: 420)
+        .plusSheet(in: .editService)
         .onAppear {
             loadFields()
             FeatureTips.markUsed(.editSelectedService)
@@ -485,12 +486,23 @@ struct EditServiceSheet: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            CodeTextEditor(text: $customJS, label: "Custom JavaScript")
-                .frame(height: 120)
-                .overlay(
-                    RoundedRectangle(cornerRadius: ChorusRadius.control)
-                        .stroke(Color(nsColor: .separatorColor))
-                )
+            if appState.plus.isEntitled(.customJavaScript) {
+                CodeTextEditor(text: $customJS, label: "Custom JavaScript")
+                    .frame(height: 120)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: ChorusRadius.control)
+                            .stroke(Color(nsColor: .separatorColor))
+                    )
+            } else {
+                HStack {
+                    Text(service.customJS == nil
+                         ? "Custom JavaScript is part of Chorus Plus."
+                         : "Your script still runs. Changing it is part of Chorus Plus.")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Get Custom JavaScript") { appState.withPlus(.customJavaScript, in: .editService) {} }
+                }
+            }
 
             Text("Runs in this service's page, with your signed-in session. Paste only code you trust. Exported setups leave it out. Saving reloads the page.")
                 .font(.caption)
@@ -561,7 +573,9 @@ struct EditServiceSheet: View {
             // Custom JavaScript runs when the page loads, so a change rebuilds
             // the web view, as a CSS change does.
             let trimmedJS = customJS.trimmingCharacters(in: .whitespacesAndNewlines)
-            let newJS: String? = trimmedJS.isEmpty ? nil : customJS
+            // Without Plus the editor is hidden and the stored script stays as it is.
+            let newJS: String? = !appState.plus.isEntitled(.customJavaScript) ? service.customJS
+                : trimmedJS.isEmpty ? nil : customJS
             let customJSChanged = newJS != service.customJS
 
             // Notification changes: mute and badge affect the dock/rail badge, so

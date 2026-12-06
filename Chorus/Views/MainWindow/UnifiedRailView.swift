@@ -1618,7 +1618,9 @@ struct UnifiedRailView: View {
         // Takes it out of every space it is in, not only this one, so the
         // name says where it goes rather than where it leaves.
         Button("Show in Every Space") {
-            withAnimation(reorderAnimation) { _ = appState.makeServiceGlobal(service.id) }
+            appState.withPlus(.everySpace) {
+                withAnimation(reorderAnimation) { _ = appState.makeServiceGlobal(service.id) }
+            }
         }
         // Only when it is in another space too. In its only space, removing it
         // deletes the service and its sign-in, which is what Delete does,
@@ -2029,6 +2031,12 @@ struct UnifiedRailView: View {
         guard appState.pendingRailMove == nil,
               allLinks.contains(where: { $0.id == linkID && $0.liveService != nil })
         else { return false }
+        // Without Plus the drop is refused, so the drag cancels and puts the
+        // rail back as it was; the Plus sheet asks, and the user drags again.
+        guard appState.plus.isEntitled(.everySpace) else {
+            appState.withPlus(.everySpace) {}
+            return false
+        }
         appState.pendingRailMove = .intoGlobal(linkID: linkID, before: beforeID)
         return true
     }
