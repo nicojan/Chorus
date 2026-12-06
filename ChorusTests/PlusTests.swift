@@ -649,4 +649,28 @@ extension PlusTests {
         XCTAssertEqual(ExtensionRowText.switchValue(isEnabled: true, isHeld: false), "On")
         XCTAssertEqual(ExtensionRowText.switchValue(isEnabled: false, isHeld: true), "Off")
     }
+
+    func testANewLicenseMakesTheNextListCheckDue() throws {
+        // A token saved before its refund, pasted in after the last fetch,
+        // must not work for the rest of the day.
+        let e = makeEntitlements()
+        _ = try e.addLicense(token: Self.token(features: ["extensions"], order: "ord_1"))
+        e.markRevocationsChecked()
+        XCTAssertFalse(e.revocationCheckDue)
+        _ = try e.addLicense(token: Self.token(features: ["customJavaScript"], order: "ord_2"))
+        XCTAssertTrue(e.revocationCheckDue)
+    }
+
+    func testAStoredListThatNoLongerVerifiesMakesTheCheckDue() throws {
+        let first = makeEntitlements()
+        _ = try first.addLicense(token: Self.token(features: ["extensions"]))
+        first.markRevocationsChecked()
+        defaults.set(Self.revocations(["ord_1"], signer: Self.otherKey), forKey: Entitlements.revokedKey)
+        XCTAssertTrue(makeEntitlements().revocationCheckDue)
+    }
+
+    func testPlusNeverShipsWithoutAProductionKey() {
+        XCTAssertTrue(!PlusConfig.shipsEnabled || !PlusKeys.productionPublicKeys.isEmpty,
+                      "Release builds trust only productionPublicKeys: with none, every license fails")
+    }
 }

@@ -106,7 +106,12 @@ final class Entitlements {
         self.ledger = TrialLedger(defaults: defaults, now: now)
         let stored = defaults.stringArray(forKey: Self.licensesKey) ?? []
         self.licenses = stored.compactMap { try? License(token: $0, trustedKeys: trustedKeys) }
-        self.revocations = defaults.string(forKey: Self.revokedKey).flatMap { try? RevocationList(token: $0, trustedKeys: trustedKeys) }
+        let storedList = defaults.string(forKey: Self.revokedKey)
+        let heldList = storedList.flatMap { try? RevocationList(token: $0, trustedKeys: trustedKeys) }
+        self.revocations = heldList
+        // A held list that no longer verifies (its key left this build) is
+        // gone, so fetch a new one rather than wait out the day.
+        if storedList != nil, heldList == nil { defaults.removeObject(forKey: Self.revokedCheckedKey) }
         self.isFounder = defaults.object(forKey: Self.founderKey) as? Bool ?? false
         self.debugOverride = PlusDebugOverride(rawValue: defaults.string(forKey: Self.debugOverrideKey) ?? "") ?? .none
     }
@@ -178,6 +183,9 @@ final class Entitlements {
         let replaced = licenses.filter { !($0.order != nil && $0.order == license.order && $0.coversAll == license.coversAll && $0.features == license.features) }
         licenses = replaced + [license]
         persistLicenses()
+        // The token may have been saved before a refund the held list
+        // predates: check again within the hour, not in a day.
+        if license.order != nil { defaults.removeObject(forKey: Self.revokedCheckedKey) }
         return license
     }
 
