@@ -1,5 +1,20 @@
 # Open items
 
+## Open: Chorus Plus, built switched off on `feat/chorus-plus` (2026-12-06)
+
+The app side, the license Worker and a copy draft are on `feat/chorus-plus`. `PlusConfig.shipsEnabled` is false, so a build from this branch acts as 1.5.38 does: every gate opens at once, nobody is marked a founder, the Chorus Plus tab is hidden and `chorus://` links are ignored. The contract between app and Worker is `docs/internal/PLUS-LICENSE.md`; the strings and README text for review are in `docs/internal/PLUS-COPY-DRAFT.md`.
+
+- Storage: UserDefaults, not the Keychain (decided 2026-12-06). A login-keychain item is tied to the code signature, so Debug rebuilds and CI would prompt; Plus is honor-based anyway.
+- Polar sandbox is set up (organization Nico Jan, five products, a license-key benefit each, checkout links, webhook, access token). Ids: `~/dev/browser/polar-2026-12-06/polar-sandbox-ids.json`. Production is not set up.
+- The Worker is not deployed. No key pair exists yet, so `PlusKeys.productionPublicKeys` and `sandboxPublicKeys` are empty and only the unit-test key verifies.
+
+Before Plus can switch on:
+1. Deploy the sandbox Worker (commands in `release/license-worker/README.md`, including the required WAF rate-limiting rule), put its public key in `PlusKeys.sandboxPublicKeys`, and buy each product once with card 4242 in a Debug build. Work through the README's "What a sandbox check must confirm" list: the Worker's Polar fixtures are written from the docs, and whether the 2027-01 validate response names the order decides which Restore path runs. Then replace the fixtures with captured responses.
+2. Set up Polar production, deploy the production Worker, put its public key in `PlusKeys.productionPublicKeys`.
+3. Decide the refund window (draft says 30 days) and the contact address in the copy draft.
+4. Drive the Debug app with `chorus.plus.debugEnabled` on: each gate, the sheet over Add Service and Edit Service, a held action after Start Trial, the `chorus-debug://` link from a cold launch, and the founder check on a copy that has run before.
+5. Flip `shipsEnabled`, publish the README text and release.
+
 ## Released: 1.5.38 on 2026-12-06, web extensions, the Ferdium features and two fixes
 
 Published 2026-12-06 as `v1.5.38`, build 51, tag commit `fcc35da` (PRs #52, #53, #54, #58, #60). DMG 13,933,303 bytes, sha256 `4757eb93811625b14cc669e522a53989b29a9605d0ad2fbb3ed7b50f6a2b88c1`, app and DMG notarized and stapled, Gatekeeper accepts both. `Chorus.dmg` attached beside it. Appcast `2151595`, both feeds serve 1.5.38. Cask `bff2b27` here, `26db5ff` in the tap; `brew style`, `livecheck` and `audit --online` clean. CI green on 15 and 26 at `fcc35da`.
