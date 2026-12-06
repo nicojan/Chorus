@@ -3,17 +3,18 @@
 All notable changes to Chorus are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.5.38] - 2026-12-06
 
 ### Added
 
-These four come from Ferdium, which a user asked Chorus to follow (#49).
+- Chorus can now run web extensions, on macOS 15.4 and later. Add one in Settings > Extensions: pick a Safari extension that came with one of your Mac apps, or add a Chrome or Firefox build from a folder or a .zip, .crx or .xpi file. Before an extension goes on, Chorus lists what it will be able to do. Its button sits at the end of the toolbar, after a thin line. An extension can't reach its own Mac app from Chorus, since macOS lets only Safari do that, so the Safari version of 1Password can't reach 1Password itself. Where an extension comes in a version that works on its own, add that one. Bitwarden's Chrome build signs in, opens its popup and fills logins in Chorus. It gets no live updates from Bitwarden's server, so a change made on another device shows up when Bitwarden next syncs.
+
+These four come from [Ferdium](https://ferdium.org), which a user asked Chorus to follow (#49). Chorus took the ideas; no code came from Ferdium.
 
 - Edit Service now lets you choose the browser a service sees: Safari, iPhone, or any user agent you type. Some sites, such as Notion or ChatGPT, turn away browsers they don't know; a custom user agent gets you past them. The iPhone choice replaces the Mobile view switch and does the same thing.
 - You can give a service your own JavaScript, in Edit Service under Custom JavaScript. Chorus runs it in the page each time the page loads, with your signed-in session, so paste only code you trust. Exported setups never include it, and importing a setup never adds it.
 - Settings > Privacy can lock Chorus after 1 to 60 minutes with no keyboard or mouse use on your Mac. It needs the app lock to be on.
 - Settings > Notifications can hide what a message says. A banner then shows only the service's name and "New notification".
-- Chorus can now run web extensions, on macOS 15.4 and later. Add one in Settings > Extensions: pick a Safari extension that came with one of your Mac apps, or add a Chrome or Firefox build from a folder or a .zip, .crx or .xpi file. Before an extension goes on, Chorus lists what it will be able to do. Its button sits at the end of the toolbar, after a thin line. An extension can't reach its own Mac app from Chorus, since macOS lets only Safari do that, so the Safari version of 1Password can't reach 1Password itself. Where an extension comes in a version that works on its own, add that one. Bitwarden's Chrome build signs in, opens its popup and fills logins in Chorus. It gets no live updates from Bitwarden's server, so a change made on another device shows up when Bitwarden next syncs.
 
 ### Fixed
 

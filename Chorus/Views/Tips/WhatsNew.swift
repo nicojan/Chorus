@@ -14,6 +14,32 @@ enum WhatsNew {
     }
 
     static let releases: [String: [Item]] = [
+        "1.5.38": [
+            Item(
+                id: "web-extensions",
+                systemImage: "puzzlepiece.extension",
+                title: "Web extensions",
+                detail: "Add one in Settings > Extensions: a Safari extension from one of your Mac apps, or a Chrome or Firefox build from a file. Its button sits at the end of the toolbar. Needs macOS 15.4 or later.",
+                action: nil,
+                actionTitle: ""
+            ),
+            Item(
+                id: "browser-identity",
+                systemImage: "safari",
+                title: "Choose the browser a service sees",
+                detail: "In Edit Service, pick Safari, iPhone or a user agent you type. Some sites turn away browsers they don't know.",
+                action: .editSelectedService,
+                actionTitle: "Edit Service"
+            ),
+            Item(
+                id: "idle-lock",
+                systemImage: "lock",
+                title: "Lock when you step away",
+                detail: "Settings > Privacy can lock Chorus after 1 to 60 minutes with no keyboard or mouse use. It needs the app lock to be on.",
+                action: nil,
+                actionTitle: ""
+            ),
+        ],
         "1.5.31": [
             Item(
                 id: "global-placement",
