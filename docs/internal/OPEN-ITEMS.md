@@ -1,13 +1,22 @@
 # Open items
 
-## Open: no window after a launch at login, fix in PR #60 (`fix/login-launch-window`), not merged or released
+## Released: 1.5.38 on 2026-12-06, web extensions, the Ferdium features and two fixes
+
+Published 2026-12-06 as `v1.5.38`, build 51, tag commit `fcc35da` (PRs #52, #53, #54, #58, #60). DMG 13,933,303 bytes, sha256 `4757eb93811625b14cc669e522a53989b29a9605d0ad2fbb3ed7b50f6a2b88c1`, app and DMG notarized and stapled, Gatekeeper accepts both. `Chorus.dmg` attached beside it. Appcast `2151595`, both feeds serve 1.5.38. Cask `bff2b27` here, `26db5ff` in the tap; `brew style`, `livecheck` and `audit --online` clean. CI green on 15 and 26 at `fcc35da`.
+
+- Schema 1.5.30 to 1.5.38 (lightweight). A copy of the real store migrated intact on release day: 3 spaces, 21 services, 16 links, the same counts as the live store read directly.
+- What's New for 1.5.38: web extensions, the browser picker (opens Edit Service), the idle lock.
+- Checked by hand before this release, all in Debug builds: the four Ferdium features (2026-11-10, hidden banner text not seen live), extensions with SponsorBlock and Bitwarden (2026-11-10, Bitwarden fill by Nico), the login-launch fix with a launcher that sends the login-item flag (2026-12-06). The Release build itself was not launched, since it opens the real store. A real reboot with the login item has not been tried on 1.5.38.
+- The extension catalog (PR #55) and its follow-ups (PR #57) are not in 1.5.38.
+
+## Shipped in 1.5.38: no window after a launch at login (PR #60)
 
 - **What Nico saw (2026-12-05 and 12-06):** after powering on, Chorus ran with no window. On 12-05 he quit and relaunched it (quit log: the boot launch, pid 979, quit 86 s later with 0 pages). On 12-06 the boot copy (pid 1051) had no windows at all, and the system log showed `oapp` from loginwindow, then `_reopenWindowsAsNecessary… hasPersistentStateToRestore=0`.
 - **Cause:** on a launch whose `oapp` carries `keyAELaunchedAsLogInItem`, AppKit opens no default window, and Chorus keeps no saved windows. A Dock click did nothing either, since `applicationShouldHandleReopen` had no `openWindow` before the main window first appeared and returned false.
 - **Fix:** `ChorusAppDelegate.openMainWindowIfLaunchedAtLogin` sends the app a reopen event on that launch, and the reopen handler returns true until the window has appeared, so SwiftUI opens it. `.defaultLaunchBehavior(.presented)` was tried and does nothing here.
 - **Checked:** a Debug build launched with the login-item flag (a small launcher passing the `oapp` event through `NSWorkspace.launchApplication(at:options:configuration:)`) had no window before the fix and one after; a plain launch still opens one. CI run 47599031531 green on 15 and 26. Not checked across a real reboot: that needs a release build registered as the login item.
 
-## Open: following Ferdium (#49), four features on `feat/ferdium-gaps` and web extensions on `feat/web-extensions`
+## Shipped in 1.5.38: following Ferdium (#49), four features (PR #52) and web extensions (PR #53); the catalog (#55) and the ranked gaps below are still open
 
 A user asked Chorus to do what Ferdium does without Electron's weight (#49). Nico replied on 2026-11-09 that he would look into it. A survey of Ferdium's settings, source and issue tracker ranked the gaps. Chorus already has spaces, the quick switcher, hibernation, quiet hours, the Touch ID lock, custom CSS, dark mode and zoom per service, downloads, the menu bar item and launch at login.
 
@@ -72,7 +81,7 @@ Two traps found on the way. WebKit drops the JavaScript wrapper of an API object
 Also from this session: extension buttons now draw bare at the end of the toolbar after a divider (Bitwarden's colored icon sat on a grey disc), and an idle or sleep lock waits for Chorus to come to the front before asking for Touch ID.
 
 Still open:
-- PRs: #52 for `feat/ferdium-gaps` and #53 for `feat/web-extensions` (based on #52's branch), both ready for review since 2026-11-10, CI green on macOS 15 and 26 (`eeec695`). Merge #52 first.
+- PRs #52 and #53 merged and shipped in 1.5.38.
 - Fixed on 2026-11-10 (`feat/web-extensions` `88c8cae`, test timing `d7a39b3`): adding a service straight after removing one that shared its store hung once. The 12:16 log showed the cause. Drive's web content process stopped answering at 12:16:32. Chorus tore Drive down at 12:16:50, but a badge read was still waiting on that page, and the wait held the web view, so WebKit kept the global store in use. The Add then cleared the store, and WebKit waited on the stuck process, which never replied. A test showed that freeing the view is not enough: the stuck process kept the store in use for 90 s and more, and `_killWebContentProcess` did not end it. A SIGKILL to its pid did. Fix: `PageScript` (reads that don't hold the view), the pool kills a torn-down page's process when it doesn't answer in 2 s, and `prepareStore` stops waiting on the clear after 5 s (`StuckPageTests`, 7 tests). Why Drive's page got stuck in the first place is unknown; the log shows no cause. Checked live the same day in a throwaway space: a service whose Custom JavaScript spins the page after 4 s, deleted, logged "A torn-down page stopped answering; ending its web content process", its process went, and a service added back straight away loaded within seconds.
 - Bitwarden still logs: "Notification clicked is not supported"; a duplicate `fido2-page-script-registration` from `scripting.registerContentScripts` (passkeys); `windows.update` not implemented for position and size; `action.setIcon` "Tab not found"; one "Unhandled error in angular" in the popup that was not traced. Filling worked through all of them.
 - Bitwarden's service worker copies (the right-click items, a code after a fill) through `chrome.offscreen`, which WebKit lacks; its fallback threw `"queryCommandSupported" in e.document`. Fixed on 2026-11-10 by point 5 of `ExtensionCompatibility`: for an extension whose manifest asks for `offscreen`, the worker gets a stand-in that opens the page through `tabs.create` with a `#chorus-offscreen` fragment. `WebExtensionHost` loads that page in a view no window shows, with WebKit's `javaScriptCanAccessClipboard` preference on when the extension holds `clipboardWrite`. A probe showed a hidden page can then write with no click; without it both the clipboard API and `execCommand` are refused. Reading stays off (WebKit drops `clipboardRead`, so the user never agreed to it), which means Bitwarden's clear-clipboard timer never clears: it reads first and clears only on a match. `closeDocument` does nothing; the page stays until the extension stops. Tests: `testServiceWorkerCopiesThroughAnOffscreenDocument`, `testOffscreenDocumentNeedsClipboardWrite`. Checked live by Nico on 2026-11-13 in a Debug build of `29bf841`: a right-click Copy item put the value on the clipboard. Bitwarden's backup state storage also goes through the offscreen page now, where before it threw on `hasDocument`.
@@ -82,7 +91,7 @@ Still open:
 
 Known gaps: in-app browser windows get no extensions (their store is private); `tabs.create` returns no tab object; keyboard commands are not wired; no proxy for native messaging, and none is possible. Extension context-menu items do show (Bitwarden's appeared in the page's menu), so that line is gone from this list.
 
-## Fixed on `fix/reload-stuck-page`, not released: Reload did nothing on a page whose process had hung (2026-11-27)
+## Shipped in 1.5.38: Reload did nothing on a page whose process had hung (2026-11-27)
 
 On 1.5.37, after 27 hours running, WhatsApp and Human stayed blank and Reload did nothing. Read from the unified log and two `sample` runs, before a relaunch fixed it:
 
