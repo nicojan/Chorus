@@ -16,14 +16,40 @@ final class ChorusAppDelegate: NSObject, NSApplicationDelegate {
     /// visible, and the parking lot's window (`WebViewParking`) always is, so
     /// Chorus brings the main window back itself.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        // Until the main window has appeared once there is no `openWindow` to
+        // call. Let SwiftUI handle the reopen: it opens the main window.
+        guard let openMainWindow else { return true }
         let main = NSApp.windows.first { $0.identifier?.rawValue == "main" }
         if let main, main.isVisible { return true }
         if let main, main.isMiniaturized {
             main.deminiaturize(nil)
         } else {
-            openMainWindow?()
+            openMainWindow()
         }
         return false
+    }
+
+    /// A login item's open event carries `keyAELaunchedAsLogInItem`, and on
+    /// that launch AppKit skips the default window, so Chorus would run with
+    /// nothing on screen. Sending itself the reopen event a Dock click sends
+    /// opens it, through `applicationShouldHandleReopen`.
+    private func openMainWindowIfLaunchedAtLogin() {
+        let launch = NSAppleEventManager.shared().currentAppleEvent
+        let loginItem = OSType(keyAELaunchedAsLogInItem)
+        guard launch?.eventID == AEEventID(kAEOpenApplication),
+              let flag = launch?.paramDescriptor(forKeyword: keyAEPropData),
+              flag.typeCodeValue == loginItem || flag.enumCodeValue == loginItem
+        else { return }
+        DispatchQueue.main.async {
+            let reopen = NSAppleEventDescriptor(
+                eventClass: AEEventClass(kCoreEventClass),
+                eventID: AEEventID(kAEReopenApplication),
+                targetDescriptor: NSAppleEventDescriptor.currentProcess(),
+                returnID: AEReturnID(kAutoGenerateReturnID),
+                transactionID: AETransactionID(kAnyTransactionID)
+            )
+            _ = try? reopen.sendEvent(options: [.noReply], timeout: 1)
+        }
     }
 
     /// The handoff runs once. The second `terminate` it triggers, and any quit
@@ -41,6 +67,7 @@ final class ChorusAppDelegate: NSObject, NSApplicationDelegate {
             QuitRecord.noteLaunch()
             PageStorageLog.trim()
         }
+        openMainWindowIfLaunchedAtLogin()
         SheetQuit.beforeClosingSheets = { [weak self] in
             self?.appState?.clearPromptsForQuit()
         }
