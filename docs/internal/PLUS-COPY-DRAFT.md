@@ -56,7 +56,7 @@ Refund window: 14 days, the same as the trial (Nico, 2026-12-06).
 
 If Chorus Plus does not work for you, email me at hi@nicojan.com within 14 days of buying it and I will refund you in full. I do not ask why. Polar sends the money back to the card you paid with.
 
-A license lives on your Mac, and Chorus does not check it with a server, so I cannot switch it off after a refund. I trust you to stop using what you returned.
+A license lives on your Mac, and Chorus does not check it with a server, so I cannot switch it off after a refund.
 ```
 
 Polar's refund field (shorter):
