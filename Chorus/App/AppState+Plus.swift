@@ -73,12 +73,20 @@ extension AppState {
         plusGate.onFeatureOpened = { [weak self] feature in self?.featureOpened(feature) }
         // Checks the list of refunded orders soon after launch, then every
         // hour asks whether a day has passed. Ends when AppState goes.
+        guard Self.checksPlusRevocations() else { return }
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(30))
             while await self?.refreshPlusRevocationsIfDue() != nil {
                 try? await Task.sleep(for: .seconds(3600))
             }
         }
+    }
+
+    /// False in a test run. App-hosted tests build an AppState from the Debug
+    /// defaults, which can hold Plus and a license; the check would then reach
+    /// the live sandbox Worker and write its list into those defaults.
+    static func checksPlusRevocations(environment: [String: String] = ProcessInfo.processInfo.environment) -> Bool {
+        environment["XCTestConfigurationFilePath"] == nil
     }
 
     /// Fetches the signed list of refunded orders when one is due. Sends

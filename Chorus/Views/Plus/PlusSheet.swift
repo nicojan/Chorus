@@ -55,6 +55,7 @@ struct PlusSheet: View {
                 .font(.system(size: 28))
                 .foregroundStyle(.tint)
                 .frame(width: 36)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(feature.map { "\($0.title) is part of Chorus Plus" } ?? "Chorus Plus")
                     .font(.headline)

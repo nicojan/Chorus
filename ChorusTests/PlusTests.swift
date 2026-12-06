@@ -626,4 +626,27 @@ extension PlusTests {
         XCTAssertNil(RevocationList.token(fromReply: Data(#"{"error":"x"}"#.utf8)))
         XCTAssertNil(RevocationList.token(fromReply: Data("not json".utf8)))
     }
+
+    // MARK: - Test runs and held extensions
+
+    func testATestRunNeverFetchesTheListOfRefundedOrders() {
+        // App-hosted tests build an AppState from the Debug defaults, which can
+        // hold Plus and a license: the hourly check must stay off there.
+        XCTAssertFalse(AppState.checksPlusRevocations())
+        XCTAssertFalse(AppState.checksPlusRevocations(environment: ["XCTestConfigurationFilePath": "/x"]))
+        XCTAssertTrue(AppState.checksPlusRevocations(environment: [:]))
+    }
+
+    func testAHeldExtensionSaysItIsNotRunning() {
+        XCTAssertEqual(ExtensionRowText.status(failure: nil, isEnabled: true, isHeld: true, details: "Safari extension"), "Not running without Chorus Plus")
+        XCTAssertEqual(ExtensionRowText.status(failure: nil, isEnabled: true, isHeld: false, details: "Safari extension"), "Safari extension")
+        XCTAssertEqual(ExtensionRowText.status(failure: nil, isEnabled: false, isHeld: true, details: "Safari extension"), "Off")
+        XCTAssertEqual(ExtensionRowText.status(failure: "Broke", isEnabled: true, isHeld: true, details: "Safari extension"), "Broke")
+    }
+
+    func testAHeldExtensionsSwitchReadsAsHeldToVoiceOver() {
+        XCTAssertEqual(ExtensionRowText.switchValue(isEnabled: true, isHeld: true), "On, not running without Chorus Plus")
+        XCTAssertEqual(ExtensionRowText.switchValue(isEnabled: true, isHeld: false), "On")
+        XCTAssertEqual(ExtensionRowText.switchValue(isEnabled: false, isHeld: true), "Off")
+    }
 }
