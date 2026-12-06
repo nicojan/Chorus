@@ -121,7 +121,7 @@ custom_domain = true
 [[env.sandbox.d1_databases]]
 binding = "DB"
 database_name = "chorus-license-sandbox"
-database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create_SANDBOX"
+database_id = "fd56bab4-952b-435e-a34f-7f2485739895"
 migrations_dir = "migrations"
 
 [[env.sandbox.ratelimits]]

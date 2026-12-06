@@ -424,6 +424,16 @@ final class PlusTests: XCTestCase {
         }
     }
 
+    /// The public half of the pair whose seed is the sandbox Worker's
+    /// LICENSE_SIGNING_KEY (licenses-sandbox.nicojan.com, deployed 2026-12-06).
+    static let deployedSandboxVerifier = "E1Qs67OG6oT+ehbipCKwFeUBd3Lx5U4RRdmPQJDqLgw="
+
+    func testDebugTrustsTheDeployedSandboxKeyAndReleaseDoesNot() throws {
+        let raw = try XCTUnwrap(Data(base64Encoded: Self.deployedSandboxVerifier))
+        XCTAssertTrue(PlusKeys.trusted(isDebug: true).contains { $0.rawRepresentation == raw })
+        XCTAssertFalse(PlusKeys.trusted(isDebug: false).contains { $0.rawRepresentation == raw })
+    }
+
     // MARK: - The gate
 
     func testOffRunsTheActionAtOnceAndShowsNothing() {

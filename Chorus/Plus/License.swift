@@ -76,8 +76,8 @@ enum PlusKeys {
     /// Signs licenses sold through polar.sh. Empty until the production key
     /// pair exists; Release builds trust nothing else.
     static let productionPublicKeys: [String] = []
-    /// Signs licenses from Polar's sandbox. Empty until the sandbox key pair exists.
-    static let sandboxPublicKeys: [String] = []
+    /// Signs licenses from Polar's sandbox (licenses-sandbox.nicojan.com).
+    static let sandboxPublicKeys: [String] = ["E1Qs67OG6oT+ehbipCKwFeUBd3Lx5U4RRdmPQJDqLgw="]
     /// The unit-test key (seed of 32 bytes of 7). Public, so trusted by Debug builds only.
     static let testPublicKey = key("6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=")!
 
