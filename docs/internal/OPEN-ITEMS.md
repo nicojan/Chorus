@@ -15,7 +15,7 @@ The app side, the license Worker and a copy draft are on `feat/chorus-plus`. `Pl
 - Accessibility gap found while driving the app: the main window's rail and toolbar buttons have no accessibility name or description (only "Share this page" has one). VoiceOver users hear "button". Not Plus-specific.
 
 Before Plus can switch on:
-1. Drive the Debug app through Accessibility (menu bar, since the rail has no labels): the Plus sheet over Add Service and Edit Service, a held action after Start Trial, the `.id` refresh of a refused toggle, the `chorus-debug://` link from a cold launch, the held-extensions banner, Restore through "Already Bought It?".
+1. Drive the Debug app through Accessibility (menu bar, since the rail has no labels): the Plus sheet over Add Service and Edit Service, a held action after Start Trial, the `.id` refresh of a refused toggle, the `chorus-debug://` link from a cold launch, the held-extensions banner, Restore through "Already Bought It?". Tried autonomously on 2026-12-06 at 15:52 and stopped before the first check: the Debug app has app lock on (idle lock, and lock at launch), so it asked for Touch ID as soon as it came to the front and its sheets stay covered until someone unlocks it. Nothing was changed: no trial started, licenses untouched. Needs Nico: unlock it and stay near, or turn app lock off in the Debug copy for the pass.
 2. Set up Polar production, deploy the production Worker (`--location` hint on the D1 create, add nothing to the WAF rule: it already names `licenses.nicojan.com`), put its public key in `PlusKeys.productionPublicKeys`.
 3. Decide the refund window (draft says 30 days) and the contact address in the copy draft.
 4. Flip `shipsEnabled`, publish the README text and release.
