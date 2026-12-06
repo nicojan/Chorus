@@ -1,0 +1,60 @@
+{
+  "id": "1f5e4f9b-c37d-40c5-9a64-c53746aba898",
+  "created_at": "2026-12-06T06:59:21.272381Z",
+  "modified_at": "2026-12-06T07:10:10.073764Z",
+  "organization_id": "e8ccaff2-e51c-402f-947a-1251f752f94d",
+  "customer_id": "1e77f889-7829-435a-b156-d13449d3eb34",
+  "customer": {
+    "id": "1e77f889-7829-435a-b156-d13449d3eb34",
+    "created_at": "2026-12-06T06:59:17.559245Z",
+    "modified_at": "2026-12-06T06:59:20.746135Z",
+    "metadata": {},
+    "external_id": null,
+    "email": "buyer@example.com",
+    "email_verified": false,
+    "type": "individual",
+    "name": "Test Buyer",
+    "billing_name": "Test Buyer",
+    "billing_address": {
+      "line1": null,
+      "line2": null,
+      "postal_code": null,
+      "city": null,
+      "state": null,
+      "country": "US"
+    },
+    "tax_id": null,
+    "locale": "en",
+    "organization_id": "e8ccaff2-e51c-402f-947a-1251f752f94d",
+    "default_payment_method_id": null,
+    "deleted_at": null,
+    "first_user_event_at": null,
+    "avatar_url": null
+  },
+  "member_id": "fa389c9f-60b7-4a4c-affa-37d6be8ee5ee",
+  "member": {
+    "id": "fa389c9f-60b7-4a4c-affa-37d6be8ee5ee",
+    "email": "buyer@example.com",
+    "external_id": null
+  },
+  "benefit_id": "ed728686-e3e3-4019-b527-79dca7f95ef4",
+  "key": "CHORUS-TEST-0000-0000-5678",
+  "display_key": "****-5678",
+  "status": "granted",
+  "limit_activations": null,
+  "usage": 0,
+  "limit_usage": null,
+  "validations": 1,
+  "last_validated_at": "2026-12-06T07:10:10.071997Z",
+  "expires_at": null,
+  "subscription_id": null,
+  "subscription": null,
+  "order_id": "37625fee-5641-437f-9630-71684ca3309d",
+  "order": {
+    "id": "37625fee-5641-437f-9630-71684ca3309d",
+    "created_at": "2026-12-06T06:59:20.510043Z",
+    "status": "paid",
+    "paid": true
+  },
+  "activation": null
+}

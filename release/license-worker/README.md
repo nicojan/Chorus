@@ -14,7 +14,7 @@ After payment, Polar sends the buyer to `GET /chorus/success?checkout_id=…`. T
 
 `POST /chorus/restore` takes `{ "key": "<Polar license key>" }` from the receipt email and checks the key with Polar. For a good key the Worker returns the license already stored for that order, and signs one only when there is none, so one purchase keeps one license. Each client address gets 10 calls a minute, and all callers together get 20 every 10 seconds, to stay under Polar's limit of 3 requests a second.
 
-Restore accepts an order that is `paid` or `partially_refunded` and refuses any other status. When Polar's answer names no order, the Worker files the license under `key:<license key id>` and relies on the key's own `granted` status. A key can stay granted after a refund, because a Polar refund does not revoke benefits unless the refund says so. So the Worker also remembers who bought which feature in each full refund (the customer id and the feature), and refuses a no-order restore for that customer and feature. It needs no extra Polar event or token scope for this.
+Restore accepts an order that is `paid` or `partially_refunded` and refuses any other status. When Polar's answer names no order, the Worker files the license under `key:<license key id>` and relies on the key's own `granted` status. A key stays granted after a refund when whoever refunds it turns off "revoke benefits" in Polar's refund form. So the Worker also remembers who bought which feature in each full refund (the customer id and the feature), and refuses a no-order restore for that customer and feature. It needs no extra Polar event or token scope for this.
 
 If the customer has a refund on record for that feature but also holds a live license for it, Restore returns the live license instead of refusing. A live license has no refund mark and sits under an order or checkout id, never under a `key:` id. An `all` license covers any feature. This covers a duplicate purchase refunded in full and a refund followed by a new purchase. With no live license, Restore refuses.
 
@@ -34,17 +34,20 @@ The `fallback=1` lookup and Restore both make Polar calls on behalf of anyone wh
 
 The only cap that holds across locations is a Cloudflare WAF rate-limiting rule on the hostname, so setting one is a required step in Setup below. The free plan includes one rule. Workers Paid is the alternative.
 
-## What a sandbox check must confirm
+## What the sandbox check confirmed
 
-The tests use a restore response written by hand from Polar's 2027-01 docs, not a captured one. Polar's unversioned page for the validate endpoint lists no `order` or `order_id`, while the 2027-01 page lists both as nullable. Before trusting Restore, buy in the sandbox and confirm each of these:
+On 2026-12-06 one buyer bought All Features and then Extensions in the sandbox. We refunded the first in full and the second in part. Polar's answers, with the buyer's details replaced, are in `test/fixtures/polar-sandbox-2026-12-06`, and `test/captured.test.mjs` replays them.
 
-- The validate response, with `Polar-Version: 2027-01`, carries `order_id` and `order` with `status`, or the Worker is running its no-order path. Check which one in the log and in the `order_id` column: `key:…` means the no-order path.
-- The `customer_id` in the validate response equals the `customer_id` in the `order.refunded` webhook for the same purchase.
-- Refund the order in full with benefits not revoked (the default). The key still validates as `granted`, and Restore returns 403.
-- Refund a second purchase in part. Restore still returns the license.
-- The `order.paid` and `order.refunded` payloads carry `product_id` (or `product.id`), `customer_id` and `checkout_id`.
+- With `Polar-Version: 2027-01`, validate returns `order_id` and an `order` with `status`, so Restore takes the order path.
+- Validate and `order.refunded` give the same `customer_id`.
+- After a full refund that kept benefits, the key still validates as `granted`, the order's status is `refunded`, and Restore returns 403.
+- After a partial refund, the order's status is `partially_refunded` and Restore still returns the license.
+- `order.paid` and `order.refunded` carry `product_id`, `product.id`, `customer_id` and `checkout_id`.
+- On a full refund, `refunded_amount` leaves out the tax, so it does not equal `total_amount`. The Worker reads `status` instead.
 
-Replace the hand-written fixture in `test/routes.test.mjs` with the real response when you have it.
+Polar's refund form turns on "revoke benefits" by default. We turned it off for both refunds and have not tried a refund that revokes them.
+
+The checkout fallback and the Cache API negative cache have not run against Polar yet.
 
 ## Setup
 
@@ -75,7 +78,13 @@ npx wrangler deploy
 
 For the sandbox, add `--env sandbox` to every `wrangler` command above, create `chorus-license-sandbox`, and use `npm run deploy:sandbox`.
 
-Deploying creates the DNS record for the hostname. Then add the WAF rule, which is required. In the Cloudflare dashboard, open the zone for `nicojan.com` and go to Security > WAF > Rate limiting rules. Create one rule for the Worker hostnames. It matches the paths `/chorus/restore` and `/chorus/license` and blocks a client address after 30 requests in 10 seconds. Then, in Polar:
+Deploying creates the DNS record for the hostname. Then add the WAF rule, which is required. The free plan allows one rate-limiting rule per zone, and `nicojan.com` already has one for `/mcp`, so the license paths share it. In the Cloudflare dashboard, open the zone for `nicojan.com` and go to Security > WAF > Rate limiting rules, and edit `mcp-endpoint-burst-limit` so its expression reads:
+
+```
+(http.request.uri.path eq "/mcp") or (http.host in {"licenses.nicojan.com" "licenses-sandbox.nicojan.com"} and http.request.uri.path in {"/chorus/restore" "/chorus/license"})
+```
+
+It blocks a client address for 10 seconds after 20 requests in 10 seconds, counted per Cloudflare location. The success page polls 5 times in 10 seconds, well under that. Then, in Polar:
 
 - Add a webhook for `order.paid` and `order.refunded` at `https://licenses.nicojan.com/polar/webhook`, with the raw payload format and API version 2027-01.
 - Set each checkout link's success URL to `https://licenses.nicojan.com/chorus/success?checkout_id={CHECKOUT_ID}`.

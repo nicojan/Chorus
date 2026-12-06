@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
 import worker from "../src/index.js";
@@ -203,44 +204,23 @@ test("script embedding neutralizes characters that could end the script block", 
 
 // ---- restore ----
 
-// HAND-WRITTEN from the 2027-01 docs (customer portal, validate license key),
-// not a captured response. order and order_id are nullable there. Replace this
-// with a real sandbox response once one exists.
+// Polar's real validate answer, captured from the sandbox on 2026-12-06 with
+// Polar-Version 2027-01 (test/fixtures/polar-sandbox-2026-12-06), with the ids
+// these tests configure put in place of the sandbox ones.
+const CAPTURED_VALIDATE = JSON.parse(
+  readFileSync(new URL("./fixtures/polar-sandbox-2026-12-06/validate-paid.json", import.meta.url), "utf8"),
+);
 const KEY_ID = "508176f7-065a-4b5d-b524-4e9c8a11ed63";
+const TEST_CUSTOMER = "992fae2a-2a17-4b7a-8d9e-e287cf90131b";
 const grantedKey = (over = {}) => ({
+  ...CAPTURED_VALIDATE,
   id: KEY_ID,
-  created_at: "2026-12-06T18:00:00.000000Z",
-  modified_at: "2026-12-06T18:00:00.000000Z",
   organization_id: ORG_ID,
-  customer_id: "992fae2a-2a17-4b7a-8d9e-e287cf90131b",
-  customer: {
-    id: "992fae2a-2a17-4b7a-8d9e-e287cf90131b",
-    created_at: "2026-12-06T18:00:00.000000Z",
-    modified_at: "2026-12-06T18:00:00.000000Z",
-    metadata: {},
-    email_verified: true,
-    type: "individual",
-    name: "John Doe",
-    email: "customer@example.com",
-    organization_id: ORG_ID,
-  },
-  member_id: null,
-  member: null,
+  customer_id: TEST_CUSTOMER,
+  customer: { ...CAPTURED_VALIDATE.customer, id: TEST_CUSTOMER, organization_id: ORG_ID },
   benefit_id: BENEFIT_EXT,
-  key: "CHORUS-TEST-0000-0000-5678",
-  display_key: "****-5678",
-  status: "granted",
-  limit_activations: null,
-  usage: 0,
-  limit_usage: null,
-  validations: 1,
-  last_validated_at: "2026-12-06T18:00:00.000000Z",
-  expires_at: null,
-  subscription_id: null,
-  subscription: null,
   order_id: "order-0009",
-  order: { id: "order-0009", created_at: "2026-12-06T18:00:00.000000Z", status: "paid", paid: true },
-  activation: null,
+  order: { ...CAPTURED_VALIDATE.order, id: "order-0009", status: "paid", paid: true },
   ...over,
 });
 const KEY = "CHORUS-TEST-0000-0000-5678";
