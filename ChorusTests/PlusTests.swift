@@ -52,6 +52,23 @@ final class PlusTests: XCTestCase {
 
     // MARK: - License
 
+    /// The exact string the license Worker's test suite signs with the same
+    /// test seed (release/license-worker, the shared fixture). Ed25519 in Node
+    /// is deterministic, so the Worker pins this string byte for byte; here
+    /// the app must accept it as is, which locks the format across the two.
+    static let workerFixture = "CHORUS1.eyJ2IjoxLCJmZWF0dXJlcyI6WyJleHRlbnNpb25zIl0sIm9yZGVyIjoib3JkX2ZpeHR1cmUiLCJpc3N1ZWQiOiIyMDI2LTEyLTA2VDE4OjAwOjAwWiJ9.mlQXR8hQsxEZJ3CIwK4yxoGA3lJZF_p-10574xzJqKH8rfUO6dl5-90QoorlH4ZLP_MVeWNrklVl3JLos8wDCg"
+
+    func testAcceptsTheWorkersFixtureByteForByte() throws {
+        let license = try License(token: Self.workerFixture, trustedKeys: [PlusKeys.testPublicKey])
+        XCTAssertEqual(license.features, [.extensions])
+        XCTAssertEqual(license.order, "ord_fixture")
+        XCTAssertEqual(license.issued, ISO8601DateFormatter().date(from: "2026-12-06T18:00:00Z"))
+        // One changed signature character must break it, so the pass above
+        // is the signature's doing.
+        let tampered = String(Self.workerFixture.dropLast()) + "A"
+        XCTAssertThrowsError(try License(token: tampered, trustedKeys: [PlusKeys.testPublicKey]))
+    }
+
     func testParsesASignedLicense() throws {
         let license = try License(token: Self.token(features: ["extensions"], order: "ord_42"), trustedKeys: trusted)
         XCTAssertEqual(license.features, [.extensions])
