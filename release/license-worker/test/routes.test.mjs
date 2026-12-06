@@ -1149,3 +1149,61 @@ test("unknown paths are 404 and wrong methods are 405", async () => {
   assert.equal((await call(env, "/polar/webhook")).status, 405);
   assert.equal((await call(env, "/chorus/restore")).status, 405);
 });
+
+// ---- review fixes, 2026-12-06 ----
+
+const revokedOrders = async (env, keys) =>
+  (await verifyToken((await (await call(env, "/chorus/revoked")).json()).list, keys.publicRaw, "CHORUSREVOKED1")).orders;
+
+test("restore: a refund Polar reports but the webhook never delivered goes on the list", async () => {
+  const { env, keys } = makeEnv();
+  const refunded = grantedKey({ order: { ...grantedKey().order, status: "refunded" } });
+  await withFetch(() => jsonResponse(refunded), async () => {
+    assert.equal((await restore(env, { key: KEY })).status, 403);
+  });
+  assert.deepEqual(await revokedOrders(env, keys), ["order-0009"]);
+});
+
+test("restore: a refunded order whose key Polar revoked is listed too, and refused as refunded", async () => {
+  const { env, keys } = makeEnv();
+  const revoked = grantedKey({ status: "revoked", order: { ...grantedKey().order, status: "refunded" } });
+  await withFetch(() => jsonResponse(revoked), async () => {
+    assert.equal((await restore(env, { key: KEY })).status, 403);
+  });
+  assert.deepEqual(await revokedOrders(env, keys), ["order-0009"]);
+});
+
+test("restore: a refunded order from another organization is never recorded", async () => {
+  const { env, keys } = makeEnv();
+  const foreign = grantedKey({ organization_id: "other-org", order: { ...grantedKey().order, status: "refunded" } });
+  await withFetch(() => jsonResponse(foreign), async () => {
+    assert.equal((await restore(env, { key: KEY })).status, 404);
+  });
+  assert.deepEqual(await revokedOrders(env, keys), []);
+});
+
+test("GET /chorus/license refuses a row whose order is refunded but was not marked (paid/refunded race)", async () => {
+  const { env } = makeEnv();
+  // The refund landed first and found no row to mark; the late order.paid then wrote one.
+  env.DB.raw.prepare("INSERT INTO refunds (order_id, checkout_id, refunded_at) VALUES (?, ?, ?)").run("race-order", null, "2026-12-06T18:00:00Z");
+  env.DB.raw
+    .prepare("INSERT INTO licenses (order_id, checkout_id, feature, license, created_at, refunded_at) VALUES (?, ?, ?, ?, ?, NULL)")
+    .run("race-order", "0000000a-0000-4000-8000-000000000000", "extensions", "CHORUS1.x.y", "2026-12-06T18:00:01Z");
+  assert.equal((await call(env, "/chorus/license?checkout_id=0000000a-0000-4000-8000-000000000000")).status, 404);
+});
+
+test("the cached list is kept per host, so the sandbox and production Workers never serve each other's", async () => {
+  const { env } = makeEnv();
+  await withCache(async (store) => {
+    await worker.fetch(new Request("https://licenses.test/chorus/revoked"), env);
+    await worker.fetch(new Request("https://licenses-sandbox.test/chorus/revoked"), env);
+    assert.equal(store.size, 2);
+  });
+});
+
+test("restore: a burst gets a sentence the app can show, not a bare code word", async () => {
+  const { env } = makeEnv();
+  env.RESTORE_LIMITER = fakeLimiter(0);
+  const body = await (await restore(env, { key: KEY })).json();
+  assert.match(body.error, /^[A-Z].*\.$/);
+});

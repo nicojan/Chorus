@@ -25,6 +25,7 @@ const FEATURE_ID = /^[A-Za-z]{1,32}$/;
 const LICENSE_KEY = /^[A-Za-z0-9-]{8,128}$/;
 const MAX_RESTORE_BODY = 1024;
 const REFUSED = "That order was refunded or is not paid.";
+const SLOW_DOWN = "Too many tries. Wait a minute, then try again.";
 // Order statuses that still count as a purchase. A partial refund keeps the license.
 const LIVE_ORDER = new Set(["paid", "partially_refunded"]);
 // Checkout states that cannot change, so a miss is safe to remember.
@@ -121,14 +122,14 @@ async function onOrderPaid(env, cfg, { order, orderId, checkoutId }) {
 // Last resort when the webhook has not landed: ask Polar about the checkout.
 // Returns a license row, or a Response to send instead.
 async function licenseFromPolar(request, env, cfg, checkoutId) {
-  if (!(await allowed(env, "RESTORE_LIMITER", `fallback:${clientAddress(request)}`))) return json({ error: "slow down" }, 429);
+  if (!(await allowed(env, "RESTORE_LIMITER", `fallback:${clientAddress(request)}`))) return json({ error: SLOW_DOWN }, 429);
   if (await isRefunded(env.DB, { checkoutId })) return json({ error: "not found" }, 404);
   if (await isKnownMiss(checkoutId)) return json({ error: "not found" }, 404);
   if (!env.POLAR_ACCESS_TOKEN) {
     console.error("config: POLAR_ACCESS_TOKEN is not set: the checkout fallback is off");
     return json({ error: "unavailable" }, 503);
   }
-  if (!(await allowed(env, "FALLBACK_LIMITER", "global"))) return json({ error: "slow down" }, 429);
+  if (!(await allowed(env, "FALLBACK_LIMITER", "global"))) return json({ error: SLOW_DOWN }, 429);
 
   const result = await getCheckout(env, checkoutId);
   if (result.error) return json({ error: "Polar did not answer. Try again later." }, 502);
@@ -191,6 +192,9 @@ async function handleLicense(url, request, env, cfg) {
     row = result;
   }
   if (!row || row.refunded_at) return json({ error: "not found" }, 404);
+  // A refund can land before its order.paid, find no row to mark, and leave the
+  // row that order.paid then writes unmarked. The refunds table still knows.
+  if (await isRefunded(env.DB, { orderId: row.order_id, checkoutId: row.checkout_id })) return json({ error: "not found" }, 404);
   return json({ license: row.license });
 }
 
@@ -206,21 +210,29 @@ function parseRestoreKey(raw) {
 }
 
 async function handleRestore(request, env, cfg) {
-  if (!(await allowed(env, "RESTORE_LIMITER", `restore:${clientAddress(request)}`))) return json({ error: "slow down" }, 429);
+  if (!(await allowed(env, "RESTORE_LIMITER", `restore:${clientAddress(request)}`))) return json({ error: SLOW_DOWN }, 429);
   const raw = await readBody(request, MAX_RESTORE_BODY);
   if (raw === null) return json({ error: "That is not a license key." }, 413);
   const key = parseRestoreKey(raw);
   if (!key) return json({ error: "That is not a license key." }, 400);
   // Polar's validate endpoint allows 3 requests a second; keep well under it.
-  if (!(await allowed(env, "RESTORE_GLOBAL_LIMITER", "global"))) return json({ error: "slow down" }, 429);
+  if (!(await allowed(env, "RESTORE_GLOBAL_LIMITER", "global"))) return json({ error: SLOW_DOWN }, 429);
 
   const result = await validateLicenseKey(env, key);
   if (result.error) return json({ error: "Polar did not answer. Try again later." }, 502);
   const data = result.data;
-  if (!result.found || data.status !== "granted") return json({ error: "Polar does not know that key." }, 404);
-  if (lower(data.organization_id) !== lower(env.POLAR_ORGANIZATION_ID)) return json({ error: "Polar does not know that key." }, 404);
+  if (!result.found || lower(data.organization_id) !== lower(env.POLAR_ORGANIZATION_ID)) return json({ error: "Polar does not know that key." }, 404);
 
   const feature = lookup(cfg.benefits, data.benefit_id);
+  // Polar says the order was refunded. Record it, so the list names it even if
+  // the order.refunded webhook never arrived. Polar revokes the key on a refund
+  // by default, so this comes before the "granted" check.
+  const refundedId = data.order?.status === "refunded" ? lower(data.order.id) ?? lower(data.order_id) : null;
+  if (refundedId) {
+    await recordRefund(env.DB, { orderId: refundedId, checkoutId: lower(data.order.checkout_id), customerId: lower(data.customer_id), feature, at: nowIso() });
+    return json({ error: REFUSED }, 403);
+  }
+  if (data.status !== "granted") return json({ error: "Polar does not know that key." }, 404);
   if (!feature) return json({ error: "That key is not for Chorus Plus." }, 404);
 
   // When Polar names an order, it must still count as a purchase. With no order,
@@ -267,12 +279,15 @@ async function handleRestore(request, env, cfg) {
 // sends nothing; the same list goes to everyone. Cached for five minutes, so
 // many apps asking at once cost one D1 query.
 const REVOKED_SECONDS = 300;
-const revokedCacheKey = new Request("https://revoked-cache.invalid/chorus/revoked");
+// Keyed by host: the sandbox and production Workers sit on one zone, and each
+// must serve only the list its own key signed.
+const revokedCacheKey = (host) => new Request(`https://revoked-cache.invalid/${host}/chorus/revoked`);
 
-async function handleRevoked(env) {
+async function handleRevoked(url, env) {
   const cache = globalThis.caches?.default ?? null;
+  const cacheKey = revokedCacheKey(url.hostname);
   try {
-    const hit = await cache?.match(revokedCacheKey);
+    const hit = await cache?.match(cacheKey);
     if (hit) return hit;
   } catch {
     // a cache failure costs one query
@@ -282,7 +297,7 @@ async function handleRevoked(env) {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${REVOKED_SECONDS}` },
   });
   try {
-    await cache?.put(revokedCacheKey, response.clone());
+    await cache?.put(cacheKey, response.clone());
   } catch {
     // as above
   }
@@ -321,7 +336,7 @@ const ROUTES = [
   { method: "POST", match: (p) => p === "/polar/webhook", webhook: true, run: (_u, req, env, cfg) => handleWebhook(req, env, cfg) },
   { method: "GET", match: (p) => p === "/chorus/license", run: handleLicense },
   { method: "POST", match: (p) => p === "/chorus/restore", run: (_u, req, env, cfg) => handleRestore(req, env, cfg) },
-  { method: "GET", match: (p) => p === "/chorus/revoked", run: (_u, _r, env) => handleRevoked(env) },
+  { method: "GET", match: (p) => p === "/chorus/revoked", run: (url, _r, env) => handleRevoked(url, env) },
   { method: "GET", match: (p) => p === "/chorus/success", run: (u, _r, _e, cfg) => handleSuccess(u, cfg) },
   { method: "GET", match: (p) => p.startsWith("/chorus/buy/"), run: (u, _r, _e, cfg) => handleBuy(u, cfg) },
 ];
