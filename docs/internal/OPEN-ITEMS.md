@@ -1,5 +1,12 @@
 # Open items
 
+## Open: no window after a launch at login, fix in PR #60 (`fix/login-launch-window`), not merged or released
+
+- **What Nico saw (2026-12-05 and 12-06):** after powering on, Chorus ran with no window. On 12-05 he quit and relaunched it (quit log: the boot launch, pid 979, quit 86 s later with 0 pages). On 12-06 the boot copy (pid 1051) had no windows at all, and the system log showed `oapp` from loginwindow, then `_reopenWindowsAsNecessary… hasPersistentStateToRestore=0`.
+- **Cause:** on a launch whose `oapp` carries `keyAELaunchedAsLogInItem`, AppKit opens no default window, and Chorus keeps no saved windows. A Dock click did nothing either, since `applicationShouldHandleReopen` had no `openWindow` before the main window first appeared and returned false.
+- **Fix:** `ChorusAppDelegate.openMainWindowIfLaunchedAtLogin` sends the app a reopen event on that launch, and the reopen handler returns true until the window has appeared, so SwiftUI opens it. `.defaultLaunchBehavior(.presented)` was tried and does nothing here.
+- **Checked:** a Debug build launched with the login-item flag (a small launcher passing the `oapp` event through `NSWorkspace.launchApplication(at:options:configuration:)`) had no window before the fix and one after; a plain launch still opens one. CI run 47599031531 green on 15 and 26. Not checked across a real reboot: that needs a release build registered as the login item.
+
 ## Open: following Ferdium (#49), four features on `feat/ferdium-gaps` and web extensions on `feat/web-extensions`
 
 A user asked Chorus to do what Ferdium does without Electron's weight (#49). Nico replied on 2026-11-09 that he would look into it. A survey of Ferdium's settings, source and issue tracker ranked the gaps. Chorus already has spaces, the quick switcher, hibernation, quiet hours, the Touch ID lock, custom CSS, dark mode and zoom per service, downloads, the menu bar item and launch at login.
