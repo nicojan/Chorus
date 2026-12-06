@@ -4,7 +4,7 @@ import { readBody, MAX_BODY_BYTES } from "./body.js";
 import { loadConfig, isUuid } from "./config.js";
 import { allowed, clientKey } from "./limits.js";
 import { isKnownMiss, rememberMiss } from "./negative-cache.js";
-import { formatIssued, signLicense } from "./token.js";
+import { formatIssued, signLicense, signRevocations } from "./token.js";
 import { verifyWebhook } from "./webhook.js";
 import { getCheckout, getOrderForCheckout, validateLicenseKey } from "./polar.js";
 import {
@@ -17,6 +17,7 @@ import {
   isRefunded,
   isRefundedForCustomer,
   recordRefund,
+  refundedIds,
 } from "./store.js";
 import { successPage } from "./success-page.js";
 
@@ -259,6 +260,35 @@ async function handleRestore(request, env, cfg) {
   return json({ license: winner?.license ?? license });
 }
 
+// ---- GET /chorus/revoked ----
+
+// The signed list of refunded orders. An app that holds a license fetches it
+// about once a day and stops using a license whose order is on it. The app
+// sends nothing; the same list goes to everyone. Cached for five minutes, so
+// many apps asking at once cost one D1 query.
+const REVOKED_SECONDS = 300;
+const revokedCacheKey = new Request("https://revoked-cache.invalid/chorus/revoked");
+
+async function handleRevoked(env) {
+  const cache = globalThis.caches?.default ?? null;
+  try {
+    const hit = await cache?.match(revokedCacheKey);
+    if (hit) return hit;
+  } catch {
+    // a cache failure costs one query
+  }
+  const list = await signRevocations(env.LICENSE_SIGNING_KEY, { orders: await refundedIds(env.DB), issued: nowIso() });
+  const response = new Response(JSON.stringify({ list }), {
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${REVOKED_SECONDS}` },
+  });
+  try {
+    await cache?.put(revokedCacheKey, response.clone());
+  } catch {
+    // as above
+  }
+  return response;
+}
+
 // ---- GET /chorus/buy/<feature>, GET /chorus/success ----
 
 function handleBuy(url, cfg) {
@@ -291,6 +321,7 @@ const ROUTES = [
   { method: "POST", match: (p) => p === "/polar/webhook", webhook: true, run: (_u, req, env, cfg) => handleWebhook(req, env, cfg) },
   { method: "GET", match: (p) => p === "/chorus/license", run: handleLicense },
   { method: "POST", match: (p) => p === "/chorus/restore", run: (_u, req, env, cfg) => handleRestore(req, env, cfg) },
+  { method: "GET", match: (p) => p === "/chorus/revoked", run: (_u, _r, env) => handleRevoked(env) },
   { method: "GET", match: (p) => p === "/chorus/success", run: (u, _r, _e, cfg) => handleSuccess(u, cfg) },
   { method: "GET", match: (p) => p.startsWith("/chorus/buy/"), run: (u, _r, _e, cfg) => handleBuy(u, cfg) },
 ];

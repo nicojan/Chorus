@@ -47,3 +47,15 @@ export async function signLicense(seedBase64, { features, order, issued }) {
   const signature = new Uint8Array(await crypto.subtle.sign({ name: "Ed25519" }, key, payload));
   return `${TOKEN_PREFIX}.${b64urlEncode(payload)}.${b64urlEncode(signature)}`;
 }
+
+// The list of refunded orders: CHORUSREVOKED1.<payload>.<signature>, signed with
+// the license key. Its prefix and its payload ("kind", no "features") both keep
+// it from passing for a license, and a license from passing for it.
+export const REVOKED_PREFIX = "CHORUSREVOKED1";
+
+export async function signRevocations(seedBase64, { orders, issued }) {
+  const key = await importSigningKey(seedBase64);
+  const payload = new TextEncoder().encode(JSON.stringify({ v: 1, kind: "revoked", orders, issued }));
+  const signature = new Uint8Array(await crypto.subtle.sign({ name: "Ed25519" }, key, payload));
+  return `${REVOKED_PREFIX}.${b64urlEncode(payload)}.${b64urlEncode(signature)}`;
+}

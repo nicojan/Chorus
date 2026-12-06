@@ -64,6 +64,11 @@ final class Entitlements {
     static let licensesKey = "chorus.plus.licenses"
     static let founderKey = "chorus.plus.founder"
     static let debugOverrideKey = "chorus.plus.debugOverride"
+    /// The newest signed list of refunded orders, and when Chorus last fetched one.
+    static let revokedKey = "chorus.plus.revoked"
+    static let revokedCheckedKey = "chorus.plus.revokedCheckedAt"
+    /// How often a Mac that holds a license fetches the list.
+    static let revocationCheckInterval: TimeInterval = 86_400
     /// Written by every launch since 1.5.3 (`AppState.recordLaunchVersionAndCheckUpdate`).
     static let lastRunVersionKey = "chorus.lastRunAppVersion"
 
@@ -74,7 +79,10 @@ final class Entitlements {
     let enabled: Bool
     let isDebug: Bool
 
+    /// Every license that verifies, refunded ones included, so Settings can
+    /// show them. `access` skips those `isRevoked` names.
     private(set) var licenses: [License]
+    private(set) var revocations: RevocationList?
     private(set) var isFounder: Bool
     /// Bumped when a trial starts, so views that read `access` redraw.
     private var trialRevision = 0
@@ -98,6 +106,7 @@ final class Entitlements {
         self.ledger = TrialLedger(defaults: defaults, now: now)
         let stored = defaults.stringArray(forKey: Self.licensesKey) ?? []
         self.licenses = stored.compactMap { try? License(token: $0, trustedKeys: trustedKeys) }
+        self.revocations = defaults.string(forKey: Self.revokedKey).flatMap { try? RevocationList(token: $0, trustedKeys: trustedKeys) }
         self.isFounder = defaults.object(forKey: Self.founderKey) as? Bool ?? false
         self.debugOverride = PlusDebugOverride(rawValue: defaults.string(forKey: Self.debugOverrideKey) ?? "") ?? .none
     }
@@ -124,7 +133,7 @@ final class Entitlements {
     func access(_ feature: PremiumFeature) -> PlusAccess {
         _ = trialRevision
         guard enabled else { return .plusOff }
-        if let license = licenses.first(where: { $0.covers(feature) }) { return .licensed(license) }
+        if let license = licenses.first(where: { $0.covers(feature) && !isRevoked($0) }) { return .licensed(license) }
         let ignoreFounder = isDebug && debugOverride == .simulateNewInstall
         if isFounder, !ignoreFounder { return .founder }
         switch ledger.state(feature) {
@@ -158,6 +167,7 @@ final class Entitlements {
         let license: License
         do {
             license = try License(token: token, trustedKeys: trustedKeys)
+            if isRevoked(license) { throw LicenseError.refunded }
         } catch let error as LicenseError where error == .unsupportedVersion || error == .noFeatures {
             keepForLater(String(token.filter { !$0.isWhitespace }))
             throw error
@@ -169,6 +179,38 @@ final class Entitlements {
         licenses = replaced + [license]
         persistLicenses()
         return license
+    }
+
+    /// True when the license's order was refunded in full.
+    func isRevoked(_ license: License) -> Bool {
+        revocations?.revokes(license) ?? false
+    }
+
+    /// Takes a signed list of refunded orders unless the one already held is
+    /// newer, so an old copy cannot bring a refunded license back, nor a newer
+    /// list be undone. Returns whether it took the list. Throws `LicenseError`
+    /// when the list does not verify.
+    @discardableResult
+    func applyRevocations(token: String) throws -> Bool {
+        let list = try RevocationList(token: token, trustedKeys: trustedKeys)
+        if let held = revocations, held.issued > list.issued { return false }
+        revocations = list
+        defaults.set(list.token, forKey: Self.revokedKey)
+        return true
+    }
+
+    /// Whether to fetch the list now: Plus is on, this Mac holds a license,
+    /// and the last fetch was a day ago or more (or in the future, after the
+    /// clock was set back). A Mac with no license never asks.
+    var revocationCheckDue: Bool {
+        guard enabled, !licenses.isEmpty else { return false }
+        guard let last = defaults.object(forKey: Self.revokedCheckedKey) as? Date else { return true }
+        let elapsed = now().timeIntervalSince(last)
+        return elapsed < 0 || elapsed >= Self.revocationCheckInterval
+    }
+
+    func markRevocationsChecked() {
+        defaults.set(now(), forKey: Self.revokedCheckedKey)
     }
 
     private func keepForLater(_ token: String) {

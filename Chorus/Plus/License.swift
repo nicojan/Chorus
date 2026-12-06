@@ -10,6 +10,8 @@ enum LicenseError: Error, Equatable {
     case unsupportedVersion
     /// Signed, but names no feature this build knows.
     case noFeatures
+    /// Signed, but its order is on the list of refunded orders.
+    case refunded
 }
 
 /// A signed Chorus Plus license, checked offline against the keys this build
@@ -67,6 +69,57 @@ struct License: Equatable, Sendable, Identifiable {
         self.order = decoded.order
         self.issued = decoded.issued.flatMap { ISO8601DateFormatter().date(from: $0) }
         self.token = token
+    }
+}
+
+/// The license Worker's signed list of refunded orders (`GET /chorus/revoked`).
+/// A license whose order is on it stops granting anything. The format is in
+/// docs/internal/PLUS-LICENSE.md.
+struct RevocationList: Equatable, Sendable {
+    static let prefix = "CHORUSREVOKED1"
+
+    /// Order ids, lowercased.
+    let orders: Set<String>
+    let issued: Date
+    let token: String
+
+    private struct Payload: Decodable {
+        let v: Int
+        let kind: String
+        let orders: [String]
+        let issued: String
+    }
+
+    init(token raw: String, trustedKeys: [Curve25519.Signing.PublicKey]) throws {
+        let token = String(raw.filter { !$0.isWhitespace })
+        let parts = token.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 3, parts[0] == Self.prefix,
+              let payload = Data(base64URL: String(parts[1])), !payload.isEmpty,
+              let signature = Data(base64URL: String(parts[2])), signature.count == 64
+        else { throw LicenseError.malformed }
+        guard trustedKeys.contains(where: { $0.isValidSignature(signature, for: payload) }) else {
+            throw LicenseError.badSignature
+        }
+        guard let decoded = try? JSONDecoder().decode(Payload.self, from: payload),
+              decoded.kind == "revoked",
+              let issued = ISO8601DateFormatter().date(from: decoded.issued)
+        else { throw LicenseError.malformed }
+        guard decoded.v == 1 else { throw LicenseError.unsupportedVersion }
+
+        self.orders = Set(decoded.orders.map { $0.lowercased() }.filter { !$0.isEmpty })
+        self.issued = issued
+        self.token = token
+    }
+
+    func revokes(_ license: License) -> Bool {
+        guard let order = license.order?.lowercased(), !order.isEmpty else { return false }
+        return orders.contains(order)
+    }
+
+    /// The token in the Worker's reply, `{ "list": "<token>" }`.
+    static func token(fromReply data: Data) -> String? {
+        struct Reply: Decodable { let list: String }
+        return (try? JSONDecoder().decode(Reply.self, from: data))?.list
     }
 }
 

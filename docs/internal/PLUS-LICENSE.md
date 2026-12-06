@@ -48,9 +48,28 @@ Payload:
 | `GET /chorus/buy/<feature>` | 302 to that feature's Polar checkout link. The app opens this, never the Polar URL, so links and prices can change without an app update. |
 | `GET /chorus/success?checkout_id=…` | HTML page. Finds the license by checkout id (polls briefly while the webhook is in flight, then asks Polar), opens `<scheme>://activate?license=<token>`, and shows the token to copy by hand. |
 | `GET /chorus/license?checkout_id=…` | JSON `{ "license": "<token>" }` or 404; what the success page polls. With `fallback=1` (the page adds it after 20 s) and no row yet, it asks Polar for the checkout and signs from a `succeeded` checkout of this organization. Rate-limited per client and overall. |
+| `GET /chorus/revoked` | JSON `{ "list": "CHORUSREVOKED1.…" }`: the signed list of refunded orders (below). Same for every caller, takes no parameters, cached for five minutes. |
 | `POST /chorus/restore` | Body `{ "key": "CHORUS-…" }` (the Polar license key from the receipt). Rate-limited per client. Checks the key with Polar's public validate endpoint (status must be `granted`, order not refunded), maps its benefit to a feature, and returns the license already stored for that order, or signs one. Errors come back as `{ "error": "<sentence for the user>" }`, which the app shows as is. |
 
 Every route refuses an order that `order.refunded` recorded, even when the refund arrived before any license existed. Every Polar request pins `Polar-Version: 2027-01`.
+
+## Refunded orders
+
+```
+CHORUSREVOKED1.<payload>.<signature>
+```
+
+Signed with the license key, the same way as a license. Payload:
+
+```json
+{ "v": 1, "kind": "revoked", "orders": ["<order id>", "<checkout id>"], "issued": "2026-12-06T18:00:00Z" }
+```
+
+- `orders`: every id a refunded license may carry as its `order`: the order id and checkout id of each full refund, and of each license row marked refunded. Sorted, lowercase. `key:` ids are never listed, since they name no order.
+- `kind` must be `revoked`. The prefix and `kind` keep a list from passing for a license and the other way round; a license has no `kind`, and the app refuses a license with no `features`.
+- `issued` is required. The app keeps the newest list it has verified and ignores an older one, so a stale copy cannot bring a refunded license back.
+
+The app fetches the list only while Plus is on and it holds at least one license: 30 seconds after launch, then whenever a day has passed since the last fetch that verified (it asks every hour). A license whose `order` is on the list grants nothing; the app keeps the token and Settings marks it refunded, so a later list without that order brings it back. Pasting or restoring a listed license is refused. Extensions already running when a list arrives keep running until Chorus restarts.
 
 ## App URL scheme
 

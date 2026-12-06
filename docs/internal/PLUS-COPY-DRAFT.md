@@ -44,7 +44,7 @@ Chorus is still open source under the MIT license, so you could build a copy wit
 ## 4. README: added to "What Chorus sends"
 
 ```
-Buying Chorus Plus goes through Polar, which takes the payment and sends the receipt. Chorus never sees your card. The license Chorus stores holds the order number and the features you bought, not your name or email, and Chorus checks it on your Mac without asking any server. If you restore a purchase, Chorus sends the key from your receipt to licenses.nicojan.com, which asks Polar whether the key is real and sends back a license. That server keeps the order number and the license it signed, so it can send the same one again.
+Buying Chorus Plus goes through Polar, which takes the payment and sends the receipt. Chorus never sees your card. The license Chorus stores holds the order number and the features you bought, not your name or email, and Chorus checks it on your Mac. If you restore a purchase, Chorus sends the key from your receipt to licenses.nicojan.com, which asks Polar whether the key is real and sends back a license. That server keeps the order number and the license it signed, so it can send the same one again. Once a day, a Mac that holds a license also downloads the list of refunded orders from that server. The request carries nothing about you or your license, and every copy of Chorus gets the same list.
 ```
 
 ## 5. Terms and refunds (README section, and the text for Polar's refund policy field)
@@ -54,9 +54,7 @@ Refund window: 14 days, the same as the trial (Nico, 2026-12-06).
 ```
 ## Refunds
 
-If Chorus Plus does not work for you, email me at hi@nicojan.com within 14 days of buying it and I will refund you in full. I do not ask why. Polar sends the money back to the card you paid with.
-
-A license lives on your Mac, and Chorus does not check it with a server, so I cannot switch it off after a refund.
+If Chorus Plus does not work for you, email me at hi@nicojan.com within 14 days of buying it and I will refund you in full. I do not ask why. Polar sends the money back to the card you paid with. Within a day of the refund, the license stops working.
 ```
 
 Polar's refund field (shorter):
@@ -103,7 +101,7 @@ Messages (`Chorus/App/AppState+Plus.swift`):
 | Restore, empty | `Paste the license key from your receipt email.` |
 | Restore, rate limit | `Too many tries. Wait a minute, then try again.` |
 | Restore, unknown key | `Polar does not know that key. Copy it again from your receipt email.` |
-| Restore, refunded | `That purchase was refunded, so its license no longer works.` |
+| Restore, refunded, or a refunded license pasted | `That purchase was refunded, so its license no longer works.` |
 | Restore, server down | `Chorus could not reach the license server. Try again later.` |
 | Restore, no connection | `Chorus could not reach the license server. Check your connection, then try again.` |
 
@@ -123,6 +121,6 @@ Settings > Chorus Plus:
 | Section titles | `Features`, `Licenses on This Mac`, `All Features`, `Already Bought It?` |
 | Feature status | `Bought`, `Yours`, `Free in this version`, `Trial: <n> days left` (`Trial: 1 day left`), `Free trial available`, `Trial ended` |
 | Feature button | `Get It` |
-| License row | `Order <id>` / `Remove` |
+| License row | `Order <id>` / `Remove`; a refunded one adds `Refunded: this license no longer works.` |
 | Buy | `Buy All Features: US$10`, `Or US$3 for one feature: use Get It beside it.` |
 | Debug builds only | `Debug`, `Override`, `None`, `Simulate a new install`, `Unlock everything`, `Unlocked (Debug)` |

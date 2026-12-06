@@ -119,3 +119,21 @@ export async function adoptExisting(db, { orderId, checkoutId, customerId = null
     .run();
   return meta.changes > 0;
 }
+
+// Every id a refunded license may carry as its "order": the order id and the
+// checkout id of each full refund, and of each license row marked refunded.
+// Sorted, without duplicates. "key:" licenses are not listed: they name no
+// order, so a refund cannot be tied to one (see README).
+export async function refundedIds(db) {
+  const { results: refunds } = await db.prepare("SELECT order_id, checkout_id FROM refunds").all();
+  const { results: rows } = await db
+    .prepare("SELECT order_id, checkout_id FROM licenses WHERE refunded_at IS NOT NULL")
+    .all();
+  const ids = new Set();
+  for (const row of [...refunds, ...rows]) {
+    for (const id of [row.order_id, row.checkout_id]) {
+      if (typeof id === "string" && id !== "" && !id.startsWith("key:")) ids.add(id);
+    }
+  }
+  return [...ids].sort();
+}

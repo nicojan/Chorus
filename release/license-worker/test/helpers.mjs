@@ -17,9 +17,9 @@ export function newKeyPair() {
 }
 
 // Verifies a token the way the app will: 32 raw public-key bytes, Ed25519.
-export async function verifyToken(token, publicRaw) {
+export async function verifyToken(token, publicRaw, expectedPrefix = "CHORUS1") {
   const [prefix, payload, signature, extra] = token.split(".");
-  if (prefix !== "CHORUS1" || extra !== undefined) return null;
+  if (prefix !== expectedPrefix || extra !== undefined) return null;
   const key = await crypto.subtle.importKey("raw", publicRaw, { name: "Ed25519" }, false, ["verify"]);
   const payloadBytes = Buffer.from(payload, "base64url");
   const ok = await crypto.subtle.verify({ name: "Ed25519" }, key, Buffer.from(signature, "base64url"), payloadBytes);
@@ -41,7 +41,9 @@ export function fakeD1() {
         bind: (...args) => ({
           run: async () => ({ meta: { changes: statement.run(...args).changes } }),
           first: async () => statement.get(...args) ?? null,
+          all: async () => ({ results: statement.all(...args) }),
         }),
+        all: async () => ({ results: statement.all() }),
       };
     },
   };

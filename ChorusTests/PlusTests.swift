@@ -523,3 +523,107 @@ final class PlusTests: XCTestCase {
         XCTAssertNil(gate.request)
     }
 }
+
+// MARK: - Refunded orders
+
+extension PlusTests {
+    /// The list the license Worker's test suite signs with the shared test
+    /// seed (release/license-worker/test/token.test.mjs, REVOKED_FIXTURE).
+    static let revocationFixture = "CHORUSREVOKED1.eyJ2IjoxLCJraW5kIjoicmV2b2tlZCIsIm9yZGVycyI6WyJvcmRfZml4dHVyZSJdLCJpc3N1ZWQiOiIyMDI2LTEyLTA2VDE4OjAwOjAwWiJ9.XGqZb8sCAakaBaWxiQ5aX8MVh0lSSXzkMOUJdy8cnNiRjDNA4AUk36JaX1bceQ6lT_wPtk8nayz4bDZLOwNuAg"
+
+    static func revocations(_ orders: [String], issued: String = "2026-12-07T18:00:00Z", signer: Curve25519.Signing.PrivateKey = testKey) -> String {
+        let list = orders.map { "\"\($0)\"" }.joined(separator: ",")
+        return token(#"{"v":1,"kind":"revoked","orders":[\#(list)],"issued":"\#(issued)"}"#, signer: signer, prefix: RevocationList.prefix)
+    }
+
+    func testAcceptsTheWorkersRevocationFixture() throws {
+        let list = try RevocationList(token: Self.revocationFixture, trustedKeys: [PlusKeys.testPublicKey])
+        XCTAssertEqual(list.orders, ["ord_fixture"])
+        XCTAssertEqual(list.issued, ISO8601DateFormatter().date(from: "2026-12-06T18:00:00Z"))
+    }
+
+    func testAListIsNeverALicenseAndALicenseIsNeverAList() {
+        XCTAssertThrowsError(try License(token: Self.revocationFixture, trustedKeys: [PlusKeys.testPublicKey]))
+        XCTAssertThrowsError(try RevocationList(token: Self.workerFixture, trustedKeys: [PlusKeys.testPublicKey]))
+        // The right prefix on a license's payload and signature still fails: no "kind".
+        let parts = Self.workerFixture.split(separator: ".")
+        let relabelled = "\(RevocationList.prefix).\(parts[1]).\(parts[2])"
+        XCTAssertThrowsError(try RevocationList(token: relabelled, trustedKeys: [PlusKeys.testPublicKey]))
+    }
+
+    func testAListFromAnotherKeyIsRefused() {
+        let e = makeEntitlements()
+        XCTAssertThrowsError(try e.applyRevocations(token: Self.revocations(["ord_1"], signer: Self.otherKey)))
+        XCTAssertNil(defaults.object(forKey: Entitlements.revokedKey))
+    }
+
+    func testARefundedLicenseStopsGrantingButStaysListed() throws {
+        let e = makeEntitlements()
+        let license = try e.addLicense(token: Self.token(features: ["extensions"], order: "ord_1"))
+        _ = try e.addLicense(token: Self.token(features: ["macApps"], order: "ord_2"))
+        XCTAssertTrue(try e.applyRevocations(token: Self.revocations(["ORD_1"])))
+        XCTAssertEqual(e.access(.extensions), .locked(trialAvailable: true))
+        XCTAssertTrue(e.isEntitled(.macApps))
+        XCTAssertTrue(e.isRevoked(license))
+        XCTAssertEqual(e.licenses.count, 2, "Settings still shows it, marked refunded")
+        let reopened = makeEntitlements()
+        XCTAssertFalse(reopened.isEntitled(.extensions))
+        XCTAssertTrue(reopened.isEntitled(.macApps))
+    }
+
+    func testAnOlderListNeverReplacesANewerOne() throws {
+        let e = makeEntitlements()
+        _ = try e.addLicense(token: Self.token(features: ["extensions"], order: "ord_1"))
+        XCTAssertTrue(try e.applyRevocations(token: Self.revocations([], issued: "2026-12-08T00:00:00Z")))
+        XCTAssertFalse(try e.applyRevocations(token: Self.revocations(["ord_1"], issued: "2026-12-07T00:00:00Z")))
+        XCTAssertTrue(e.isEntitled(.extensions))
+    }
+
+    func testANewerListCanLiftARevocation() throws {
+        let e = makeEntitlements()
+        _ = try e.addLicense(token: Self.token(features: ["extensions"], order: "ord_1"))
+        try e.applyRevocations(token: Self.revocations(["ord_1"], issued: "2026-12-07T00:00:00Z"))
+        XCTAssertFalse(e.isEntitled(.extensions))
+        try e.applyRevocations(token: Self.revocations([], issued: "2026-12-08T00:00:00Z"))
+        XCTAssertTrue(e.isEntitled(.extensions))
+    }
+
+    func testAddingARefundedLicenseIsRefused() throws {
+        let e = makeEntitlements()
+        try e.applyRevocations(token: Self.revocations(["ord_1"]))
+        XCTAssertThrowsError(try e.addLicense(token: Self.token(features: ["all"], order: "ord_1"))) { error in
+            XCTAssertEqual(error as? LicenseError, .refunded)
+        }
+        XCTAssertTrue(e.licenses.isEmpty)
+        XCTAssertNil(defaults.object(forKey: Entitlements.licensesKey))
+    }
+
+    func testALicenseWithNoOrderIsNeverRevoked() throws {
+        let e = makeEntitlements()
+        _ = try e.addLicense(token: Self.token(#"{"v":1,"features":["extensions"],"issued":"2026-12-06T18:00:00Z"}"#))
+        try e.applyRevocations(token: Self.revocations([""]))
+        XCTAssertTrue(e.isEntitled(.extensions))
+    }
+
+    func testTheListIsAskedForOnlyWithALicenseAndAtMostDaily() throws {
+        XCTAssertFalse(makeEntitlements(enabled: false).revocationCheckDue)
+        let e = makeEntitlements()
+        XCTAssertFalse(e.revocationCheckDue, "a Mac with no license never asks")
+        _ = try e.addLicense(token: Self.token(features: ["extensions"]))
+        XCTAssertTrue(e.revocationCheckDue)
+        e.markRevocationsChecked()
+        now = now.addingTimeInterval(23 * 3600)
+        XCTAssertFalse(e.revocationCheckDue)
+        now = now.addingTimeInterval(2 * 3600)
+        XCTAssertTrue(e.revocationCheckDue)
+        e.markRevocationsChecked()
+        now = now.addingTimeInterval(-3 * 86_400)
+        XCTAssertTrue(e.revocationCheckDue, "a clock set back does not stop the check")
+    }
+
+    func testReadsTheListFromTheServersReply() {
+        XCTAssertEqual(RevocationList.token(fromReply: Data(#"{"list":"CHORUSREVOKED1.a.b"}"#.utf8)), "CHORUSREVOKED1.a.b")
+        XCTAssertNil(RevocationList.token(fromReply: Data(#"{"error":"x"}"#.utf8)))
+        XCTAssertNil(RevocationList.token(fromReply: Data("not json".utf8)))
+    }
+}

@@ -39,6 +39,9 @@ struct PlusSettingsView: View {
                             if let order = license.order {
                                 Text("Order \(order)").font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
                             }
+                            if appState.plus.isRevoked(license) {
+                                Text("Refunded: this license no longer works.").font(.caption).foregroundStyle(.secondary)
+                            }
                         }
                     }
                 }

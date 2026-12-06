@@ -68,3 +68,12 @@ test("fixture: the seed of 32 bytes of 7 signs the fixed payload to one exact to
 test("fixture: the token verifies against the fixture public key", async () => {
   assert.ok(await verifyToken(FIXTURE_TOKEN, Buffer.from(FIXTURE_PUBLIC_KEY, "base64")));
 });
+
+// Shared with the Swift tests (PlusTests.revocationFixture).
+const REVOKED_FIXTURE =
+  "CHORUSREVOKED1.eyJ2IjoxLCJraW5kIjoicmV2b2tlZCIsIm9yZGVycyI6WyJvcmRfZml4dHVyZSJdLCJpc3N1ZWQiOiIyMDI2LTEyLTA2VDE4OjAwOjAwWiJ9.XGqZb8sCAakaBaWxiQ5aX8MVh0lSSXzkMOUJdy8cnNiRjDNA4AUk36JaX1bceQ6lT_wPtk8nayz4bDZLOwNuAg";
+
+test("fixture: the test seed signs the fixed revocation list to one exact token", async () => {
+  const { signRevocations } = await import("../src/token.js");
+  assert.equal(await signRevocations(FIXTURE_SEED, { orders: ["ord_fixture"], issued: "2026-12-06T18:00:00Z" }), REVOKED_FIXTURE);
+});

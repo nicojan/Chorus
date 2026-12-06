@@ -1,4 +1,6 @@
 import AppKit
+import ChorusEngine
+import OSLog
 import Foundation
 
 /// A request to show the Chorus Plus sheet.
@@ -33,6 +35,7 @@ struct PlusNotice: Equatable {
         case .badSignature: "Chorus could not confirm this license. Copy it again from the page you bought it on, or restore it with the key from your receipt."
         case .unsupportedVersion: "This license needs a newer Chorus. Update Chorus, then try again."
         case .noFeatures: "This license is for a feature this version of Chorus does not have. Update Chorus, then try again."
+        case .refunded: "That purchase was refunded, so its license no longer works."
         case .malformed, nil: "That is not a Chorus license. It starts with CHORUS1."
         }
         return PlusNotice(isError: true, message: message)
@@ -68,6 +71,34 @@ extension AppState {
     func setupPlus() {
         extensions.mayRun = { [weak self] in self?.plus.isEntitled(.extensions) ?? true }
         plusGate.onFeatureOpened = { [weak self] feature in self?.featureOpened(feature) }
+        // Checks the list of refunded orders soon after launch, then every
+        // hour asks whether a day has passed. Ends when AppState goes.
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(30))
+            while await self?.refreshPlusRevocationsIfDue() != nil {
+                try? await Task.sleep(for: .seconds(3600))
+            }
+        }
+    }
+
+    /// Fetches the signed list of refunded orders when one is due. Sends
+    /// nothing about this Mac or its licenses: every app gets the same list.
+    /// A failure leaves the check due, so the next hour tries again.
+    func refreshPlusRevocationsIfDue() async {
+        guard plus.revocationCheckDue else { return }
+        var request = URLRequest(url: Self.plusServer.appending(path: "chorus/revoked"))
+        request.timeoutInterval = 20
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let token = RevocationList.token(fromReply: data)
+        else { return }
+        do {
+            try plus.applyRevocations(token: token)
+            plus.markRevocationsChecked()
+        } catch {
+            AppLogger.general.error("Chorus Plus: the list of refunded orders did not verify (\(String(describing: error), privacy: .public))")
+        }
     }
 
     // The views talk to the gate through these, as they would to AppState.
