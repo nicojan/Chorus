@@ -26,6 +26,7 @@ Before Plus can switch on:
    Small things seen: the Plus sheet's header icon is not hidden from VoiceOver and reads as "Hdr" for Services in Every Space; the held switch reading On could confuse without the banner. Debug state put back afterwards (the Services in Every Space trial deleted from defaults).
 2. Set up Polar production, deploy the production Worker (`--location` hint on the D1 create, add nothing to the WAF rule: it already names `licenses.nicojan.com`), put its public key in `PlusKeys.productionPublicKeys`.
 3. ~~Decide the refund window and the contact address.~~ Decided 2026-12-06: 14 days, the same as the trial; buyers write to hi@nicojan.com. Both are in the copy draft.
+   - Refunded licenses now stop working (`cf9dbad`, Nico asked 2026-12-06): the Worker serves a signed list of refunded orders at `GET /chorus/revoked`, and an app holding a license fetches it once a day. Format in `PLUS-LICENSE.md`. Sandbox Worker deployed with it; the live list verifies and names order 1 (full refund) and its checkout, not order 2 (partial). Not yet seen in the app: a Debug build with this code fetching the list and marking a refunded license in Settings.
 4. Flip `shipsEnabled`, publish the README text and release.
 
 ## Released: 1.5.38 on 2026-12-06, web extensions, the Ferdium features and two fixes
