@@ -25,7 +25,7 @@ Before Plus can switch on:
    - Restore through Settings > Chorus Plus > "Already Bought It?": with the license removed, the receipt key set into the field gave the thank-you notice, cleared the field and brought back the license for order 6563872e.
    Small things seen: the Plus sheet's header icon is not hidden from VoiceOver and reads as "Hdr" for Services in Every Space; the held switch reading On could confuse without the banner. Debug state put back afterwards (the Services in Every Space trial deleted from defaults).
 2. Set up Polar production, deploy the production Worker (`--location` hint on the D1 create, add nothing to the WAF rule: it already names `licenses.nicojan.com`), put its public key in `PlusKeys.productionPublicKeys`.
-3. Decide the refund window (draft says 30 days) and the contact address in the copy draft.
+3. ~~Decide the refund window and the contact address.~~ Decided 2026-12-06: 14 days, the same as the trial; buyers write to hi@nicojan.com. Both are in the copy draft.
 4. Flip `shipsEnabled`, publish the README text and release.
 
 ## Released: 1.5.38 on 2026-12-06, web extensions, the Ferdium features and two fixes

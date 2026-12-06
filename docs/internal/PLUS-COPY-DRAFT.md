@@ -49,12 +49,12 @@ Buying Chorus Plus goes through Polar, which takes the payment and sends the rec
 
 ## 5. Terms and refunds (README section, and the text for Polar's refund policy field)
 
-**Decide:** the refund window. The draft says 30 days.
+Refund window: 14 days, the same as the trial (Nico, 2026-12-06).
 
 ```
 ## Refunds
 
-If Chorus Plus does not work for you, email me within 30 days of buying it and I will refund you in full. I do not ask why. Polar sends the money back to the card you paid with.
+If Chorus Plus does not work for you, email me at hi@nicojan.com within 14 days of buying it and I will refund you in full. I do not ask why. Polar sends the money back to the card you paid with.
 
 A license lives on your Mac, and Chorus does not check it with a server, so I cannot switch it off after a refund. I trust you to stop using what you returned.
 ```
@@ -62,10 +62,10 @@ A license lives on your Mac, and Chorus does not check it with a server, so I ca
 Polar's refund field (shorter):
 
 ```
-Full refund within 30 days of purchase. Email nico@nicojan.com and say which order.
+Full refund within 14 days of purchase. Email hi@nicojan.com and say which order.
 ```
 
-**Decide:** the contact address. The draft uses nico@nicojan.com; confirm it exists or name another.
+Contact address: hi@nicojan.com (Nico, 2026-12-06).
 
 ## 6. In-app strings (already in the code, listed here for review)
 
