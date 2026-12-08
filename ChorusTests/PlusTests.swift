@@ -468,6 +468,16 @@ final class PlusTests: XCTestCase {
         XCTAssertFalse(PlusKeys.trusted(isDebug: false).contains { $0.rawRepresentation == raw })
     }
 
+    /// The public half of the pair whose seed is the production Worker's
+    /// LICENSE_SIGNING_KEY (licenses.nicojan.com, deployed 2026-12-08).
+    static let deployedProductionVerifier = "882IIg0S+pUIAWNPuXf8UafWtxwHYoVCoHXiYcpFatw="
+
+    func testReleaseTrustsTheDeployedProductionKeyAndDebugDoesNot() throws {
+        let raw = try XCTUnwrap(Data(base64Encoded: Self.deployedProductionVerifier))
+        XCTAssertTrue(PlusKeys.trusted(isDebug: false).contains { $0.rawRepresentation == raw })
+        XCTAssertFalse(PlusKeys.trusted(isDebug: true).contains { $0.rawRepresentation == raw })
+    }
+
     // MARK: - The gate
 
     func testOffRunsTheActionAtOnceAndShowsNothing() {
