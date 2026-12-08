@@ -257,6 +257,41 @@ final class ExtensionManagerTests: XCTestCase {
         XCTAssertNil(manager.failures[record.id])
     }
 
+    /// Launch held back for Plus, with an update waiting: a hold is not a
+    /// try, so the attempt count does not move, however many launches hold
+    /// it (counting them would give up a good version as crashing). Once Plus
+    /// covers extensions, `startHeldForPlus` runs the trial.
+    func testHeldLaunchLeavesAStagedUpdateUntriedUntilPlusArrives() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let current = try makePackage(version: "1.0")
+        let staged = try makePackage(version: "2.0")
+        let record = try saveStagedRecord(current: current, staged: staged)
+
+        var manager = makeManager()
+        for launch in 1...(WebExtensionRecord.StagedUpdate.maxAttempts + 1) {
+            manager = makeManager()
+            manager.mayRun = { false }
+            await manager.startEnabled()
+            XCTAssertTrue(manager.isHeldForPlus, "launch \(launch)")
+            XCTAssertEqual(savedRecord?.stagedUpdate?.attempts, 0, "launch \(launch): a hold is not a try")
+            XCTAssertEqual(manager.records.first?.stagedUpdate?.attempts, 0, "launch \(launch)")
+            XCTAssertFalse(manager.isRunning(record.id), "launch \(launch)")
+        }
+        XCTAssertTrue(exists(current))
+        XCTAssertTrue(exists(staged), "the held update keeps its folder")
+
+        manager.mayRun = { true }
+        await manager.startHeldForPlus()
+        XCTAssertFalse(manager.isHeldForPlus)
+        let saved = try XCTUnwrap(savedRecord)
+        XCTAssertEqual(saved.source, .package(folder: staged), "Plus arriving runs the trial")
+        XCTAssertEqual(saved.installedVersion, "2.0")
+        XCTAssertNil(saved.stagedUpdate)
+        XCTAssertNil(saved.skippedVersion)
+        XCTAssertEqual(manager.host?.details(for: record.id)?.version, "2.0")
+        XCTAssertFalse(exists(current))
+    }
+
     func testStartRollsBackBrokenUpdate() async throws {
         guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
         let current = try makePackage(version: "1.0")
