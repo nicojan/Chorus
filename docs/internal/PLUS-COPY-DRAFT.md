@@ -109,7 +109,7 @@ Gates in place:
 
 | Where | Text |
 |---|---|
-| Settings > Extensions, held at launch | `Your extensions are kept but not running. Extensions are part of Chorus Plus.` / `Get Extensions` |
+| Settings > Extensions, held at launch | `Your extensions are kept but not running. Extensions are part of Chorus Plus.` / `Chorus Plus…` (shown only while one is on) |
 | Edit Service, no script | `Custom JavaScript is part of Chorus Plus.` / `Get Custom JavaScript` |
 | Edit Service, script kept | `Your script still runs. Changing it is part of Chorus Plus.` |
 | Settings > Chorus Plus, founder | `You used Chorus before Chorus Plus existed, so every feature is yours. Thank you.` |

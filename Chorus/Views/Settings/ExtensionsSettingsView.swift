@@ -37,12 +37,12 @@ struct ExtensionsSettingsView: View {
                 }
             }
 
-            if manager.isHeldForPlus, !appState.plus.isEntitled(.extensions) {
+            if manager.isHeldForPlus, manager.records.contains(where: \.isEnabled), !appState.plus.isEntitled(.extensions) {
                 Section {
                     HStack {
                         Text("Your extensions are kept but not running. Extensions are part of Chorus Plus.")
                         Spacer()
-                        Button("Get Extensions") { appState.withPlus(.extensions, in: .settings) {} }
+                        Button("Chorus Plus\u{2026}") { appState.withPlus(.extensions, in: .settings) {} }
                     }
                 }
             }

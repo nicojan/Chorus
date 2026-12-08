@@ -108,6 +108,17 @@ final class ExtensionManager {
         }
     }
 
+    /// Settings gates adding and turning on, but Plus can lapse before the
+    /// user answers (a trial ends, a refund lands). The extension then stays
+    /// on and waits for `startHeldForPlus`, as it would at launch.
+    private func startOrHold(_ record: WebExtensionRecord) async {
+        guard mayRun() else {
+            isHeldForPlus = true
+            return
+        }
+        await start(record)
+    }
+
     private func start(_ record: WebExtensionRecord) async {
         guard #available(macOS 15.4, *), let host else { return }
         do {
@@ -163,7 +174,7 @@ final class ExtensionManager {
         records = records + [record]
         save()
         activateIfFirst()
-        await start(record)
+        await startOrHold(record)
         return record
     }
 
@@ -175,7 +186,7 @@ final class ExtensionManager {
         save()
         if enabled {
             activateIfFirst()
-            await start(record.enabled(true))
+            await startOrHold(record.enabled(true))
         } else {
             if #available(macOS 15.4, *) { host?.unload(id) }
             failures = failures.filter { $0.key != id }
