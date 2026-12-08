@@ -37,7 +37,9 @@ struct ExtensionsSettingsView: View {
     private var content: some View {
         Form {
             if manager.needsRestart { RestartBannerSection() }
-            if manager.isHeldForPlus, !appState.plus.isEntitled(.extensions) { HeldForPlusSection() }
+            if manager.isHeldForPlus, manager.records.contains(where: \.isEnabled), !appState.plus.isEntitled(.extensions) {
+                HeldForPlusSection()
+            }
             InstalledExtensionsSection(isBusy: isBusy, onRemove: remove, onReview: review, onError: showError)
             ExtensionUpdatesSection()
             ExtensionCatalogSections(isBusy: isBusy, onError: showError)
@@ -202,7 +204,7 @@ private struct HeldForPlusSection: View {
             HStack {
                 Text("Your extensions are kept but not running. Extensions are part of Chorus Plus.")
                 Spacer()
-                Button("Get Extensions") { appState.withPlus(.extensions, in: .settings) {} }
+                Button("Chorus Plus\u{2026}") { appState.withPlus(.extensions, in: .settings) {} }
             }
         }
     }
