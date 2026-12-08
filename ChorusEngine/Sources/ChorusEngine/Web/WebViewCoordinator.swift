@@ -102,6 +102,13 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
     /// page. Cleared when a real page finishes.
     private var errorPageRetryURL: URL?
 
+    /// The next try of a page whose first load could not connect, while one
+    /// waits. See `scheduleConnectionRetry`.
+    private var connectionRetry: Task<Void, Never>?
+
+    /// Failed connections in a row, which sets how long the next try waits.
+    private var connectionFailures = 0
+
     /// The failed address behind the error page, if `webView` is this
     /// coordinator's own service page and the error page is up. A tab or a
     /// popup shares the coordinator but never shows the service page's error.
@@ -293,6 +300,9 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
             onHealthEvent?(instanceID, .failed)
         } else {
             errorPageRetryURL = nil
+            connectionRetry?.cancel()
+            connectionRetry = nil
+            connectionFailures = 0
             onHealthEvent?(instanceID, .finishedLoading)
         }
         onNavigationFinished?(instanceID)
@@ -436,6 +446,7 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         errorPageLoadInFlight = true
         errorPageRetryURL = failingURL.flatMap(URL.init(string:))
         webView.loadHTMLString(html, baseURL: nil)
+        scheduleConnectionRetry(webView, after: nsError)
     }
 
     /// A load that failed after it committed. The page it committed is on
@@ -482,6 +493,65 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         // under the legacy domain.
         if error.domain == "WebKitErrorDomain" { return error.code == 101 || error.code == 102 }
         return false
+    }
+
+    /// Whether a failed load failed for want of a connection: no network yet,
+    /// a name that would not resolve, a server that would not answer. These
+    /// clear up by themselves, usually within seconds of a Mac waking or
+    /// logging in, so the page tries again on its own. Anything else (a bad
+    /// certificate, a bad address) would fail the same way next time.
+    nonisolated static func isConnectionFailure(_ error: NSError) -> Bool {
+        guard error.domain == NSURLErrorDomain else { return false }
+        return [
+            NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost,
+            NSURLErrorCannotFindHost, NSURLErrorCannotConnectToHost,
+            NSURLErrorTimedOut, NSURLErrorDNSLookupFailed,
+            NSURLErrorInternationalRoamingOff, NSURLErrorDataNotAllowed,
+        ].contains(error.code)
+    }
+
+    /// How long to wait before the next try, after `failures` failed loads in a
+    /// row: 2, 4, 8 and 16 seconds, then every 30. Each try is one request, so
+    /// a Mac left offline costs next to nothing.
+    nonisolated static func connectionRetryDelay(afterFailures failures: Int) -> Duration {
+        let exponent = min(max(failures, 1), 5)
+        return .seconds(min(30, 1 << exponent))
+    }
+
+    /// Starts, or stops, the next try after a failed first load.
+    private func scheduleConnectionRetry(_ webView: WKWebView, after error: NSError) {
+        connectionRetry?.cancel()
+        guard Self.isConnectionFailure(error) else {
+            connectionRetry = nil
+            connectionFailures = 0
+            return
+        }
+        connectionFailures += 1
+        let delay = Self.connectionRetryDelay(afterFailures: connectionFailures)
+        connectionRetry = Task { @MainActor [weak self, weak webView] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled, let self, let webView else { return }
+            self.connectionRetry = nil
+            self.retryFailedConnection(webView)
+        }
+    }
+
+    /// Loads the address behind the error page again, if the error page is
+    /// still up. Someone may have pressed Reload or gone elsewhere meanwhile.
+    private func retryFailedConnection(_ webView: WKWebView) {
+        guard let url = errorPageRetryURL(for: webView) else { return }
+        webView.load(URLRequest(url: url))
+    }
+
+    /// Tries a page that is waiting to retry a failed connection now, rather
+    /// than at its next turn. Called when the Mac's network comes back.
+    static func retryFailedConnectionNow(_ webView: WKWebView) {
+        guard let coordinator = webView.navigationDelegate as? WebViewCoordinator,
+              let pending = coordinator.connectionRetry else { return }
+        pending.cancel()
+        coordinator.connectionRetry = nil
+        coordinator.connectionFailures = 0
+        coordinator.retryFailedConnection(webView)
     }
 
     /// Reloads a web view, or loads `fallbackURL` when there is nothing to

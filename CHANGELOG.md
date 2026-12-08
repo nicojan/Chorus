@@ -3,6 +3,12 @@
 All notable changes to Chorus are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- When Chorus started before your Mac's network was ready, as it often does at login or after waking, every service showed "Unable to connect" and stayed that way until you reloaded each one. A page that could not connect now tries again by itself: after 2 seconds, then 4, 8 and 16, then every 30 seconds. When your Mac gets its network back, every such page tries at once.
+
 ## [1.5.38] - 2026-12-06
 
 ### Added
