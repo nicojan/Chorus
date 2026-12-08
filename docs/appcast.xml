@@ -3,6 +3,34 @@
     <channel>
         <title>Chorus</title>
         <item>
+            <title>1.5.38</title>
+            <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.38</link>
+            <pubDate>Sun, 06 Dec 2026 11:56:34 +0800</pubDate>
+            <sparkle:version>51</sparkle:version>
+            <sparkle:shortVersionString>1.5.38</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<p>Chorus 1.5.38 adds web extensions and four features from Ferdium. It also opens its window when it starts at login, and Reload now brings back a page that stopped responding.</p>
+<h3>New</h3>
+<ul>
+<li>Web extensions, on macOS 15.4 and later. Add one in Settings &gt; Extensions: a Safari extension that came with one of your Mac apps, or a Chrome or Firefox build from a folder or a .zip, .crx or .xpi file. Chorus lists what an extension will be able to do before it goes on. An extension can't reach its own Mac app from Chorus, since macOS lets only Safari do that, so the Safari version of 1Password can't reach 1Password itself. Where an extension comes in a version that works on its own, add that one. Bitwarden's Chrome build signs in and fills logins.</li>
+<li>Edit Service lets you choose the browser a service sees: Safari, iPhone, or a user agent you type. Some sites, such as Notion or ChatGPT, turn away browsers they don't know.</li>
+<li>Custom JavaScript for a service, in Edit Service. Chorus runs it with your signed-in session, so paste only code you trust. Exported setups never include it.</li>
+<li>Settings &gt; Privacy can lock Chorus after 1 to 60 minutes with no keyboard or mouse use. It needs the app lock to be on.</li>
+<li>Settings &gt; Notifications can hide what a message says. A banner then shows only the service's name.</li>
+</ul>
+<p>The last four come from <a href="https://ferdium.org">Ferdium</a>, which a user asked Chorus to follow (#49). Chorus took the ideas; no code came from Ferdium.</p>
+<h3>Fixed</h3>
+<ul>
+<li>When Chorus started at login, it could run with no window, and a click on its Dock icon did nothing. It now opens its window.</li>
+<li>A page that stopped responding stayed blank, and Reload did nothing until you quit Chorus. Reload and Stop now start the page over if it hasn't answered after 5 seconds.</li>
+<li>Removing a service whose page had stopped responding, then adding a service straight away, could leave Add Service waiting for good.</li>
+<li>When Chorus locks while you work in another app, it no longer asks for Touch ID at once and pulls its window to the front. Touch ID asks when you switch to Chorus.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/nicojan/Chorus/releases/download/v1.5.38/Chorus-1.5.38.dmg" length="13933303" type="application/octet-stream" sparkle:edSignature="kbbMd6VqXwJJtUaxSKs9jh67rLn40cXpKH9xwYOuj+B0Zwxls7IRX7gGhLgMKaq1uNVLGKg00yhNGb1b4IQdAg=="/>
+        </item>
+        <item>
             <title>1.5.37</title>
             <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.37</link>
             <pubDate>Fri, 06 Nov 2026 14:23:45 -0700</pubDate>
