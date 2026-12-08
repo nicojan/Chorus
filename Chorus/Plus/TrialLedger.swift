@@ -34,9 +34,17 @@ struct TrialLedger {
     }
 
     func state(_ feature: PremiumFeature) -> TrialState {
-        guard let start = startDate(feature) else { return .notStarted }
+        guard let stored = startDate(feature) else { return .notStarted }
         let ended = defaults.stringArray(forKey: Self.endedKey) ?? []
         if ended.contains(feature.rawValue) { return .ended }
+        // A start in the future means the clock was ahead when the trial
+        // began. Move the start back to now, so the trial runs 14 days from
+        // here, as Settings' "days left" already says.
+        let start = min(stored, now())
+        if start != stored {
+            let updated = (defaults.dictionary(forKey: Self.key) ?? [:]).merging([feature.rawValue: start]) { $1 }
+            defaults.set(updated, forKey: Self.key)
+        }
         let ends = start.addingTimeInterval(Self.length)
         guard now() >= ends else { return .active(ends: ends) }
         defaults.set(ended + [feature.rawValue], forKey: Self.endedKey)

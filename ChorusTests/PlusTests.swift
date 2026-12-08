@@ -429,6 +429,21 @@ final class PlusTests: XCTestCase {
         XCTAssertEqual(ledger.state(.macApps), .ended)
     }
 
+    /// Started with the clock a year ahead, then the clock put right: the
+    /// trial runs 14 days from the first time Chorus sees the right time, not
+    /// a year and 14 days, so the gate agrees with "14 days left" in Settings.
+    func testATrialStartedWithTheClockAheadRunsFourteenDaysOnceTheClockIsRight() {
+        let ledger = TrialLedger(defaults: defaults, now: { [unowned self] in self.now })
+        let real = now
+        now = real.addingTimeInterval(365 * 86_400)
+        ledger.start(.extensions)
+        now = real
+        XCTAssertEqual(ledger.state(.extensions), .active(ends: real.addingTimeInterval(14 * 86_400)))
+        XCTAssertEqual(ledger.startDate(.extensions), real, "the start is moved back, so a new ledger agrees")
+        now = real.addingTimeInterval(14 * 86_400)
+        XCTAssertEqual(ledger.state(.extensions), .ended)
+    }
+
     func testDaysLeftNeverShowsMoreThanATrial() {
         XCTAssertEqual(TrialLedger.daysLeft(until: now.addingTimeInterval(400 * 86_400), now: now), 14)
     }
