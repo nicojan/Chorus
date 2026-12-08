@@ -102,6 +102,8 @@ final class ExtensionManagerTests: XCTestCase {
         XCTAssertNil(manager.failures[gone.id], "nothing tried to start")
         XCTAssertTrue(manager.isHeldForPlus)
         XCTAssertEqual(manager.records.map(\.id), [gone.id], "the extension stays in the list")
+        XCTAssertEqual(manager.host?.isActive, true,
+                       "pages built while held still get the controller, so a later start reaches them")
 
         manager.mayRun = { true }
         await manager.startHeldForPlus()
