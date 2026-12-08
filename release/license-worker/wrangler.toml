@@ -24,7 +24,7 @@ custom_domain = true
 [[d1_databases]]
 binding = "DB"
 database_name = "chorus-license"
-database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+database_id = "0b8ea218-667a-40ad-889d-ac2252186e60"
 migrations_dir = "migrations"
 
 # Caps POST /chorus/restore (and the checkout lookup on /chorus/license) at 10
@@ -68,7 +68,7 @@ namespace_id = "4105"
 # not a UUID, the webhook secret is malformed, or a rate-limit binding is missing.
 [vars]
 POLAR_API_BASE = "https://api.polar.sh"
-POLAR_ORGANIZATION_ID = "REPLACE_WITH_PRODUCTION_ORGANIZATION_ID"
+POLAR_ORGANIZATION_ID = "a7d3bdab-8e5c-44cb-8dfd-59c0cdb932db"
 
 # URL scheme the success page opens: production Chorus registers "chorus", the
 # Debug build registers "chorus-debug".
@@ -76,27 +76,27 @@ ACTIVATE_SCHEME = "chorus"
 
 # Polar product id -> the feature its purchase unlocks.
 [vars.PRODUCTS]
-"REPLACE_WITH_PRODUCTION_PRODUCT_ID_EXTENSIONS" = "extensions"
-"REPLACE_WITH_PRODUCTION_PRODUCT_ID_CUSTOM_JAVASCRIPT" = "customJavaScript"
-"REPLACE_WITH_PRODUCTION_PRODUCT_ID_EVERY_SPACE" = "everySpace"
-"REPLACE_WITH_PRODUCTION_PRODUCT_ID_MAC_APPS" = "macApps"
-"REPLACE_WITH_PRODUCTION_PRODUCT_ID_ALL" = "all"
+"b42d10e2-c45b-4baa-b3f2-32d22c29a5e2" = "extensions"
+"73941335-b3ea-4718-a58a-6fe07ddd8d6c" = "customJavaScript"
+"253469a2-d476-41c9-ad7c-5688e2bc951e" = "everySpace"
+"636d9e22-b2bc-4557-86a2-c6a89e9eb247" = "macApps"
+"593083fa-794e-41bf-85a6-c4abc01f8e5f" = "all"
 
 # Polar license-key benefit id -> feature. Used by Restore.
 [vars.BENEFITS]
-"REPLACE_WITH_PRODUCTION_BENEFIT_ID_EXTENSIONS" = "extensions"
-"REPLACE_WITH_PRODUCTION_BENEFIT_ID_CUSTOM_JAVASCRIPT" = "customJavaScript"
-"REPLACE_WITH_PRODUCTION_BENEFIT_ID_EVERY_SPACE" = "everySpace"
-"REPLACE_WITH_PRODUCTION_BENEFIT_ID_MAC_APPS" = "macApps"
-"REPLACE_WITH_PRODUCTION_BENEFIT_ID_ALL" = "all"
+"1834df47-2faf-4608-9302-d745b4011e12" = "extensions"
+"ca7aaa4a-199c-47ef-8b76-17a6e43ac0dc" = "customJavaScript"
+"abd89289-7be0-4096-b398-56a523cf1bc1" = "everySpace"
+"e82c6c3c-525b-4206-b30f-bf6a98847ba2" = "macApps"
+"de6cde30-4240-4863-a4ce-21c179b08753" = "all"
 
 # Feature -> Polar checkout link. GET /chorus/buy/<feature> redirects to it.
 [vars.CHECKOUT_LINKS]
-extensions = "https://REPLACE_WITH_PRODUCTION_CHECKOUT_LINK_EXTENSIONS"
-customJavaScript = "https://REPLACE_WITH_PRODUCTION_CHECKOUT_LINK_CUSTOM_JAVASCRIPT"
-everySpace = "https://REPLACE_WITH_PRODUCTION_CHECKOUT_LINK_EVERY_SPACE"
-macApps = "https://REPLACE_WITH_PRODUCTION_CHECKOUT_LINK_MAC_APPS"
-all = "https://REPLACE_WITH_PRODUCTION_CHECKOUT_LINK_ALL"
+extensions = "https://api.polar.sh/v1/checkout-links/polar_cl_8ty8NAgEND7DphgKrt1ImmcWb0SYLTTa7EPjk4Q0mKO/redirect"
+customJavaScript = "https://api.polar.sh/v1/checkout-links/polar_cl_yBozMNgXeb5NYuWJT97p8JrUzlsD7sFx2Beav1P8P6U/redirect"
+everySpace = "https://api.polar.sh/v1/checkout-links/polar_cl_izni4Kne6YjOkqrn8cdL9ddxXMdBCeOKPbhUM3uVyZR/redirect"
+macApps = "https://api.polar.sh/v1/checkout-links/polar_cl_tzIGvmYSXslh6hzJ7iZtnAbZD4Irk337NEXG517jLIm/redirect"
+all = "https://api.polar.sh/v1/checkout-links/polar_cl_BCWtctO38SzfwOBhnAPR00lteQPxoxdVc9UFA1y8eEn/redirect"
 
 # Three secrets per environment, set with `npx wrangler secret put <name>`
 # (add `--env sandbox` for the sandbox) — never in this file:
