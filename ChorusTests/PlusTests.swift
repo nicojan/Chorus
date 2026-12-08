@@ -125,6 +125,25 @@ final class PlusTests: XCTestCase {
         }
     }
 
+    /// A later format may drop or rename `features`; its version still says
+    /// "update Chorus", so the token is kept rather than called not a license.
+    func testALaterVersionWithOtherFieldsStillReadsAsALaterVersion() {
+        let v2 = Self.token(#"{"v":2,"grants":["all"],"order":"x"}"#)
+        XCTAssertThrowsError(try License(token: v2, trustedKeys: trusted)) {
+            XCTAssertEqual($0 as? LicenseError, .unsupportedVersion)
+        }
+        let e = makeEntitlements()
+        XCTAssertThrowsError(try e.addLicense(token: v2))
+        XCTAssertEqual(defaults.stringArray(forKey: Entitlements.licensesKey), [v2])
+    }
+
+    func testALaterListFormatReadsAsALaterVersion() {
+        let v2 = Self.token(#"{"v":2,"refunds":[{"order":"x"}]}"#, prefix: RevocationList.prefix)
+        XCTAssertThrowsError(try RevocationList(token: v2, trustedKeys: trusted)) {
+            XCTAssertEqual($0 as? LicenseError, .unsupportedVersion)
+        }
+    }
+
     func testRefusesMalformedTokens() {
         let good = Self.token(features: ["all"])
         let parts = good.split(separator: ".").map(String.init)

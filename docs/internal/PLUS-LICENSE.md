@@ -30,7 +30,7 @@ Payload:
 { "v": 1, "features": ["extensions"], "order": "<Polar order id or checkout id>", "issued": "2026-12-06T18:00:00Z" }
 ```
 
-- `v`: integer, 1. The app rejects any other value.
+- `v`: integer, 1. The app reads `v` before any other field and refuses any other value as "needs a newer Chorus", keeping the license for a later version; a later format may change every other field. The list below follows the same rule.
 - `features`: non-empty array of feature ids.
 - `order`: the Polar order id the license came from. Two exceptions: the checkout id when the success page's fallback signed it before the webhook arrived, and `key:<license key id>` when a restore found no order id. Shown in Settings so a buyer can quote it in an email. The app treats it as optional. No name or email goes in a license.
 - `issued`: RFC 3339 UTC timestamp. Shown only; licenses never expire.

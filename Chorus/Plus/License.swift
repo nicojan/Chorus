@@ -55,10 +55,12 @@ struct License: Equatable, Sendable, Identifiable {
         guard trustedKeys.contains(where: { $0.isValidSignature(signature, for: payload) }) else {
             throw LicenseError.badSignature
         }
+        // The version first: a later format may drop or rename the other
+        // fields, and must still read as "update Chorus", not "not a license".
+        try requireVersion1(payload)
         guard let decoded = try? JSONDecoder().decode(Payload.self, from: payload) else {
             throw LicenseError.malformed
         }
-        guard decoded.v == 1 else { throw LicenseError.unsupportedVersion }
 
         let all = decoded.features.contains(Self.allFeatureID)
         let known = Set(decoded.features.compactMap(PremiumFeature.init(rawValue:)))
@@ -100,11 +102,11 @@ struct RevocationList: Equatable, Sendable {
         guard trustedKeys.contains(where: { $0.isValidSignature(signature, for: payload) }) else {
             throw LicenseError.badSignature
         }
+        try requireVersion1(payload)
         guard let decoded = try? JSONDecoder().decode(Payload.self, from: payload),
               decoded.kind == "revoked",
               let issued = ISO8601DateFormatter().date(from: decoded.issued)
         else { throw LicenseError.malformed }
-        guard decoded.v == 1 else { throw LicenseError.unsupportedVersion }
 
         self.orders = Set(decoded.orders.map { $0.lowercased() }.filter { !$0.isEmpty })
         self.issued = issued
@@ -121,6 +123,15 @@ struct RevocationList: Equatable, Sendable {
         struct Reply: Decodable { let list: String }
         return (try? JSONDecoder().decode(Reply.self, from: data))?.list
     }
+}
+
+/// Throws `.unsupportedVersion` for a signed payload of another format and
+/// `.malformed` for one with no numeric `v`. Reads nothing else, so a later
+/// format that changes every other field still says which version it is.
+private func requireVersion1(_ payload: Data) throws {
+    struct Version: Decodable { let v: Int }
+    guard let version = try? JSONDecoder().decode(Version.self, from: payload) else { throw LicenseError.malformed }
+    guard version.v == 1 else { throw LicenseError.unsupportedVersion }
 }
 
 /// The public keys whose signatures make a license. The private halves live
