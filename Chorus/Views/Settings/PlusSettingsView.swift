@@ -50,7 +50,7 @@ struct PlusSettingsView: View {
             Section("Buy") {
                 HStack {
                     Button("Buy All Features: US$10") { openURL(AppState.plusBuyURL(nil)) }
-                    Text("Or US$3 for one feature: use Get It beside it.").foregroundStyle(.secondary)
+                    Text("Or buy one feature for US$3 with its Get It button.").foregroundStyle(.secondary)
                 }
             }
 

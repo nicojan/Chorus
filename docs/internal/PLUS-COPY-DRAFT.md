@@ -2,6 +2,8 @@
 
 Draft only. Nothing here is published or in the README yet. Each block says where it goes. Decisions still open are marked **Decide**.
 
+Reviewed 2026-12-08 against the code and the license Worker; the changes are listed under "Review notes" at the end.
+
 ## 1. README: the comparison paragraph (replaces the one under "How Chorus compares")
 
 ```
@@ -34,7 +36,7 @@ Four features cost money:
 
 Each one is US$3, or US$10 buys all four and any I add later. You pay once; there is no subscription. Spaces, groups, the user-agent picker, custom CSS, dark mode, blocking and the rest stay free.
 
-Each feature has a free 14-day trial, which starts the first time you use it. When a trial ends, Chorus deletes nothing: your services stay in every space, your scripts keep running, and your Mac apps stay in the rail. Extensions stay in the list but do not run until you buy them.
+Each feature has a free 14-day trial, which starts when you press Start Trial. When a trial ends, Chorus deletes nothing: your services stay in every space, your scripts keep running, and your Mac apps stay in the rail. To change a script, add a Mac app or put another service in every space, you need to buy that feature. Extensions stay in the list but do not run until you buy them.
 
 If you used Chorus before Chorus Plus existed, every feature is yours at no cost. Chorus works this out the first time the new version opens.
 
@@ -44,7 +46,7 @@ Chorus is still open source under the MIT license, so you could build a copy wit
 ## 4. README: added to "What Chorus sends"
 
 ```
-Buying Chorus Plus goes through Polar, which takes the payment and sends the receipt. Chorus never sees your card. The license Chorus stores holds the order number and the features you bought, not your name or email, and Chorus checks it on your Mac. If you restore a purchase, Chorus sends the key from your receipt to licenses.nicojan.com, which asks Polar whether the key is real and sends back a license. That server keeps the order number and the license it signed, so it can send the same one again. Once a day, a Mac that holds a license also downloads the list of refunded orders from that server. The request carries nothing about you or your license, and every copy of Chorus gets the same list.
+Buying Chorus Plus goes through Polar, which takes the payment and sends the receipt. Chorus never sees your card. After you pay, Polar sends you to a page on licenses.nicojan.com that hands your license to Chorus. The license holds the order number and the features you bought, not your name or email, and Chorus checks it on your Mac. If you restore a purchase, Chorus sends the key from your receipt to that server, which asks Polar whether the key is real and sends back a license. The server keeps, for each purchase, the order and checkout numbers, Polar's number for you as a customer, the feature and the license it signed. It keeps them so it can send the same license again and turn down a restore after a refund. It never gets your name, email or card. Once a day, a Mac that holds a license also downloads the list of refunded orders from that server. The request carries nothing about you or your license, and every copy of Chorus gets the same list.
 ```
 
 ## 5. Terms and refunds (README section, and the text for Polar's refund policy field)
@@ -54,7 +56,7 @@ Refund window: 14 days, the same as the trial (Nico, 2026-12-06).
 ```
 ## Refunds
 
-If Chorus Plus does not work for you, email me at hi@nicojan.com within 14 days of buying it and I will refund you in full. I do not ask why. Polar sends the money back to the card you paid with. Within a day of the refund, the license stops working.
+If Chorus Plus does not work for you, email me at hi@nicojan.com within 14 days of buying it and I will refund you in full. I do not ask why. Polar sends the money back to the card you paid with. The license stops working the next time Chorus checks for refunds, which it does once a day.
 ```
 
 Polar's refund field (shorter):
@@ -122,5 +124,17 @@ Settings > Chorus Plus:
 | Feature status | `Bought`, `Yours`, `Free in this version`, `Trial: <n> days left` (`Trial: 1 day left`), `Free trial available`, `Trial ended` |
 | Feature button | `Get It` |
 | License row | `Order <id>` / `Remove`; a refunded one adds `Refunded: this license no longer works.` |
-| Buy | `Buy All Features: US$10`, `Or US$3 for one feature: use Get It beside it.` |
+| Buy | `Buy All Features: US$10`, `Or buy one feature for US$3 with its Get It button.` (was `Or US$3 for one feature: use Get It beside it.`) |
 | Debug builds only | `Debug`, `Override`, `None`, `Simulate a new install`, `Unlock everything`, `Unlocked (Debug)` |
+
+## Review notes (2026-12-08)
+
+Checked against the code on `feat/chorus-plus`, the license Worker and the competitors' pricing pages.
+
+- **Section 3, trial start.** The draft said a trial "starts the first time you use it". In the app it starts only when you press Start Trial (`PlusSheet.swift`). Fixed.
+- **Section 3, after a trial.** Added what stops working: changing a script, adding a Mac app, putting another service in every space. Without it, "Chorus deletes nothing" reads as if nothing changes.
+- **Section 4, what the server keeps.** The draft said the server keeps "the order number and the license". D1 also stores the checkout id, Polar's customer id, the feature and the dates (`release/license-worker/src/store.js`). The customer id is what refuses a restore after a refund. Listed them all, said what they are for, and added the success page, which the draft skipped.
+- **Section 5, refund timing.** "Within a day" holds only while the Mac is on and online. Now it says the license stops at the next daily check.
+- **Settings > Chorus Plus, Buy line.** "use Get It beside it" repeats "it" and reads oddly. Changed the string in `PlusSettingsView.swift` too.
+- **Checked and left alone.** Franz's free tier is 3 services and 1 workspace (meetfranz.com/pricing). Rambox has a free Basic plan, so "Freemium" fits. The catalog has 75 presets, so "more than seventy" holds. The US$10 license covers features added later (`License.coversAll`).
+- **Left for you.** Section 1's "stays lighter on memory" is a claim nobody has measured against Rambox or Franz. It is likely true, since neither bundles WebKit, but either measure it or say why: "it does not ship a browser inside itself" already does the work, and the memory clause could go.
