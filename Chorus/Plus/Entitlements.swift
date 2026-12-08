@@ -88,8 +88,16 @@ final class Entitlements {
     private var trialRevision = 0
 
     var debugOverride: PlusDebugOverride {
-        didSet { defaults.set(debugOverride.rawValue, forKey: Self.debugOverrideKey) }
+        didSet {
+            defaults.set(debugOverride.rawValue, forKey: Self.debugOverrideKey)
+            onAccessChanged?()
+        }
     }
+
+    /// Called when a feature may have opened without a license or trial being
+    /// added: a newer list lifted a refund, or the Debug override changed.
+    /// AppState starts what launch held back.
+    @ObservationIgnored var onAccessChanged: (() -> Void)?
 
     init(
         defaults: UserDefaults = .standard,
@@ -204,6 +212,7 @@ final class Entitlements {
         if let held = revocations, held.issued > list.issued { return false }
         revocations = list
         defaults.set(list.token, forKey: Self.revokedKey)
+        onAccessChanged?()
         return true
     }
 

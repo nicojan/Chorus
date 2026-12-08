@@ -588,6 +588,28 @@ extension PlusTests {
         XCTAssertTrue(e.isEntitled(.extensions))
     }
 
+    /// A newer list that lifts a revocation must say so, so AppState can start
+    /// the extensions launch held back rather than wait for a restart.
+    func testTakingANewerListSaysAccessChanged() throws {
+        let e = makeEntitlements()
+        _ = try e.addLicense(token: Self.token(features: ["extensions"], order: "ord_1"))
+        try e.applyRevocations(token: Self.revocations(["ord_1"], issued: "2026-12-07T00:00:00Z"))
+        var calls = 0
+        e.onAccessChanged = { calls += 1 }
+        try e.applyRevocations(token: Self.revocations([], issued: "2026-12-08T00:00:00Z"))
+        XCTAssertEqual(calls, 1)
+        XCTAssertFalse(try e.applyRevocations(token: Self.revocations(["ord_1"], issued: "2026-12-07T00:00:00Z")))
+        XCTAssertEqual(calls, 1, "a list it turned down changes nothing")
+    }
+
+    func testChangingTheDebugOverrideSaysAccessChanged() {
+        let e = makeEntitlements(isDebug: true)
+        var calls = 0
+        e.onAccessChanged = { calls += 1 }
+        e.debugOverride = .unlockAll
+        XCTAssertEqual(calls, 1)
+    }
+
     func testAddingARefundedLicenseIsRefused() throws {
         let e = makeEntitlements()
         try e.applyRevocations(token: Self.revocations(["ord_1"]))

@@ -71,6 +71,9 @@ extension AppState {
     func setupPlus() {
         extensions.mayRun = { [weak self] in self?.plus.isEntitled(.extensions) ?? true }
         plusGate.onFeatureOpened = { [weak self] feature in self?.featureOpened(feature) }
+        // A newer refund list or the Debug override can open extensions;
+        // `startHeldForPlus` does nothing unless launch held them and Plus now covers them.
+        plus.onAccessChanged = { [weak self] in self?.featureOpened(.extensions) }
         // Checks the list of refunded orders soon after launch, then every
         // hour asks whether a day has passed. Ends when AppState goes.
         guard Self.checksPlusRevocations() else { return }
