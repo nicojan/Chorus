@@ -247,8 +247,11 @@ async function handleRestore(request, env, cfg) {
     // who bought which feature.
     // If the customer still holds a live license for the feature (another order, or
     // a later purchase), that is the answer; with none, refuse.
+    // A key made after every such refund comes from a later purchase whose
+    // order.paid has not landed yet, so it signs below under key:<id>.
     const customerId = lower(data.customer_id);
-    if (await isRefundedForCustomer(env.DB, { customerId, feature })) {
+    const keyCreatedAt = typeof data.created_at === "string" ? data.created_at : null;
+    if (await isRefundedForCustomer(env.DB, { customerId, feature, keyCreatedAt })) {
       const live = await findLiveForCustomer(env.DB, { customerId, feature });
       return live ? json({ license: live.license }) : json({ error: REFUSED }, 403);
     }

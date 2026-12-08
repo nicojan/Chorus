@@ -30,13 +30,23 @@ export async function isRefunded(db, { orderId = null, checkoutId = null }) {
 
 // True when a full refund is on record for this customer and feature. Used only
 // when Polar names no order, so the refund cannot be matched by order id.
-export async function isRefundedForCustomer(db, { customerId, feature }) {
+// Whether a full refund for this customer and feature could be the purchase a key
+// with no order came from. Polar makes a key when its order is paid, so a refund
+// recorded before the key existed belongs to an earlier order: the key is a later
+// purchase. With no readable `keyCreatedAt`, any refund counts.
+export async function isRefundedForCustomer(db, { customerId, feature, keyCreatedAt = null }) {
   if (!customerId || !feature) return false;
-  const row = await db
-    .prepare("SELECT 1 AS hit FROM refunds WHERE customer_id = ? AND feature = ?")
+  const { results } = await db
+    .prepare("SELECT refunded_at FROM refunds WHERE customer_id = ? AND feature = ?")
     .bind(customerId, feature)
-    .first();
-  return row !== null;
+    .all();
+  if (results.length === 0) return false;
+  const created = Date.parse(keyCreatedAt ?? "");
+  if (Number.isNaN(created)) return true;
+  return results.some(({ refunded_at }) => {
+    const refunded = Date.parse(refunded_at ?? "");
+    return Number.isNaN(refunded) || refunded >= created;
+  });
 }
 
 // A customer's live license for a feature, if they hold one: not refunded, and

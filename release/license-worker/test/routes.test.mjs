@@ -738,6 +738,27 @@ test("H2: the same holds when the refund arrives after the key was already resto
   await withFetch(() => jsonResponse(noOrder()), async () => assert.equal((await restore(env, { key: KEY })).status, 403));
 });
 
+test("H2: a key made after the customer's refund is a later purchase and restores before its order.paid lands", async () => {
+  const { env } = makeEnv();
+  await deliver(env, fullRefund());
+  const later = new Date(Date.now() + 60_000).toISOString();
+  await withFetch(() => jsonResponse(noOrder({ created_at: later })), async () => {
+    const res = await restore(env, { key: KEY });
+    assert.equal(res.status, 200);
+    assert.ok((await res.json()).license);
+  });
+});
+
+test("H2: a key with no readable creation date is still refused after a refund", async () => {
+  for (const created_at of [undefined, null, "not a date"]) {
+    const { env } = makeEnv();
+    await deliver(env, fullRefund());
+    await withFetch(() => jsonResponse(noOrder({ created_at })), async () => {
+      assert.equal((await restore(env, { key: KEY })).status, 403, String(created_at));
+    });
+  }
+});
+
 test("H2: another customer, or another feature, is not blocked", async () => {
   const { env } = makeEnv();
   await deliver(env, fullRefund());
