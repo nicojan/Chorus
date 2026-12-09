@@ -235,6 +235,15 @@ public final class WebViewPool {
         Array(webViews.keys)
     }
 
+    /// Tries again, now, every page sitting on "Unable to connect" for want of
+    /// a connection. Call it when the network comes back: each page also
+    /// retries on its own, but up to 30 seconds apart.
+    public func retryFailedConnections() {
+        for webView in webViews.values {
+            WebViewCoordinator.retryFailedConnectionNow(webView)
+        }
+    }
+
     public init(
         dataStoreManager: DataStoreManager,
         userScriptManager: UserScriptManager,

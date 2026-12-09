@@ -1286,6 +1286,7 @@ final class AppState {
             Task { @MainActor in
                 guard let self else { return }
                 if online {
+                    self.webViewPool.retryFailedConnections()
                     self.resumePolling(reason: "network reachable")
                 } else {
                     self.suspendPolling(reason: "network unreachable")
