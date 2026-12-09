@@ -82,6 +82,38 @@ final class AppState {
         }
     }
 
+    /// The Mac apps named in the launch-time Accessibility alert, or nil when
+    /// it isn't showing. See `askForAccessibilityAtLaunch()`.
+    var accessibilityLaunchAppNames: [String]?
+
+    private static let accessibilityLaunchAskOffKey = "accessibilityLaunchAskOff"
+
+    static func stopAskingForAccessibilityAtLaunch() {
+        UserDefaults.standard.set(true, forKey: accessibilityLaunchAskOffKey)
+    }
+
+    /// Asks again at launch when a Mac app service is waiting on Accessibility,
+    /// so a permission turned off or lost after an update doesn't leave the
+    /// app quietly unplaced and its count blank. Never asks anyone without a
+    /// Mac app, and stops for good after Don't Ask Again. Holds back when What's
+    /// New, the lock screen or another alert would cover it; the next launch
+    /// asks instead.
+    private func askForAccessibilityAtLaunch() {
+        guard !UserDefaults.standard.bool(forKey: Self.accessibilityLaunchAskOffKey),
+              !NativeAppBadgeReader.isTrusted
+        else { return }
+        let names = allServices().filter { $0.nativeAppBundleID != nil }.map(\.label)
+        guard !names.isEmpty else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(1500))
+            guard !NativeAppBadgeReader.isTrusted,
+                  whatsNewVersion == nil, !isShowingStoreRecovery, !isLocked,
+                  accessibilityExplanationAppName == nil
+            else { return }
+            accessibilityLaunchAppNames = names
+        }
+    }
+
     /// True once launch-time preference loading has finished. Gates the DND
     /// `didSet`s below so they don't push the effective DND (which touches the
     /// AppKit dock tile) while `loadAppPreferences` is still assigning them
@@ -3433,6 +3465,7 @@ final class AppState {
             self.startIdleLockTimer()
             self.setupLockObservers()
             self.startDarkMode()
+            self.askForAccessibilityAtLaunch()
         }
     }
 
