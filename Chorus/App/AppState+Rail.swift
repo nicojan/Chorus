@@ -146,6 +146,7 @@ extension AppState {
         context.delete(service)
 
         guard context.saveOrRollBack("delete service") else { return }
+        noteIfEmptiedOnPurpose()
 
         webViewPool.removeWebView(for: serviceID)
         markDataStoreOrphaned(dataStoreIdentifier)
@@ -263,21 +264,52 @@ extension AppState {
     /// The services that are in this space and no other, which deleting it
     /// deletes too, with their sign-ins (see `deleteSpace`).
     func servicesOnlyIn(space spaceID: UUID) -> [ServiceInstance] {
-        let links = (try? modelContainer.mainContext.fetch(FetchDescriptor<SpaceServiceLink>())) ?? []
-        let ends = links.compactMap(\.liveEnds)
-        let here = ends.filter { $0.space.id == spaceID }.map(\.service)
-        return here.filter { service in !ends.contains { $0.service.id == service.id && $0.space.id != spaceID } }
+        SpaceDeletion.strandedServices(inSpace: spaceID, context: modelContainer.mainContext).map(\.service)
+    }
+
+    /// Moves the services that are in this space and no other out of it, then
+    /// deletes the space. Services also in other spaces stay there, as with
+    /// any delete. Nothing is deleted if a move fails: the services moved so
+    /// far stay where they went, and the space stays with the rest.
+    /// True when the space is gone.
+    @discardableResult
+    func deleteSpace(_ spaceID: UUID, keepingServicesIn destination: SpaceDeletionDestination) -> Bool {
+        let context = modelContainer.mainContext
+        let leaving = Set(SpaceDeletion.strandedServices(inSpace: spaceID, context: context).map(\.service.id))
+        // A service that was showing goes where it went, as a moved one does.
+        let followed = selectedSpaceID == spaceID ? selectedServiceID.flatMap { leaving.contains($0) ? $0 : nil } : nil
+
+        // A failed move is logged there, and keeps the space.
+        guard let moved = SpaceDeletion.moveStrandedServices(outOf: spaceID, to: destination, context: context) else {
+            return false
+        }
+        // The new place may be muted when the old one was not.
+        for serviceID in moved { refreshBadgeState(for: serviceID) }
+
+        guard deleteSpace(spaceID) else { return false }
+        if let followed {
+            if case .space(let targetID) = destination { selectedSpaceID = targetID }
+            selectedServiceID = followed
+        }
+        return true
     }
 
     /// What deleting a space takes with it, said plainly. The old wording,
     /// "Services in this space won't be deleted", was untrue for every service
     /// in no other space.
-    nonisolated static func deleteSpaceMessage(goingWithIt names: [String]) -> String {
+    nonisolated static func deleteSpaceMessage(
+        goingWithIt names: [String],
+        hasServices: Bool = true,
+        hasOtherSpaces: Bool = true
+    ) -> String {
+        guard hasServices else { return "It has no services." }
         guard !names.isEmpty else {
             return "Its services are in other spaces too, so they stay there."
         }
         let one = names.count == 1
-        return "\(listed(names)) \(one ? "is" : "are") in no other space, so deleting it deletes \(one ? "it" : "them") too. Services that are also in other spaces stay there."
+        let them = one ? "it" : "them"
+        let place = hasOtherSpaces ? "Global or another space" : "Global"
+        return "\(listed(names)) \(one ? "is" : "are") in no other space. Move \(them) to \(place) to keep \(one ? "its sign-in" : "their sign-ins"), or delete \(them) with this space. Services that are also in other spaces stay there."
     }
 
     // MARK: - Moves that need a yes

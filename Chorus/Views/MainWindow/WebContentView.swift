@@ -351,14 +351,29 @@ struct WebContentView: View {
         return !appState.servicesForSpace(spaceID).isEmpty
     }
 
+    /// Whether any global service exists, for the no-space empty state.
+    private var hasGlobalServices: Bool {
+        !RailEdits.globalServices(in: appState.modelContainer.mainContext).isEmpty
+    }
+
     @ViewBuilder
     private var emptyState: some View {
         if appState.selectedSpaceID == nil {
-            emptyStateContent(
-                icon: "square.stack.3d.up",
-                message: "Create a space to get started",
-                actionTitle: nil
-            )
+            if hasGlobalServices {
+                emptyStateContent(
+                    icon: "rectangle.stack",
+                    message: "Pick a service from the sidebar to get started",
+                    actionTitle: nil
+                )
+            } else {
+                emptyStateContent(
+                    icon: "plus.rectangle.on.rectangle",
+                    message: "No services yet",
+                    actionTitle: "Add Service"
+                ) {
+                    appState.showAddService = true
+                }
+            }
         } else if selectedSpaceHasServices {
             emptyStateContent(
                 icon: "rectangle.stack",

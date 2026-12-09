@@ -218,10 +218,8 @@ struct UnifiedRailView: View {
             withAnimation(reorderAnimation) { _ = appState.nameGroup(groupID, name) }
         })
         .sheet(isPresented: $showingAddService) {
-            if let spaceID = selectedSpaceID {
-                AddServiceSheet(spaceID: spaceID)
-                    .coveredWhenLocked()
-            }
+            AddServiceSheet(spaceID: selectedSpaceID)
+                .coveredWhenLocked()
         }
         .sheet(item: $editingService) { service in
             EditServiceSheet(service: service)
@@ -281,23 +279,7 @@ struct UnifiedRailView: View {
         // Kept on the outside of the service dialog above rather than beside it:
         // two confirmation dialogs bound to one view can race when both are
         // attached at the same level, and only one of these is ever up.
-        .confirmationDialog(
-            "Delete \(confirmingDeleteSpace?.name ?? "space")?",
-            isPresented: Binding(
-                get: { confirmingDeleteSpace != nil },
-                set: { if !$0 { confirmingDeleteSpace = nil } }
-            ),
-            titleVisibility: .visible
-        ) {
-            Button("Delete", role: .destructive) {
-                if let space = confirmingDeleteSpace {
-                    appState.deleteSpace(space.id)
-                }
-                confirmingDeleteSpace = nil
-            }
-        } message: {
-            Text(AppState.deleteSpaceMessage(goingWithIt: confirmingDeleteSpace.map { appState.servicesOnlyIn(space: $0.id).map(\.label).sorted() } ?? []))
-        }
+        .spaceDeletionDialog($confirmingDeleteSpace)
     }
 
     @ViewBuilder
@@ -616,13 +598,13 @@ struct UnifiedRailView: View {
             allServicesAddButton(
                 title: "Add service",
                 systemImage: "plus",
-                disabled: selectedSpaceID == nil,
+                disabled: false,
                 menuTitle: "Add Service…",
                 dividerScope: selectedSpaceID.map { .space($0) }
             ) {
                 showingAddService = true
             }
-            .featureTip(.addMacApp, arrowEdge: .trailing, isEnabled: selectedSpaceID != nil, appState: appState)
+            .featureTip(.addMacApp, arrowEdge: .trailing, isEnabled: true, appState: appState)
             allServicesAddButton(
                 title: "Add space",
                 systemImage: "folder.badge.plus",
@@ -717,10 +699,8 @@ struct UnifiedRailView: View {
             editingSpace = space
         }
 
-        if spaces.count > 1 {
-            Button("Delete Space", role: .destructive) {
-                confirmingDeleteSpace = space
-            }
+        Button("Delete Space", role: .destructive) {
+            confirmingDeleteSpace = space
         }
     }
 
@@ -1576,14 +1556,14 @@ struct UnifiedRailView: View {
         // service. It goes at the end of the space.
         .contextMenu {
             Button("Add Service…") { showingAddService = true }
+            // Global services keep their dividers with the box's own menu.
             Button("Add Divider") { addDividerAtEnd(of: selectedSpaceID.map { .space($0) }) }
+                .disabled(selectedSpaceID == nil)
         }
         .accessibilityAction(named: "Add divider") { addDividerAtEnd(of: selectedSpaceID.map { .space($0) }) }
-        // Without a space there is nothing to add a service to, and
-        // AddServiceSheet needs one.
-        .disabled(selectedSpaceID == nil)
+        // With no space at all, a new service goes in the global group.
         .featureTip(.addMacApp, arrowEdge: axis == .vertical ? .trailing : .bottom,
-                    isEnabled: selectedSpaceID != nil, appState: appState)
+                    isEnabled: true, appState: appState)
     }
 
     @ViewBuilder

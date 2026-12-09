@@ -77,12 +77,9 @@ struct ChorusApp: App {
                     appState.showAddService = true
                 }
                 .keyboardShortcut("n", modifiers: .command)
-                // With no space selected the sheet has nowhere to add the
-                // service and renders empty and un-dismissable, so disable ⌘N
-                // until a space exists (the seeded app always has one; this
-                // covers the transient no-space state).
+                // With no space the sheet adds to the global group.
                 // A sheet is its own window, which the lock screen doesn't cover.
-                .disabled(appState.selectedSpaceID == nil || appState.isLocked)
+                .disabled(appState.isLocked)
 
                 Button("Quick Switcher") {
                     appState.showQuickSwitcher.toggle()

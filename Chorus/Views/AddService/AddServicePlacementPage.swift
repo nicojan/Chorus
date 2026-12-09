@@ -10,7 +10,8 @@ import SwiftUI
 /// this view only lays it out.
 struct AddServicePlacementPage: View {
     let serviceName: String
-    let spaceName: String
+    /// Nil when there is no space: it can only go in the global group.
+    let spaceName: String?
     /// A Mac app has no sign-in, so it only chooses where it shows.
     let isMacApp: Bool
     @Binding var showInEverySpace: Bool
@@ -37,13 +38,15 @@ struct AddServicePlacementPage: View {
                 .font(.title3)
                 .fontWeight(.semibold)
 
-            section("Show it") {
-                Picker("Show it", selection: $showInEverySpace) {
-                    Text("In \(spaceName)").tag(false)
-                    Text("In every space").tag(true)
+            if let spaceName {
+                section("Show it") {
+                    Picker("Show it", selection: $showInEverySpace) {
+                        Text("In \(spaceName)").tag(false)
+                        Text("In every space").tag(true)
+                    }
+                    .pickerStyle(.radioGroup)
+                    .labelsHidden()
                 }
-                .pickerStyle(.radioGroup)
-                .labelsHidden()
             }
 
             if !isMacApp {
@@ -87,7 +90,7 @@ struct AddServicePlacementPage: View {
 
     /// What the chosen sign-in means, in the words that matter.
     private var signInNote: String {
-        let place = showInEverySpace ? "every space" : spaceName
+        let place = showInEverySpace ? "every space" : (spaceName ?? "every space")
         if keepSeparate {
             if let sameSite {
                 return "It starts signed out, apart from \(sameSite), so it can use another account."

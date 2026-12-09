@@ -346,6 +346,29 @@ final class AppState {
     /// failed migration — the store file itself can't, because a wipe makes it
     /// look brand new. See `loadContainer`.
     static let hasEverHadDataKey = "chorus.hasEverHadData"
+    /// Set when the user's own delete left no spaces and no global services, so the
+    /// next launch reads the empty store as their choice, not a failed
+    /// migration. Cleared at launch once the store holds anything again.
+    static let emptiedOnPurposeKey = "chorus.emptiedOnPurpose"
+
+    /// Spaces plus global services: zero means the store holds nothing of the
+    /// user's. A service in no space and not global is an orphan, so it does
+    /// not count. See `StoreRepair.contentCount(at:)`.
+    static func contentCount(_ context: ModelContext) -> Int {
+        let spaces = (try? context.fetchCount(FetchDescriptor<Space>())) ?? 0
+        let globals = (try? context.fetchCount(FetchDescriptor<ServiceInstance>(
+            predicate: #Predicate { $0.isGlobal == true }
+        ))) ?? 0
+        return spaces + globals
+    }
+
+    /// Records, after a committed delete, whether the user has now emptied
+    /// the store. See `emptiedOnPurposeKey`.
+    func noteIfEmptiedOnPurpose(defaults: UserDefaults = .standard) {
+        guard Self.contentCount(modelContainer.mainContext) == 0 else { return }
+        defaults.set(true, forKey: Self.emptiedOnPurposeKey)
+        AppLogger.dataStore.info("The user's delete left the store empty; marked as on purpose")
+    }
 
     /// The spaces, services, and links the store last held, written after a
     /// clean open and again at termination. A store that comes up below this
@@ -1911,20 +1934,14 @@ final class AppState {
     /// view torn down and its on-disk `WKWebsiteDataStore` scheduled for
     /// removal, so deleting a space never leaves invisible orphan records or
     /// leaks per-service storage. Selection is moved off the deleted space.
-    func deleteSpace(_ spaceID: UUID) {
+    ///
+    /// The last space may go too: the rail then shows only global services,
+    /// and Add Service adds to them. True when the space is gone.
+    @discardableResult
+    func deleteSpace(_ spaceID: UUID) -> Bool {
         let context = modelContainer.mainContext
         let descriptor = FetchDescriptor<Space>(predicate: #Predicate { $0.id == spaceID })
-        guard let space = try? context.fetch(descriptor).first else { return }
-
-        // Never delete the last space. With zero spaces the content area is
-        // blank and ⌘N would present an Add-Service sheet with no space to add
-        // to. The UI hides the delete action when only one space remains; this
-        // is the safety net.
-        let spaceCount = (try? context.fetchCount(FetchDescriptor<Space>())) ?? 0
-        guard spaceCount > 1 else {
-            AppLogger.dataStore.warning("Refusing to delete the last remaining space")
-            return
-        }
+        guard let space = try? context.fetch(descriptor).first else { return false }
 
         // Guard against dangling links on both sides before materializing
         // `.service`/`.space` — reading a deleted model traps.
@@ -1988,8 +2005,9 @@ final class AppState {
             // stay consistent with each other; nothing destructive has run yet.
             context.rollback()
             AppLogger.dataStore.error("Failed to delete space \(spaceID); rolled back: \(error.localizedDescription)")
-            return
+            return false
         }
+        noteIfEmptiedOnPurpose()
 
         // Save committed — now the destructive cleanup is safe.
         for serviceID in reclaimedServiceIDs { webViewPool.removeWebView(for: serviceID) }
@@ -2005,10 +2023,14 @@ final class AppState {
                 FetchDescriptor<Space>(sortBy: [SortDescriptor(\.sortOrder)])
             ))?.first
             selectedSpaceID = remaining?.id
-            selectedServiceID = nil
+            // A global service shows in every space, and alone when none is
+            // left, so it can stay selected.
+            let keepsGlobal = selectedServiceID.flatMap { currentServiceInstance(id: $0) }?.isGlobalEffective ?? false
+            if !keepsGlobal { selectedServiceID = nil }
         }
 
         cleanUpOrphanedDataStores()
+        return true
     }
 
     /// Result of a single open attempt, kept separate from the caller so the
@@ -2129,14 +2151,25 @@ final class AppState {
         // launch on this build empties the store: the flag isn't set yet, but
         // the on-disk count is > 0.
         let fileExisted = FileManager.default.fileExists(atPath: config.url.path)
-        let before = StoreRepair.spaceCount(at: config.url)
-        let hadHistory = (before ?? 0) > 0 || defaults.bool(forKey: hasEverHadDataKey)
-        if (before ?? 0) > 0 { markHasData(defaults) }
+        // Spaces and global services together: a store with no spaces but
+        // some global services is a real setup, since the user may delete
+        // every space.
+        let before = StoreRepair.contentCount(at: config.url)
+        if (before ?? 0) > 0 {
+            markHasData(defaults)
+            // Content is back on disk, so an earlier on-purpose emptying no
+            // longer explains an empty store; a migration that empties it now
+            // must still be caught.
+            defaults.removeObject(forKey: emptiedOnPurposeKey)
+        }
+        // A store the user emptied themselves is not a loss to restore over.
+        let hadHistory = ((before ?? 0) > 0 || defaults.bool(forKey: hasEverHadDataKey))
+            && !defaults.bool(forKey: emptiedOnPurposeKey)
 
         let kind: UnusableKind
         switch tryOpen(schema: schema, config: config, hadHistory: hadHistory) {
         case .usable(let opened):
-            if ((try? opened.mainContext.fetchCount(FetchDescriptor<Space>())) ?? 0) > 0 {
+            if contentCount(opened.mainContext) > 0 {
                 markHasData(defaults)
             }
             return (opened, .openedClean)
@@ -2257,10 +2290,11 @@ final class AppState {
             // `.space`/`.service` read would fault a deleted model and brick
             // the app — treat as unusable.
             if storeHasDanglingLinks(opened) { return .failed }
-            let spaces = (try? opened.mainContext.fetchCount(FetchDescriptor<Space>())) ?? 0
             // Empty AND we've had data → migration silently emptied it. Don't
-            // run (or seed) on it; the caller restores instead.
-            if spaces == 0 && hadHistory { return .emptiedWithHistory }
+            // run (or seed) on it; the caller restores instead. Zero spaces
+            // alone is not empty: the user can delete every space and keep
+            // global services.
+            if contentCount(opened.mainContext) == 0 && hadHistory { return .emptiedWithHistory }
             return .usable(opened)
         }
     }
@@ -3805,8 +3839,14 @@ final class AppState {
         // would overwrite the very store (or its in-memory stand-in) we want to
         // preserve for recovery. This is the guard that turns the original bug
         // from silent, permanent loss into a recoverable, surfaced condition.
+        // The user may also have deleted every space on purpose, keeping only
+        // global services or nothing at all; never seed over that either.
         guard !defaults.bool(forKey: Self.hasEverHadDataKey) else {
-            AppLogger.dataStore.error("Store is empty but this install has had data; skipping seed to avoid overwriting a lost store")
+            if Self.contentCount(context) > 0 || defaults.bool(forKey: Self.emptiedOnPurposeKey) {
+                AppLogger.dataStore.info("No spaces, by the user's choice; not seeding")
+            } else {
+                AppLogger.dataStore.error("Store is empty but this install has had data; skipping seed to avoid overwriting a lost store")
+            }
             return false
         }
 

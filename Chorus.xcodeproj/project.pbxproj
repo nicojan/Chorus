@@ -49,10 +49,12 @@
 		69FF2932CDD4A1208CA5DA71 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D9D707C0F9A04B5E0744F59 /* SettingsView.swift */; };
 		6A6CCC6941830645FE15EDCD /* GroupBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C165770A657F8FF9DB4274 /* GroupBox.swift */; };
 		6C15E37D4717938D4C31384A /* ModelContext+Save.swift in Sources */ = {isa = PBXBuildFile; fileRef = 313680424148829FCBEAA9BC /* ModelContext+Save.swift */; };
+		6EBC35BCC8D903B8FBCCEFA2 /* SpaceDeletionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CC243589A3ABE54D63FBD55 /* SpaceDeletionTests.swift */; };
 		6F665755ACCC652F1CC59CAC /* AddServicePlacementPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B71EE82DCC8428040B3FCA57 /* AddServicePlacementPage.swift */; };
 		701984CFE765170D8EAE50EE /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D811CC9D75730152E17859C /* MenuBarView.swift */; };
 		71E467BDECC180049BF6708B /* AppPresenceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1D24379DD182D4A7B6DD11 /* AppPresenceManager.swift */; };
 		7597D8FC2B31233D86929C45 /* THIRD_PARTY_NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = 1B679EE1300566DA259FFF77 /* THIRD_PARTY_NOTICES.md */; };
+		75F8013BDA48F7902EB299E5 /* SpaceDeletionDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E498CBABCEB562744DEEEBF4 /* SpaceDeletionDialog.swift */; };
 		763DD2678191EC8A5D6B06D1 /* AppState+SignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 706EC146008C486ECEF91C1E /* AppState+SignIn.swift */; };
 		78C80EEE6E3E6F9D2DB819D5 /* RailSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 542BCDA03CE248BE3E75D814 /* RailSupport.swift */; };
 		79F69990EE72D6196FBB80B8 /* RailDividerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24ECDB7D8F7F0F324289AD37 /* RailDividerView.swift */; };
@@ -99,6 +101,7 @@
 		D4721545C5C3DD809AE549A7 /* ChorusStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50260A359445D2B4C556E1E6 /* ChorusStyle.swift */; };
 		D69EC4D73050E0B81AB43378 /* RailDragSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = E069CF77DB1CF73319797269 /* RailDragSession.swift */; };
 		D892E75CE5BE0A055B6A8498 /* PageStorageLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 029A612576B7D0CEC15D3C8F /* PageStorageLog.swift */; };
+		D8DCF2DEACCB826D1B257B26 /* SpaceDeletion.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFEA0D730D8A7C1E2E5426D9 /* SpaceDeletion.swift */; };
 		DA30DDBA2100841126D77F95 /* GlobalPlacementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4878D7EAAB3DCB48557A9984 /* GlobalPlacementTests.swift */; };
 		DB9B6FD9265D63DCA11B6CFC /* AppCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E0D298EDEBDC1F1EB614912 /* AppCapabilities.swift */; };
 		DFA25C2036755E1DAD624BA5 /* licenses in Resources */ = {isa = PBXBuildFile; fileRef = 7C3DF954AFE066BC42761ABC /* licenses */; };
@@ -185,6 +188,7 @@
 		777CAB3291B475814A876834 /* ServiceHealthDot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceHealthDot.swift; sourceTree = "<group>"; };
 		78D790EF25ED3F63D2C8859E /* GroupMenus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupMenus.swift; sourceTree = "<group>"; };
 		7C3DF954AFE066BC42761ABC /* licenses */ = {isa = PBXFileReference; lastKnownFileType = folder; path = licenses; sourceTree = SOURCE_ROOT; };
+		7CC243589A3ABE54D63FBD55 /* SpaceDeletionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceDeletionTests.swift; sourceTree = "<group>"; };
 		7E0D298EDEBDC1F1EB614912 /* AppCapabilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCapabilities.swift; sourceTree = "<group>"; };
 		8223D66D602364046AF98EDC /* Chorus.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Chorus.entitlements; sourceTree = "<group>"; };
 		87A01F90D9B5BD61E0F644CD /* GroupDrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupDrag.swift; sourceTree = "<group>"; };
@@ -229,6 +233,7 @@
 		E143D686890F381C5B42761F /* ChorusApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChorusApp.swift; sourceTree = "<group>"; };
 		E260C0CED95B2BE5B2F1D133 /* WebViewPool+Services.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WebViewPool+Services.swift"; sourceTree = "<group>"; };
 		E30F23AFD0B5D81AF103BF37 /* ServiceCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceCatalog.swift; sourceTree = "<group>"; };
+		E498CBABCEB562744DEEEBF4 /* SpaceDeletionDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceDeletionDialog.swift; sourceTree = "<group>"; };
 		E4C64A46B57209C1BFA0F26C /* AppState+Rail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppState+Rail.swift"; sourceTree = "<group>"; };
 		E7F6622E313027CCFE7EA483 /* WebSurfaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebSurfaceTests.swift; sourceTree = "<group>"; };
 		E84C935C8A82FD6B6B969E6B /* ServiceIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceIconView.swift; sourceTree = "<group>"; };
@@ -236,6 +241,7 @@
 		EB2C3D766E33A238E3561B34 /* SetupArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupArchive.swift; sourceTree = "<group>"; };
 		EC87946B5AEAD323DA191E29 /* ServiceAdding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceAdding.swift; sourceTree = "<group>"; };
 		ECCC4A3133903E40BFB42AA6 /* AddServiceSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddServiceSheet.swift; sourceTree = "<group>"; };
+		EFEA0D730D8A7C1E2E5426D9 /* SpaceDeletion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceDeletion.swift; sourceTree = "<group>"; };
 		F8D1ECB45C649A2DC43CECD5 /* RailItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RailItems.swift; sourceTree = "<group>"; };
 		FBA2B8A19B41207F66E51CC3 /* ChorusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChorusTests.swift; sourceTree = "<group>"; };
 		FE5EE9E12645C01E926701B1 /* SignInSharingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInSharingTests.swift; sourceTree = "<group>"; };
@@ -303,6 +309,7 @@
 				E30F23AFD0B5D81AF103BF37 /* ServiceCatalog.swift */,
 				288DEBD3535A7B48F3D5D841 /* ServiceCSSDefaults.swift */,
 				EB2C3D766E33A238E3561B34 /* SetupArchive.swift */,
+				EFEA0D730D8A7C1E2E5426D9 /* SpaceDeletion.swift */,
 				A8A7E8CC060D732C04B951B8 /* UserAgentChoice.swift */,
 			);
 			path = Services;
@@ -421,6 +428,7 @@
 				E84C935C8A82FD6B6B969E6B /* ServiceIconView.swift */,
 				B44B9AB3EC52D565BFB46183 /* ServiceRowView.swift */,
 				AD2B240CAC6C5AD94A056FA8 /* ServiceTabStrip.swift */,
+				E498CBABCEB562744DEEEBF4 /* SpaceDeletionDialog.swift */,
 				52D93229EEC510DC0850005E /* SpaceHeaderView.swift */,
 				03E9D5B98CFDDD0B2E7FD42C /* SpacePaletteView.swift */,
 				537DF7ABA3D6DED64273776A /* SpaceStripView.swift */,
@@ -518,6 +526,7 @@
 				07521B53363878D0066BEA7F /* QuitRecordTests.swift */,
 				9685F17CCE71FDC093EBA783 /* RailTests.swift */,
 				FE5EE9E12645C01E926701B1 /* SignInSharingTests.swift */,
+				7CC243589A3ABE54D63FBD55 /* SpaceDeletionTests.swift */,
 				A18DC8BE4A80CCF628333913 /* SpinningArcTests.swift */,
 				E7F6622E313027CCFE7EA483 /* WebSurfaceTests.swift */,
 				066EC81D9428BF77729C8F2C /* WebViewParkingTests.swift */,
@@ -695,6 +704,8 @@
 				C4F49AC21F05DCC84FE0D96F /* SetupTransferSection.swift in Sources */,
 				F485F694BEA64C6EDA2CD167 /* SheetQuit.swift in Sources */,
 				1C5CD1937EFECD06DA479F86 /* Space.swift in Sources */,
+				D8DCF2DEACCB826D1B257B26 /* SpaceDeletion.swift in Sources */,
+				75F8013BDA48F7902EB299E5 /* SpaceDeletionDialog.swift in Sources */,
 				C87E607C9406DB3117992594 /* SpaceEditorSheet.swift in Sources */,
 				1CC3A629AEC1BBF9ACDC5FB0 /* SpaceHeaderView.swift in Sources */,
 				8325C3DEC3242E7E2C19EB07 /* SpacePaletteView.swift in Sources */,
@@ -728,6 +739,7 @@
 				E80A466D432A4BF3B9A928ED /* QuitRecordTests.swift in Sources */,
 				BA1476755637D56C12D39BC0 /* RailTests.swift in Sources */,
 				3887C76A1F694AF9B197C9C6 /* SignInSharingTests.swift in Sources */,
+				6EBC35BCC8D903B8FBCCEFA2 /* SpaceDeletionTests.swift in Sources */,
 				31DE59572FF52C55FF5D1170 /* SpinningArcTests.swift in Sources */,
 				9A0520E87ACAE8A56BC23625 /* WebSurfaceTests.swift in Sources */,
 				55EB9803E173D7403440FE75 /* WebViewParkingTests.swift in Sources */,

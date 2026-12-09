@@ -85,24 +85,9 @@ struct ContentView: View {
             }
         }
         .sheet(isPresented: $state.showAddService) {
-            Group {
-            if let spaceID = appState.selectedSpaceID {
-                AddServiceSheet(spaceID: spaceID)
-            } else {
-                // Defensive: ⌘N is disabled without a selected space, but if the
-                // sheet is ever presented in that state, give it a way out rather
-                // than a blank, un-dismissable panel.
-                VStack(spacing: 16) {
-                    Text("Select or create a space before adding a service.")
-                        .multilineTextAlignment(.center)
-                    Button("OK") { state.showAddService = false }
-                        .keyboardShortcut(.defaultAction)
-                }
-                .padding(40)
-                .frame(minWidth: 320)
-            }
-            }
-            .coveredWhenLocked()
+            // With no space, the sheet adds to the global group.
+            AddServiceSheet(spaceID: appState.selectedSpaceID)
+                .coveredWhenLocked()
         }
         // A service dragged into another space or the global group. Asked
         // here, once, for every rail: the drop can come from any of them.
