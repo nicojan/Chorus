@@ -3,6 +3,12 @@
 All notable changes to Chorus are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- A Mac app shown in Chorus kept its old height when you dragged the Chorus window to a shorter display. The app's window hung past the bottom of the screen, and while it did, the app turned down every new height Chorus asked for. Chorus now checks the height the app takes. If the app refused it, Chorus moves the window to the top of the screen, sizes it there and moves it back.
+
 ## [1.5.38] - 2026-12-06
 
 ### Added
