@@ -484,9 +484,15 @@ private struct ScreenFrameReporter: NSViewRepresentable {
             observers = []
             guard let window else { return }
             let center = NotificationCenter.default
-            for name in [NSWindow.didMoveNotification, NSWindow.didResizeNotification] {
+            for name in [NSWindow.didMoveNotification, NSWindow.didResizeNotification, NSWindow.didEndLiveResizeNotification] {
                 observers.append(center.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
-                    MainActor.assumeIsolated { self?.report() }
+                    MainActor.assumeIsolated {
+                        self?.report()
+                        // The window posts its resize before SwiftUI lays this
+                        // view out at the new size, so the first report can
+                        // carry the old height. Report again once it has.
+                        DispatchQueue.main.async { self?.report() }
+                    }
                 })
             }
             // A docked app goes out of sight with the window and comes back with it.
@@ -505,6 +511,18 @@ private struct ScreenFrameReporter: NSViewRepresentable {
 
         override func layout() {
             super.layout()
+            report()
+        }
+
+        // SwiftUI can set this view's frame without asking it to lay out, so
+        // `layout` alone can miss a resize. Report every frame change.
+        override func setFrameSize(_ newSize: NSSize) {
+            super.setFrameSize(newSize)
+            report()
+        }
+
+        override func setFrameOrigin(_ newOrigin: NSPoint) {
+            super.setFrameOrigin(newOrigin)
             report()
         }
 
