@@ -5,6 +5,10 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- If a Mac app in Chorus still needs Accessibility, Chorus now asks for it at launch. Don't Ask Again stops the question. Continue opens System Settings at Accessibility with Chorus's icon beside the window: drag it into the list and turn it on. You no longer have to find Chorus in Finder. The alerts and notes about Accessibility are also shorter.
+
 ### Fixed
 
 - A Mac app shown in Chorus kept its old height when you dragged the Chorus window to a shorter display. The app's window hung past the bottom of the screen, and while it did, the app turned down every new height Chorus asked for. Chorus now checks the height the app takes. If the app refused it, Chorus moves the window to the top of the screen, sizes it there and moves it back.
