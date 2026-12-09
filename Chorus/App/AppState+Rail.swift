@@ -270,28 +270,28 @@ extension AppState {
     /// Moves the services that are in this space and no other out of it, then
     /// deletes the space. Services also in other spaces stay there, as with
     /// any delete. Nothing is deleted if a move fails: the services moved so
-    /// far stay where they went, and the space stays with the rest.
-    /// True when the space is gone.
+    /// far stay where they went, and the space stays with the rest. Returns
+    /// nil when the space is gone, or the label of the service that could not
+    /// be moved (empty when the destination itself was refused).
     @discardableResult
-    func deleteSpace(_ spaceID: UUID, keepingServicesIn destination: SpaceDeletionDestination) -> Bool {
+    func deleteSpace(_ spaceID: UUID, keepingServicesIn destination: SpaceDeletionDestination) -> String? {
         let context = modelContainer.mainContext
         let leaving = Set(SpaceDeletion.strandedServices(inSpace: spaceID, context: context).map(\.service.id))
         // A service that was showing goes where it went, as a moved one does.
         let followed = selectedSpaceID == spaceID ? selectedServiceID.flatMap { leaving.contains($0) ? $0 : nil } : nil
 
-        // A failed move is logged there, and keeps the space.
-        guard let moved = SpaceDeletion.moveStrandedServices(outOf: spaceID, to: destination, context: context) else {
-            return false
-        }
-        // The new place may be muted when the old one was not.
-        for serviceID in moved { refreshBadgeState(for: serviceID) }
+        let result = SpaceDeletion.moveStrandedServices(outOf: spaceID, to: destination, context: context)
+        // The new place may be muted when the old one was not; this holds for
+        // the ones that went before a failure too.
+        for serviceID in result.moved { refreshBadgeState(for: serviceID) }
+        if let stoppedAt = result.stoppedAt { return stoppedAt }
 
-        guard deleteSpace(spaceID) else { return false }
+        guard deleteSpace(spaceID) else { return "" }
         if let followed {
             if case .space(let targetID) = destination { selectedSpaceID = targetID }
             selectedServiceID = followed
         }
-        return true
+        return nil
     }
 
     /// What deleting a space takes with it, said plainly. The old wording,

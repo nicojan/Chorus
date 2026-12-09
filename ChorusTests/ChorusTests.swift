@@ -1277,6 +1277,36 @@ final class ChorusTests: XCTestCase {
         XCTAssertTrue(defaults.bool(forKey: AppState.hasEverHadDataKey))
     }
 
+    /// The mark is trusted only when the store read as empty before the open.
+    /// A file the probe cannot read proves nothing, so the open is treated as
+    /// a possible loss, as it would be without the mark.
+    func testLoadContainerIgnoresTheEmptiedMarkWhenTheStoreCannotBeRead() throws {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("chorus-load-unreadable-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let storeURL = dir.appendingPathComponent("store.sqlite")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let suite = "chorus-test-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        // Zero bytes: the probe finds no space table (nil), yet SwiftData opens
+        // it as an empty store, the shape a migration that emptied it leaves.
+        try Data().write(to: storeURL)
+        XCTAssertNil(StoreRepair.contentCount(at: storeURL), "precondition: the probe cannot read it")
+        defaults.set(true, forKey: AppState.hasEverHadDataKey)
+        defaults.set(true, forKey: AppState.emptiedOnPurposeKey)
+
+        let config = ModelConfiguration(schema: Self.storeSchema, url: storeURL)
+        _ = AppState.loadContainer(schema: Self.storeSchema, config: config, defaults: defaults)
+
+        // Treated as a possible loss, the file is set aside before anything
+        // opens in its place. Honoring the mark would have opened it as is.
+        let asides = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+            .filter { $0.hasPrefix("store.sqlite" + StoreRepair.resetAsideInfix) && $0.hasSuffix(".bak") }
+        XCTAssertEqual(asides.count, 1, "an unreadable store must go through recovery, not open by the mark")
+    }
+
     /// End-to-end: a store that had data but comes up empty, with a good snapshot
     /// present, must auto-restore — the exact recovery the field bug needed.
     func testLoadContainerRestoresEmptiedStoreWithHistory() throws {

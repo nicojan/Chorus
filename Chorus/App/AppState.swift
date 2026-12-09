@@ -2163,14 +2163,20 @@ final class AppState {
             defaults.removeObject(forKey: emptiedOnPurposeKey)
         }
         // A store the user emptied themselves is not a loss to restore over.
+        // The mark counts only when the probe read the store as empty before
+        // this open: then nothing this launch's migration could drop was
+        // there. A probe that could not read the file (nil) proves nothing,
+        // so the mark is ignored and an emptied store is still restored.
+        let emptiedOnPurpose = before == 0 && defaults.bool(forKey: emptiedOnPurposeKey)
         let hadHistory = ((before ?? 0) > 0 || defaults.bool(forKey: hasEverHadDataKey))
-            && !defaults.bool(forKey: emptiedOnPurposeKey)
+            && !emptiedOnPurpose
 
         let kind: UnusableKind
         switch tryOpen(schema: schema, config: config, hadHistory: hadHistory) {
         case .usable(let opened):
             if contentCount(opened.mainContext) > 0 {
                 markHasData(defaults)
+                defaults.removeObject(forKey: emptiedOnPurposeKey)
             }
             return (opened, .openedClean)
         case .emptiedWithHistory:
@@ -3060,22 +3066,32 @@ final class AppState {
     /// such as a space's badge total or the selection check when switching
     /// spaces.
     func railServices(
-        forSpace spaceID: UUID,
+        forSpace spaceID: UUID?,
         placement: GlobalPlacement = .current()
     ) -> [ServiceInstance] {
         Self.railServices(forSpace: spaceID, in: modelContainer.mainContext, placement: placement)
     }
 
+    /// Whether a space with this id is in the store.
+    func spaceExists(_ spaceID: UUID) -> Bool {
+        let count = try? modelContainer.mainContext.fetchCount(
+            FetchDescriptor<Space>(predicate: #Predicate { $0.id == spaceID })
+        )
+        return (count ?? 0) > 0
+    }
+
     /// `railServices(forSpace:placement:)` against any context, so a test can
     /// pin its order on an in-memory store.
+    /// With no space (`spaceID` nil, as when the user has deleted every
+    /// space) the rail is the global services alone.
     static func railServices(
-        forSpace spaceID: UUID,
+        forSpace spaceID: UUID?,
         in context: ModelContext,
         placement: GlobalPlacement
     ) -> [ServiceInstance] {
         placement.ordered(
             globals: RailEdits.globalServices(in: context),
-            rest: servicesForSpace(spaceID, in: context)
+            rest: spaceID.map { servicesForSpace($0, in: context) } ?? []
         )
     }
 
@@ -3098,8 +3114,8 @@ final class AppState {
     }
 
     private func preloadActiveSpaceServices() {
-        guard let spaceID = selectedSpaceID else { return }
-        let services = railServices(forSpace: spaceID)
+        // With no space, the rail's global services are what loads.
+        let services = railServices(forSpace: selectedSpaceID)
         guard !services.isEmpty else { return }
 
         // Move the selected service to the front so it preloads first.
@@ -3730,20 +3746,19 @@ final class AppState {
             // at launch); ContentView's onChange fix-up doesn't run for the
             // initial value, so a dangling id would strand the app on a blank
             // pane until the user clicked. Fall back to the space's first service.
-            guard let spaceID = selectedSpaceID else {
-                selectedServiceID = nil
-                return
-            }
             // Global services show in every space, so a saved global
-            // selection is as valid as one of the space's own.
+            // selection is as valid as one of the space's own. With no space
+            // at all, the global services are the whole rail.
+            let spaceID = selectedSpaceID
             let visible = railServices(forSpace: spaceID)
             if let savedServiceID = prefs?.selectedServiceID,
                visible.contains(where: { $0.id == savedServiceID }) {
                 selectedServiceID = savedServiceID
             } else if selectedServiceID == nil
                         || !visible.contains(where: { $0.id == selectedServiceID }) {
-                // The space's own first service, as a space switch picks.
-                selectedServiceID = servicesForSpace(spaceID).first?.id
+                // The space's own first service, as a space switch picks, or
+                // the first global service when there is no space.
+                selectedServiceID = spaceID.map { servicesForSpace($0).first?.id } ?? visible.first?.id
             }
         } catch {
             AppLogger.dataStore.error("Failed to restore window state: \(error.localizedDescription)")

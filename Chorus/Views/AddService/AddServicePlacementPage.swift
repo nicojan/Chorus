@@ -90,7 +90,9 @@ struct AddServicePlacementPage: View {
 
     /// What the chosen sign-in means, in the words that matter.
     private var signInNote: String {
-        let place = showInEverySpace ? "every space" : (spaceName ?? "every space")
+        // With no space, the service goes in the global group, named as the
+        // rail and the menu bar name it.
+        let place = spaceName.map { showInEverySpace ? "every space" : $0 } ?? "Global"
         if keepSeparate {
             if let sameSite {
                 return "It starts signed out, apart from \(sameSite), so it can use another account."

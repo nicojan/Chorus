@@ -11,43 +11,75 @@ struct SpaceDeletionDialog: ViewModifier {
 
     @Environment(AppState.self) private var appState
     @Query(sort: \Space.sortOrder) private var spaces: [Space]
+    /// What the dialog shows, read once as it opens, so a change elsewhere
+    /// cannot rearrange its buttons while the user is choosing.
+    @State private var pending: Pending?
+    /// Why the space was kept, after a move that did not go through.
+    @State private var failure: String?
 
     func body(content: Content) -> some View {
-        content.confirmationDialog(
-            "Delete \(space?.name ?? "space")?",
-            isPresented: Binding(
-                get: { space != nil },
-                set: { if !$0 { space = nil } }
-            ),
-            titleVisibility: .visible,
-            presenting: space.map { Pending(space: $0, appState: appState, spaces: spaces) }
-        ) { pending in
-            if pending.stranded.isEmpty {
-                Button("Delete", role: .destructive) { finish(pending.spaceID, nil) }
-            } else {
-                Button("Move to Global") { finish(pending.spaceID, .global) }
-                ForEach(pending.otherSpaces, id: \.id) { other in
-                    Button("Move to \(other.label)") { finish(pending.spaceID, .space(other.id)) }
-                }
-                Button("Delete Services Too", role: .destructive) { finish(pending.spaceID, nil) }
+        content
+            .onChange(of: space?.id, initial: true) { _, _ in
+                pending = space.map { Pending(space: $0, appState: appState, spaces: spaces) }
             }
-            Button("Cancel", role: .cancel) { space = nil }
-        } message: { pending in
-            Text(pending.message)
-        }
+            .confirmationDialog(
+                "Delete \(pending?.name ?? "space")?",
+                isPresented: Binding(
+                    get: { pending != nil },
+                    set: { if !$0 { space = nil } }
+                ),
+                titleVisibility: .visible,
+                presenting: pending
+            ) { pending in
+                if pending.stranded.isEmpty {
+                    Button("Delete", role: .destructive) { finish(pending, nil) }
+                } else {
+                    Button("Move to Global") { finish(pending, .global) }
+                    ForEach(pending.otherSpaces, id: \.id) { other in
+                        Button("Move to \(other.label)") { finish(pending, .space(other.id)) }
+                    }
+                    Button("Delete Services Too", role: .destructive) { finish(pending, nil) }
+                }
+                Button("Cancel", role: .cancel) { space = nil }
+            } message: { pending in
+                Text(pending.message)
+            }
+            .alert(
+                "Couldn't delete the space",
+                isPresented: Binding(
+                    get: { failure != nil },
+                    set: { if !$0 { failure = nil } }
+                )
+            ) {
+                Button("OK", role: .cancel) { failure = nil }
+            } message: {
+                Text(failure ?? "")
+            }
     }
 
     /// Deletes the space, first moving its stranded services when told where.
-    private func finish(_ spaceID: UUID, _ destination: SpaceDeletionDestination?) {
-        let deleted = destination.map { appState.deleteSpace(spaceID, keepingServicesIn: $0) }
-            ?? appState.deleteSpace(spaceID)
+    private func finish(_ pending: Pending, _ destination: SpaceDeletionDestination?) {
         space = nil
-        if deleted { onDeleted?() }
+        guard let destination else {
+            if appState.deleteSpace(pending.spaceID) {
+                onDeleted?()
+            } else {
+                failure = "Chorus couldn't delete \(pending.name), so it is still there."
+            }
+            return
+        }
+        guard let stoppedAt = appState.deleteSpace(pending.spaceID, keepingServicesIn: destination) else {
+            onDeleted?()
+            return
+        }
+        failure = stoppedAt.isEmpty
+            ? "\(pending.name) is still there, with its services."
+            : "Chorus couldn't move \(stoppedAt), so \(pending.name) is still there. Services that moved before it stay where they went."
     }
 
-    /// What the dialog shows, read once as it opens.
     private struct Pending {
         let spaceID: UUID
+        let name: String
         let stranded: [String]
         let otherSpaces: [(id: UUID, label: String)]
         let message: String
@@ -56,6 +88,7 @@ struct SpaceDeletionDialog: ViewModifier {
         init(space: Space, appState: AppState, spaces: [Space]) {
             let spaceID = space.id
             self.spaceID = spaceID
+            name = space.name
             stranded = appState.servicesOnlyIn(space: spaceID).map(\.label)
             otherSpaces = spaces
                 .filter { $0.modelContext != nil && $0.id != spaceID }

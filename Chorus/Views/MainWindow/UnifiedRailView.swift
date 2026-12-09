@@ -1560,7 +1560,12 @@ struct UnifiedRailView: View {
             Button("Add Divider") { addDividerAtEnd(of: selectedSpaceID.map { .space($0) }) }
                 .disabled(selectedSpaceID == nil)
         }
-        .accessibilityAction(named: "Add divider") { addDividerAtEnd(of: selectedSpaceID.map { .space($0) }) }
+        // Offered only with a space to put the divider in.
+        .accessibilityActions {
+            if let spaceID = selectedSpaceID {
+                Button("Add divider") { addDividerAtEnd(of: .space(spaceID)) }
+            }
+        }
         // With no space at all, a new service goes in the global group.
         .featureTip(.addMacApp, arrowEdge: axis == .vertical ? .trailing : .bottom,
                     isEnabled: true, appState: appState)

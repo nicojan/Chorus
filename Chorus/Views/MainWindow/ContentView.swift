@@ -68,7 +68,7 @@ struct ContentView: View {
             appState.startDemoControl()
             #endif
         }
-        .onChange(of: appState.selectedSpaceID) { _, newSpaceID in
+        .onChange(of: appState.selectedSpaceID) { oldSpaceID, newSpaceID in
             if let spaceID = newSpaceID {
                 appState.preloadServicesForSpace(spaceID)
                 // Don't overwrite a serviceID that was set in the same
@@ -77,7 +77,14 @@ struct ContentView: View {
                 // back to selectFirstService when the current selection
                 // isn't valid for the new space — e.g., the user clicked
                 // a space chip in SpaceStripView.
-                let validIDs = Set(appState.servicesForSpace(spaceID).map(\.id))
+                // A space switch by hand lands on the new space's own first
+                // service even from a global one. When the space left was
+                // just deleted (or there was none), a selected global service
+                // stays on screen: deleting a space keeps it selected.
+                let leftDeletedSpace = oldSpaceID.map { !appState.spaceExists($0) } ?? true
+                let validIDs = Set((leftDeletedSpace
+                    ? appState.railServices(forSpace: spaceID)
+                    : appState.servicesForSpace(spaceID)).map(\.id))
                 if let currentID = appState.selectedServiceID, validIDs.contains(currentID) {
                     return
                 }

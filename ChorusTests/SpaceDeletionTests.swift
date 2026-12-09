@@ -60,7 +60,7 @@ final class SpaceDeletionTests: XCTestCase {
 
         let moved = SpaceDeletion.moveStrandedServices(outOf: fixture.work.id, to: .global, context: ctx)
 
-        XCTAssertEqual(moved, [fixture.services["Gmail"]!.id, fixture.services["Drive"]!.id])
+        XCTAssertEqual(moved, .init(moved: [fixture.services["Gmail"]!.id, fixture.services["Drive"]!.id]))
         XCTAssertEqual(RailEdits.globalServices(in: ctx).map(\.label), ["Gmail", "Drive"], "in the order they had")
         XCTAssertEqual(labels(inSpace: fixture.work.id, ctx), ["Slack"], "a service also in another space stays put")
         XCTAssertEqual(labels(inSpace: fixture.home.id, ctx), ["Slack", "Notes"])
@@ -77,7 +77,8 @@ final class SpaceDeletionTests: XCTestCase {
 
         let moved = SpaceDeletion.moveStrandedServices(outOf: fixture.work.id, to: .space(fixture.home.id), context: ctx)
 
-        XCTAssertEqual(moved?.count, 2)
+        XCTAssertTrue(moved.finished)
+        XCTAssertEqual(moved.moved.count, 2)
         XCTAssertEqual(labels(inSpace: fixture.home.id, ctx), ["Slack", "Notes", "Gmail", "Drive"])
         XCTAssertEqual(labels(inSpace: fixture.work.id, ctx), ["Slack"])
         XCTAssertTrue(RailEdits.globalServices(in: ctx).isEmpty)
@@ -88,8 +89,8 @@ final class SpaceDeletionTests: XCTestCase {
         let ctx = container.mainContext
         let fixture = try makeFixture(ctx)
 
-        XCTAssertNil(SpaceDeletion.moveStrandedServices(outOf: fixture.work.id, to: .space(fixture.work.id), context: ctx))
-        XCTAssertNil(SpaceDeletion.moveStrandedServices(outOf: fixture.work.id, to: .space(UUID()), context: ctx))
+        XCTAssertFalse(SpaceDeletion.moveStrandedServices(outOf: fixture.work.id, to: .space(fixture.work.id), context: ctx).finished)
+        XCTAssertFalse(SpaceDeletion.moveStrandedServices(outOf: fixture.work.id, to: .space(UUID()), context: ctx).finished)
         XCTAssertEqual(labels(inSpace: fixture.work.id, ctx), ["Gmail", "Slack", "Drive"], "nothing moved")
     }
 
@@ -99,7 +100,7 @@ final class SpaceDeletionTests: XCTestCase {
         let empty = Space(name: "Empty", emoji: "📦", sortOrder: 0)
         ctx.insert(empty)
         try ctx.save()
-        XCTAssertEqual(SpaceDeletion.moveStrandedServices(outOf: empty.id, to: .global, context: ctx), [])
+        XCTAssertEqual(SpaceDeletion.moveStrandedServices(outOf: empty.id, to: .global, context: ctx), .init())
     }
 
     /// With no space at all, a new service goes in the global group, on the

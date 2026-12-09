@@ -32,23 +32,33 @@ enum SpaceDeletion {
             .sorted { $0.sortOrder < $1.sortOrder }
     }
 
+    /// What a move-out did: the services that went, and the one it stopped
+    /// at, if any.
+    struct MoveResult: Equatable {
+        var moved: [UUID] = []
+        /// The label of the service that could not be moved, or of the space
+        /// itself when the destination was refused. Nil when all went.
+        var stoppedAt: String?
+        var finished: Bool { stoppedAt == nil }
+    }
+
     /// Moves every stranded service of `spaceID` to `destination`, one save
     /// each, in rail order so they land in the order they had. Their sign-ins
-    /// and settings go with them. Returns the ids moved, or nil as soon as one
-    /// move fails; the ones before it stay where they went, which loses
-    /// nothing. Refuses a destination that is the space itself or that does
-    /// not exist.
+    /// and settings go with them. Stops at the first move that fails; the
+    /// ones before it stay where they went, which loses nothing, and are
+    /// listed in the result. Refuses a destination that is the space itself
+    /// or that does not exist, moving nothing.
     static func moveStrandedServices(
         outOf spaceID: UUID,
         to destination: SpaceDeletionDestination,
         context: ModelContext
-    ) -> [UUID]? {
+    ) -> MoveResult {
         if case .space(let targetID) = destination {
             guard targetID != spaceID,
                   ((try? context.fetchCount(FetchDescriptor<Space>(predicate: #Predicate { $0.id == targetID }))) ?? 0) > 0
-            else { return nil }
+            else { return MoveResult(stoppedAt: "") }
         }
-        var moved: [UUID] = []
+        var result = MoveResult()
         for entry in strandedServices(inSpace: spaceID, context: context) {
             let serviceID = entry.service.id
             let done: Bool
@@ -60,10 +70,11 @@ enum SpaceDeletion {
             }
             guard done else {
                 AppLogger.dataStore.error("Moving service \(serviceID) out of space \(spaceID) failed")
-                return nil
+                result.stoppedAt = entry.service.label
+                return result
             }
-            moved.append(serviceID)
+            result.moved.append(serviceID)
         }
-        return moved
+        return result
     }
 }

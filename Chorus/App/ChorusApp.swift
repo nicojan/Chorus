@@ -205,7 +205,7 @@ struct ChorusApp: App {
     }
 
     @MainActor
-    private func servicesForSpace(_ spaceID: UUID) -> [ServiceInstance] {
+    private func servicesForSpace(_ spaceID: UUID?) -> [ServiceInstance] {
         // Route through AppState's implementation, which guards against
         // dangling links (reading `link.space`/`.service` on a deleted model
         // traps). This is called from keyboard shortcuts, so an unguarded copy
