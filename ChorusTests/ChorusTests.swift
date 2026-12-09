@@ -6294,6 +6294,30 @@ final class ChorusTests: XCTestCase {
             "a store matching its record is not loss, even with a fuller backup"
         )
 
+        // The user deleted everything: the record (which never holds an empty
+        // store) still says what they had. Their mark silences the offer, and
+        // without it the same store is offered a restore.
+        let empty = StoreContent(spaces: 0, services: 0, links: 0, spaceNames: [], serviceLabels: [])
+        let lastGlobals = StoreContent(spaces: 0, services: 11, links: 0, spaceNames: [], serviceLabels: [])
+        XCTAssertEqual(
+            StoreInventory.offer(liveContent: empty, best: backup, record: lastGlobals, declinedKeys: []),
+            .belowRecord
+        )
+        XCTAssertNil(
+            StoreInventory.offer(liveContent: empty, best: backup, record: lastGlobals, declinedKeys: [], emptiedOnPurpose: true),
+            "a store the user emptied is their choice"
+        )
+        XCTAssertEqual(
+            StoreInventory.offer(liveContent: partial, best: backup, record: record, declinedKeys: [], emptiedOnPurpose: true),
+            .belowRecord,
+            "the mark speaks only for an empty store"
+        )
+        XCTAssertEqual(
+            StoreInventory.offer(liveContent: nil, best: backup, record: record, declinedKeys: [], emptiedOnPurpose: true),
+            .belowRecord,
+            "an unreadable store is not known to be empty"
+        )
+
         // No backup that holds more means nothing to offer.
         let thin = StoreCandidate(
             url: dir.appendingPathComponent("t.bak"),

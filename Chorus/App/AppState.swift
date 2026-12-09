@@ -2497,7 +2497,11 @@ final class AppState {
             liveContent: live,
             best: best,
             record: StoreInventory.decodeRecord(defaults.string(forKey: Self.contentRecordKey)),
-            declinedKeys: declined
+            declinedKeys: declined,
+            // The record never holds an empty store, so after the user
+            // deletes everything it still says what they had. Their mark
+            // says the empty store is theirs.
+            emptiedOnPurpose: defaults.bool(forKey: Self.emptiedOnPurposeKey)
         )
         preselectedCandidate = StoreInventory.preselection(among: candidates, liveContent: live)
         if let offer = storeRecoveryOffer {

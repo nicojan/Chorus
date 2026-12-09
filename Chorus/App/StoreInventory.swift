@@ -525,12 +525,19 @@ extension StoreInventory {
     /// earlier has no record on their first launch of a build that writes one,
     /// and their store holds the seed, so trigger 1 can never fire for them.
     /// Without trigger 2 this feature would miss the user who reported the bug.
+    ///
+    /// `emptiedOnPurpose` is the user's own mark that their deletes left the
+    /// store empty (`AppState.emptiedOnPurposeKey`). With it, an empty live
+    /// store is their choice, not loss, so nothing is offered. It applies
+    /// only to a store read as empty: anything else is judged as usual.
     static func offer(
         liveContent: StoreContent?,
         best: StoreCandidate?,
         record: StoreContent?,
-        declinedKeys: Set<String>
+        declinedKeys: Set<String>,
+        emptiedOnPurpose: Bool = false
     ) -> StoreRecoveryOffer? {
+        if emptiedOnPurpose, let live = liveContent, live.isEmpty { return nil }
         guard let best, let backup = best.content, best.isRestorable else { return nil }
         // A backup has to actually cover the gap. An unreadable live store
         // counts as covered: anything readable beats nothing.
