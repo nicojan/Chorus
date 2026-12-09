@@ -39,8 +39,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nicojan.Chorus
         PRODUCT_NAME: Chorus
-        MARKETING_VERSION: "1.5.38"
-        CURRENT_PROJECT_VERSION: "51"
+        MARKETING_VERSION: "1.5.39"
+        CURRENT_PROJECT_VERSION: "52"
         SWIFT_VERSION: "6.0"
         MACOSX_DEPLOYMENT_TARGET: "15.0"
         INFOPLIST_FILE: Chorus/Info.plist

@@ -5,8 +5,12 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [1.5.39] - 2026-12-09
+
 ### Added
 
+- You can now delete your last space. With no spaces, the rail shows your global services, and Add Service adds to them.
+- When you delete a space, Chorus asks what to do with the services that are in no other space: move them to Global, move them to another space, or delete them with it. Moved services keep their sign-ins and their order.
 - If a Mac app in Chorus still needs Accessibility, Chorus now asks for it at launch. Don't Ask Again stops the question. Continue opens System Settings at Accessibility with Chorus's icon beside the window: drag it into the list and turn it on. You no longer have to find Chorus in Finder. The alerts and notes about Accessibility are also shorter.
 
 ### Fixed
