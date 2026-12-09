@@ -423,17 +423,11 @@ private struct NativeAppPanel: View {
                 Button("Open \(label)") { NativeAppDocker.shared.dock(bundleID: bundleID) }
                     .buttonStyle(.borderedProminent)
                 if !isTrusted {
-                    Text("To show \(label)'s unread count and hold its window in place, turn on Chorus in System Settings, under Privacy & Security, then Accessibility.")
+                    Button("Allow Accessibility") { AccessibilityGuide.shared.show() }
+                        .buttonStyle(.link)
+                    Text("Shows the unread count and keeps the window in place.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: 360)
-                    Button("Open Accessibility Settings") {
-                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-                            NSWorkspace.shared.open(url)
-                        }
-                    }
-                    .buttonStyle(.link)
                 }
             } else {
                 Image(systemName: "questionmark.app.dashed")

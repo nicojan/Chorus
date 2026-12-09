@@ -159,16 +159,6 @@ final class NativeAppBadgeReader {
 
     static var isTrusted: Bool { AXIsProcessTrusted() }
 
-    /// Shows the system's Accessibility prompt. Called only from the alert
-    /// that explains why (`AppState.explainAccessibility`), after a Mac app is
-    /// added; never on its own at launch, or someone who declined would get it
-    /// at every start. The panel has a button for later.
-    static func requestTrust() {
-        guard !isTrusted else { return }
-        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-        _ = AXIsProcessTrustedWithOptions(options)
-    }
-
     func tick() {
         let targets = targetsProvider()
         guard !targets.isEmpty, Self.isTrusted else { return }

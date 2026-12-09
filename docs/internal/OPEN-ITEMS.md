@@ -512,7 +512,9 @@ Released 2026-10-03 as 1.5.26 (build 39, tag `680e83c`, DMG 9,653,131 bytes, sha
 - Closing the Chorus window hides the app, and it stays hidden until it is clicked again, quitting Chorus included.
 - The app trails a frame or two behind a window drag. It can't join Chorus in full screen, and an app with a minimum size larger than the card hangs over the edge.
 - Setup export and import carry Mac apps (fixed after review; before, export dropped them). Not tried on a Mac without the app, where it shows grey.
-- Debug builds can lose Accessibility trust on rebuild; toggle the entry in System Settings.
+- Debug builds are signed ad-hoc, so macOS ties the Accessibility grant to the build's cdhash and every rebuild loses it. Turning the old entry off and on, or dragging the app in again, re-enables the stale entry and does not help. Run `tccutil reset Accessibility com.nicojan.Chorus.debug`, then grant the new build. To keep the grant across rebuilds, build from the command line with `DEVELOPMENT_TEAM=3CY4DX3K45 CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Development"`; the grant then follows the certificate. Do not put that in `project.yml`: the tests need Debug ad-hoc.
+- Fixed 2026-12-09 in PR #63: dragging Chorus from a taller display to a shorter one left the docked app at its old height. The app's window hung past the bottom of the screen, and Messages refused every new height while it did. `place()` now reads the size back and, if the height is wrong, lifts the window to the top of the screen, sizes it there and moves it back. Checked by hand with Messages, built-in display to the M14.
+- PR #64 (stacked on #63): launch-time Accessibility check for people with a Mac app and no grant, with Don't Ask Again, plus `AccessibilityGuide`, a floating panel beside System Settings with Chorus's icon to drag into the list. Checked by hand 2026-12-09 with the grant reset.
 - In Debug, `debugMockBadges` puts made-up counts on Mac apps too. The first "wrong count" report was this.
 
 ## Open: Instagram drawn in a thin strip at the top of the page
