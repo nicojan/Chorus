@@ -13,11 +13,11 @@ struct SpaceEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(AppState.self) private var appState
-    @Query(sort: \Space.sortOrder) private var spaces: [Space]
 
     @State private var name: String = ""
     @State private var selectedEmoji: String = "📁"
-    @State private var showDeleteConfirmation = false
+    /// The space the delete question is about, while it is up.
+    @State private var confirmingDelete: Space?
 
     var isEditing: Bool { editingSpace != nil }
 
@@ -57,23 +57,11 @@ struct SpaceEditorSheet: View {
             Divider()
 
             HStack {
-                // The last space can't be deleted (AppState refuses), so don't
-                // offer it, as the context menus already don't.
-                if isEditing, spaces.count > 1 {
+                if isEditing {
                     Button("Delete Space", role: .destructive) {
-                        showDeleteConfirmation = true
+                        confirmingDelete = editingSpace
                     }
-                    .confirmationDialog(
-                        "Delete \(editingSpace?.name ?? "space")?",
-                        isPresented: $showDeleteConfirmation,
-                        titleVisibility: .visible
-                    ) {
-                        Button("Delete", role: .destructive) {
-                            deleteSpace()
-                        }
-                    } message: {
-                        Text("This will permanently delete the space and remove all service links.")
-                    }
+                    .spaceDeletionDialog($confirmingDelete) { dismiss() }
                 }
                 Spacer()
                 Button(isEditing ? "Save" : "Create") {
@@ -125,14 +113,6 @@ struct SpaceEditorSheet: View {
             appState.selectedServiceID = nil
             onCreate?(createdSpace)
         }
-        dismiss()
-    }
-
-    private func deleteSpace() {
-        guard let space = editingSpace else { return }
-        // Routes through AppState so services orphaned by the deletion are
-        // reclaimed and selection is moved off the deleted space.
-        appState.deleteSpace(space.id)
         dismiss()
     }
 }
