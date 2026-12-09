@@ -128,6 +128,8 @@ final class AppState {
     }
     /// Drives the Find-in-Page overlay in WebContentView. Toggled by Cmd-F.
     var findInPageVisible = false
+    /// Whether the menu bar status item (`MenuBarExtra`) is shown.
+    var showMenuBarExtra = false
 
     /// The head of the camera/microphone permission-prompt queue, or nil when no
     /// prompt is showing. Drives the alert in ContentView. Only ever set on the
@@ -3506,6 +3508,7 @@ final class AppState {
 
         let resolvedShowBadge = prefs?.showBadgeCountInDock ?? true
         let resolvedPresenceMode = prefs?.appPresenceMode ?? .dock
+        showMenuBarExtra = resolvedPresenceMode.showsInMenuBar
         Task { @MainActor in
             // Launch AppKit-facing setup is now safe (past the init runloop tick).
             // Flip the flag first so the DND `didSet`s become live from here on.
@@ -3535,6 +3538,13 @@ final class AppState {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.applyEffectiveAppearanceChange() }
         })
+    }
+
+    /// Applies the chosen Dock / menu bar presence mode to both the SwiftUI
+    /// `MenuBarExtra` and AppKit's activation policy.
+    func applyPresenceMode(_ mode: AppPresenceMode) {
+        showMenuBarExtra = mode.showsInMenuBar
+        AppPresenceManager().apply(mode: mode)
     }
 
     /// Re-evaluates the effective Light/Dark appearance and, when it actually

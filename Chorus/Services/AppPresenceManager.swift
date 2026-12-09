@@ -7,14 +7,7 @@ final class AppPresenceManager {
     private static let logger = Logger(subsystem: "com.nicojan.Chorus", category: "AppPresence")
 
     func apply(mode: AppPresenceMode) {
-        switch mode {
-        case .dock:
-            NSApp.setActivationPolicy(.regular)
-        case .menuBar:
-            NSApp.setActivationPolicy(.accessory)
-        case .both:
-            NSApp.setActivationPolicy(.regular)
-        }
+        NSApp.setActivationPolicy(mode.showsInDock ? .regular : .accessory)
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {
