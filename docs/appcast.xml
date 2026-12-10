@@ -3,6 +3,29 @@
     <channel>
         <title>Chorus</title>
         <item>
+            <title>1.5.39</title>
+            <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.39</link>
+            <pubDate>Wed, 09 Dec 2026 23:53:27 +0800</pubDate>
+            <sparkle:version>52</sparkle:version>
+            <sparkle:shortVersionString>1.5.39</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<p>Chorus 1.5.39 lets you do without spaces, and asks where a deleted space's services should go. It also asks for Accessibility at launch when a Mac app needs it, and pages that could not connect at startup now try again by themselves.</p>
+<h3>New</h3>
+<ul>
+<li>You can delete your last space. With no spaces, the rail shows your global services, and Add Service adds to them.</li>
+<li>When you delete a space, Chorus asks what to do with the services that are in no other space: move them to Global, move them to another space, or delete them with it. Moved services keep their sign-ins and their order.</li>
+<li>If a Mac app in Chorus still needs Accessibility, Chorus asks for it at launch. Continue opens System Settings at Accessibility with Chorus's icon beside the window: drag it into the list and turn it on.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>When Chorus started before your Mac's network was ready, as it often does at login or after waking, every service showed "Unable to connect" until you reloaded it. A page that could not connect now tries again by itself, and every such page tries at once when the network comes back.</li>
+<li>A Mac app shown in Chorus kept its old height when you dragged the Chorus window to a shorter display. Chorus now makes it fit.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/nicojan/Chorus/releases/download/v1.5.39/Chorus-1.5.39.dmg" length="14015423" type="application/octet-stream" sparkle:edSignature="typVd4AspqGtnrXOEyqoSOFMcEdYXZ35xtsO/FhoTC6BEoxSZpuJlnDdHkTUTI/V2/JefcftlNYh9odmtTf5AQ=="/>
+        </item>
+        <item>
             <title>1.5.38</title>
             <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.38</link>
             <pubDate>Sun, 06 Dec 2026 11:56:34 +0800</pubDate>

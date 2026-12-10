@@ -46,6 +46,21 @@ Before Plus can switch on:
    - The extension catalog (#55, #57) and Plus conflict in `ExtensionManager`, `AppState` and Settings > Extensions. Resolved on `integrate/plus-extension-catalog` (no PR): Plus merged with `fix/extension-followups`, the gates carried into the catalog's split views (both Add buttons, the row's switch, the catalog's Get), launch's hold before the parallel start, and "held" in the catalog's status ladder after an error and Off. A qa-reviewer pass found no high or medium issues. CI green on 15 and 26 at `287f8a7` and `a4f9ece` (runs 47993734299, 47995603715). Use it for whichever lands second: if #55 and #57 merge first, merge `main` into `feat/chorus-plus` and take this branch's resolutions (or merge this branch). Left as is: while held, automatic updates still stage new versions (updating is not gated); held while a staged update waits is now tested (`b919cde`, 2026-12-08): across more held launches than `maxAttempts` the attempt count stays 0, and `startHeldForPlus` runs the trial; it passed at once, and went red with the hold removed. CI green on 15 and 26 (run 48082306847).
 4. Flip `shipsEnabled`, publish the README text and release.
 
+## Released: 1.5.39 on 2026-12-09, no spaces needed, the Accessibility prompt and two fixes
+
+Build 52, tag `v1.5.39` on `76743b9`. DMG 14,015,423 bytes, sha256 `8fbaaee7…466c`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Appcast `83067b9`, served by both feeds. Cask `ed776ef` here, `4273a28` in the tap; `brew style`, `livecheck` and `audit --online` clean. CI green on macOS 15 and 26 on the release commit. No schema change, so no real-store migration check. What's New shows "No spaces needed".
+
+- PR #65, no spaces (`feat/no-spaces`): the last space can go; with none, the rail is the global services and Add Service adds to them. Deleting a space whose services are in no other space asks: Move to Global, Move to another space, or Delete Services Too (`SpaceDeletionDialog`, `SpaceDeletion`). Launch now counts spaces plus global services before calling a store empty (an orphan, in no space and not global, does not count), and `chorus.emptiedOnPurpose` marks a store the user's own deletes emptied: the launch restore and the restore offer both leave it alone. The mark counts only when the read-only probe read the store as empty before the open, and goes once the store holds data. A /code-review found three bugs (global selection lost on delete, globals not preloaded with no space, the mark outliving data) and four small ones; all fixed in `134b112`. Nico's by-hand pass in a Debug build found the restore offer firing on an emptied store (`8375389`).
+- PR #64, Accessibility prompt at launch with the drag-in helper. PR #63, docked Mac app height on a shorter display. Both checked by hand by Nico before release.
+- PR #62, offline-launch retry. Only the loopback tests; never tried with Wi-Fi really off (below).
+- Gotcha: merging #63 with `--delete-branch` CLOSED the stacked #64 instead of retargeting it. Fix used: push the old base back (`git push origin c637515:refs/heads/fix/docked-app-height`), `gh pr reopen 64`, `gh pr edit 64 --base main`, merge, delete the base again. Next time retarget the stacked PR before deleting its base.
+
+### Still open from 1.5.39
+
+- #62 by hand: launch with Wi-Fi off, turn it on, and see every service load by itself.
+- No spaces: a global chat service posting a notification after a relaunch with no spaces. The Debug services were not signed in.
+- No spaces on the space-strip (hybrid) layout was not looked at separately.
+
 ## Released: 1.5.38 on 2026-12-06, web extensions, the Ferdium features and two fixes
 
 Published 2026-12-06 as `v1.5.38`, build 51, tag commit `fcc35da` (PRs #52, #53, #54, #58, #60). DMG 13,933,303 bytes, sha256 `4757eb93811625b14cc669e522a53989b29a9605d0ad2fbb3ed7b50f6a2b88c1`, app and DMG notarized and stapled, Gatekeeper accepts both. `Chorus.dmg` attached beside it. Appcast `2151595`, both feeds serve 1.5.38. Cask `bff2b27` here, `26db5ff` in the tap; `brew style`, `livecheck` and `audit --online` clean. CI green on 15 and 26 at `fcc35da`.
@@ -558,7 +573,9 @@ Released 2026-10-03 as 1.5.26 (build 39, tag `680e83c`, DMG 9,653,131 bytes, sha
 - Closing the Chorus window hides the app, and it stays hidden until it is clicked again, quitting Chorus included.
 - The app trails a frame or two behind a window drag. It can't join Chorus in full screen, and an app with a minimum size larger than the card hangs over the edge.
 - Setup export and import carry Mac apps (fixed after review; before, export dropped them). Not tried on a Mac without the app, where it shows grey.
-- Debug builds can lose Accessibility trust on rebuild; toggle the entry in System Settings.
+- Debug builds are signed ad-hoc, so macOS ties the Accessibility grant to the build's cdhash and every rebuild loses it. Turning the old entry off and on, or dragging the app in again, re-enables the stale entry and does not help. Run `tccutil reset Accessibility com.nicojan.Chorus.debug`, then grant the new build. To keep the grant across rebuilds, build from the command line with `DEVELOPMENT_TEAM=3CY4DX3K45 CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Development"`; the grant then follows the certificate. Do not put that in `project.yml`: the tests need Debug ad-hoc.
+- Fixed 2026-12-09 in PR #63: dragging Chorus from a taller display to a shorter one left the docked app at its old height. The app's window hung past the bottom of the screen, and Messages refused every new height while it did. `place()` now reads the size back and, if the height is wrong, lifts the window to the top of the screen, sizes it there and moves it back. Checked by hand with Messages, built-in display to the M14.
+- PR #64 (stacked on #63): launch-time Accessibility check for people with a Mac app and no grant, with Don't Ask Again, plus `AccessibilityGuide`, a floating panel beside System Settings with Chorus's icon to drag into the list. Checked by hand 2026-12-09 with the grant reset.
 - In Debug, `debugMockBadges` puts made-up counts on Mac apps too. The first "wrong count" report was this.
 
 ## Open: Instagram drawn in a thin strip at the top of the page

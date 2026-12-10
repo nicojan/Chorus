@@ -3,7 +3,8 @@ import SwiftUI
 import SwiftData
 
 struct AddServiceSheet: View {
-    let spaceID: UUID
+    /// Nil when there is no space: the service then goes in the global group.
+    let spaceID: UUID?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -113,8 +114,9 @@ struct AddServiceSheet: View {
         )
     }
 
-    private var spaceName: String {
-        let id = spaceID
+    /// Nil when there is no space, so there is no choice of where to show it.
+    private var spaceName: String? {
+        guard let id = spaceID else { return nil }
         let spaces = (try? modelContext.fetch(FetchDescriptor<Space>(predicate: #Predicate { $0.id == id }))) ?? []
         return spaces.first?.name ?? "this space"
     }
@@ -310,7 +312,7 @@ struct AddServiceSheet: View {
     /// sign-in: then a second copy is most likely a second account, so it
     /// starts on its own.
     private func request(_ add: PendingAdd) {
-        showInEverySpace = false
+        showInEverySpace = spaceID == nil
         addError = nil
         keepSignInSeparate = !add.isMacApp && ServiceAdding.sameSiteOnSharedStore(
             catalogEntryID: add.catalogEntryID,
@@ -390,7 +392,7 @@ struct AddServiceSheet: View {
 
         // Switch to the service just added. A global one shows in every space,
         // so the space stays as it is.
-        if !place.global { appState.selectedSpaceID = spaceID }
+        if let spaceID = place.space { appState.selectedSpaceID = spaceID }
         appState.selectedServiceID = service.id
         dismiss()
         return true

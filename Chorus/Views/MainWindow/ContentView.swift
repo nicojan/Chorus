@@ -68,7 +68,7 @@ struct ContentView: View {
             appState.startDemoControl()
             #endif
         }
-        .onChange(of: appState.selectedSpaceID) { _, newSpaceID in
+        .onChange(of: appState.selectedSpaceID) { oldSpaceID, newSpaceID in
             if let spaceID = newSpaceID {
                 appState.preloadServicesForSpace(spaceID)
                 // Don't overwrite a serviceID that was set in the same
@@ -77,7 +77,14 @@ struct ContentView: View {
                 // back to selectFirstService when the current selection
                 // isn't valid for the new space — e.g., the user clicked
                 // a space chip in SpaceStripView.
-                let validIDs = Set(appState.servicesForSpace(spaceID).map(\.id))
+                // A space switch by hand lands on the new space's own first
+                // service even from a global one. When the space left was
+                // just deleted (or there was none), a selected global service
+                // stays on screen: deleting a space keeps it selected.
+                let leftDeletedSpace = oldSpaceID.map { !appState.spaceExists($0) } ?? true
+                let validIDs = Set((leftDeletedSpace
+                    ? appState.railServices(forSpace: spaceID)
+                    : appState.servicesForSpace(spaceID)).map(\.id))
                 if let currentID = appState.selectedServiceID, validIDs.contains(currentID) {
                     return
                 }
@@ -85,24 +92,9 @@ struct ContentView: View {
             }
         }
         .sheet(isPresented: $state.showAddService) {
-            Group {
-            if let spaceID = appState.selectedSpaceID {
-                AddServiceSheet(spaceID: spaceID)
-            } else {
-                // Defensive: ⌘N is disabled without a selected space, but if the
-                // sheet is ever presented in that state, give it a way out rather
-                // than a blank, un-dismissable panel.
-                VStack(spacing: 16) {
-                    Text("Select or create a space before adding a service.")
-                        .multilineTextAlignment(.center)
-                    Button("OK") { state.showAddService = false }
-                        .keyboardShortcut(.defaultAction)
-                }
-                .padding(40)
-                .frame(minWidth: 320)
-            }
-            }
-            .coveredWhenLocked()
+            // With no space, the sheet adds to the global group.
+            AddServiceSheet(spaceID: appState.selectedSpaceID)
+                .coveredWhenLocked()
         }
         // A service dragged into another space or the global group. Asked
         // here, once, for every rail: the drop can come from any of them.
@@ -120,19 +112,7 @@ struct ContentView: View {
                     .coveredWhenLocked()
             }
         }
-        .alert(
-            "Let Chorus use Accessibility for \(appState.accessibilityExplanationAppName ?? "")?",
-            isPresented: Binding(
-                get: { appState.accessibilityExplanationAppName != nil },
-                set: { if !$0 { appState.accessibilityExplanationAppName = nil } }
-            ),
-            presenting: appState.accessibilityExplanationAppName
-        ) { _ in
-            Button("Continue") { NativeAppBadgeReader.requestTrust() }
-            Button("Not Now", role: .cancel) {}
-        } message: { name in
-            Text("Chorus needs it for two things: to read \(name)'s unread count from the Dock, and to move \(name)'s window over the space its tab would take. It never reads what's inside \(name) or any other app. macOS asks next. You can turn it off any time in System Settings, under Privacy & Security, then Accessibility.")
-        }
+        .modifier(AccessibilityAlerts())
         .sheet(isPresented: $state.isShowingStoreRecovery, onDismiss: {
             // Only quits when the user actually picked a backup. It has to
             // happen here rather than in the button: a quit requested while
