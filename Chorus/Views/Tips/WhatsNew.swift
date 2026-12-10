@@ -14,6 +14,16 @@ enum WhatsNew {
     }
 
     static let releases: [String: [Item]] = [
+        "1.5.39": [
+            Item(
+                id: "no-spaces",
+                systemImage: "square.stack.3d.up.slash",
+                title: "No spaces needed",
+                detail: "You can delete every space and keep only the services you see everywhere. Deleting a space now also asks where its services go.",
+                action: nil,
+                actionTitle: ""
+            ),
+        ],
         "1.5.38": [
             Item(
                 id: "web-extensions",

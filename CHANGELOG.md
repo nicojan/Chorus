@@ -9,6 +9,19 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 - Settings > Extensions now lists extensions we tried in Chorus: Bitwarden, Proton Pass, uBlock Origin Lite, Consent-O-Matic, Simple Translate, To DeepL, Obsidian Web Clipper, Raindrop.io, Read Aloud, SponsorBlock, DeArrow and Return YouTube Dislike. Click Get and Chorus downloads the extension from its publisher, on GitHub or addons.mozilla.org, checks the file, and shows what it will be able to do before it goes on. Chorus looks for new versions when it opens and once a day after that, and installs a new version the next time it starts. If a new version asks for more than you allowed, it waits for your OK on the extension's row. Turn off "Update extensions automatically" to update by hand instead. If a new version won't start, Chorus keeps the one you had and doesn't offer that version again. If you added one of these yourself, from a file or with a Mac app, its row says so and doesn't offer a second copy. Chorus doesn't update the copy you added. To ask for another extension, click "Suggest an Extension", which opens a form on GitHub.
 
+## [1.5.39] - 2026-12-09
+
+### Added
+
+- You can now delete your last space. With no spaces, the rail shows your global services, and Add Service adds to them.
+- When you delete a space, Chorus asks what to do with the services that are in no other space: move them to Global, move them to another space, or delete them with it. Moved services keep their sign-ins and their order.
+- If a Mac app in Chorus still needs Accessibility, Chorus now asks for it at launch. Don't Ask Again stops the question. Continue opens System Settings at Accessibility with Chorus's icon beside the window: drag it into the list and turn it on. You no longer have to find Chorus in Finder. The alerts and notes about Accessibility are also shorter.
+
+### Fixed
+
+- A Mac app shown in Chorus kept its old height when you dragged the Chorus window to a shorter display. The app's window hung past the bottom of the screen, and while it did, the app turned down every new height Chorus asked for. Chorus now checks the height the app takes. If the app refused it, Chorus moves the window to the top of the screen, sizes it there and moves it back.
+- When Chorus started before your Mac's network was ready, as it often does at login or after waking, every service showed "Unable to connect" and stayed that way until you reloaded each one. A page that could not connect now tries again by itself: after 2 seconds, then 4, 8 and 16, then every 30 seconds. When your Mac gets its network back, every such page tries at once.
+
 ## [1.5.38] - 2026-12-06
 
 ### Added

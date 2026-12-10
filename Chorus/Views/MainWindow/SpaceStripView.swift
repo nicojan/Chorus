@@ -79,23 +79,7 @@ struct SpaceStripView: View {
                 SpaceEditorSheet(editingSpace: space, selectedSpaceID: $selectedSpaceID)
                     .coveredWhenLocked()
             }
-            .confirmationDialog(
-                "Delete \(confirmingDeleteSpace?.name ?? "space")?",
-                isPresented: Binding(
-                    get: { confirmingDeleteSpace != nil },
-                    set: { if !$0 { confirmingDeleteSpace = nil } }
-                ),
-                titleVisibility: .visible
-            ) {
-                Button("Delete", role: .destructive) {
-                    if let space = confirmingDeleteSpace {
-                        deleteSpace(space)
-                    }
-                    confirmingDeleteSpace = nil
-                }
-            } message: {
-                Text(AppState.deleteSpaceMessage(goingWithIt: confirmingDeleteSpace.map { appState.servicesOnlyIn(space: $0.id).map(\.label).sorted() } ?? []))
-            }
+            .spaceDeletionDialog($confirmingDeleteSpace)
     }
 
     private var content: some View {
@@ -250,13 +234,9 @@ struct SpaceStripView: View {
             Button("Edit Space...") {
                 editingSpace = space
             }
-            // No delete when this is the only space: the app has no valid state
-            // with zero spaces (AppState.deleteSpace also refuses).
-            if spaces.count > 1 {
-                Divider()
-                Button("Delete Space", role: .destructive) {
-                    confirmingDeleteSpace = space
-                }
+            Divider()
+            Button("Delete Space", role: .destructive) {
+                confirmingDeleteSpace = space
             }
         }
     }
@@ -417,15 +397,6 @@ struct SpaceStripView: View {
               let moved = LiveReorder.moving(id, over: ids[destination], in: ids)
         else { return }
         withAnimation(reorderAnimation) { _ = appState.reorderRail(moved, in: .spaces) }
-    }
-
-    private func deleteSpace(_ space: Space) {
-        // Routes through AppState so services that lived only in this space are
-        // reclaimed (web view torn down + data store scheduled for removal)
-        // instead of becoming invisible orphans. It also deletes the join rows
-        // itself rather than trusting the cascade rule, which macOS 14 does not
-        // honour (see CLAUDE.md), and fixes up the selection.
-        appState.deleteSpace(space.id)
     }
 }
 

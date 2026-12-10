@@ -10,7 +10,8 @@ import SwiftUI
 /// this view only lays it out.
 struct AddServicePlacementPage: View {
     let serviceName: String
-    let spaceName: String
+    /// Nil when there is no space: it can only go in the global group.
+    let spaceName: String?
     /// A Mac app has no sign-in, so it only chooses where it shows.
     let isMacApp: Bool
     @Environment(AppState.self) private var appState
@@ -38,22 +39,24 @@ struct AddServicePlacementPage: View {
                 .font(.title3)
                 .fontWeight(.semibold)
 
-            section("Show it") {
-                Picker("Show it", selection: Binding(
-                    get: { showInEverySpace },
-                    set: { everySpace in
-                        guard everySpace else { return showInEverySpace = false }
-                        appState.withPlus(.everySpace, in: .addService) { showInEverySpace = true }
+            if let spaceName {
+                section("Show it") {
+                    Picker("Show it", selection: Binding(
+                        get: { showInEverySpace },
+                        set: { everySpace in
+                            guard everySpace else { return showInEverySpace = false }
+                            appState.withPlus(.everySpace, in: .addService) { showInEverySpace = true }
+                        }
+                    )) {
+                        Text("In \(spaceName)").tag(false)
+                        Text("In every space").tag(true)
                     }
-                )) {
-                    Text("In \(spaceName)").tag(false)
-                    Text("In every space").tag(true)
+                    .pickerStyle(.radioGroup)
+                    .labelsHidden()
+                    // Rebuilt when the Plus sheet comes and goes, so a refused
+                    // "In every space" does not stay selected on screen.
+                    .id(appState.plusRequest?.id)
                 }
-                .pickerStyle(.radioGroup)
-                .labelsHidden()
-                // Rebuilt when the Plus sheet comes and goes, so a refused
-                // "In every space" does not stay selected on screen.
-                .id(appState.plusRequest?.id)
             }
 
             if !isMacApp {
@@ -97,7 +100,9 @@ struct AddServicePlacementPage: View {
 
     /// What the chosen sign-in means, in the words that matter.
     private var signInNote: String {
-        let place = showInEverySpace ? "every space" : spaceName
+        // With no space, the service goes in the global group, named as the
+        // rail and the menu bar name it.
+        let place = spaceName.map { showInEverySpace ? "every space" : $0 } ?? "Global"
         if keepSeparate {
             if let sameSite {
                 return "It starts signed out, apart from \(sameSite), so it can use another account."

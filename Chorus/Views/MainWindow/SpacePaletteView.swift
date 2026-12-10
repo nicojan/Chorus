@@ -205,14 +205,10 @@ struct SpacePaletteView: View {
                 dismiss()
                 onEditSpace(space)
             }
-            // No delete when this is the only space: the app has no valid state
-            // with zero spaces, and AppState.deleteSpace refuses too.
-            if spaces.count > 1 {
-                Divider()
-                Button("Delete Space", role: .destructive) {
-                    dismiss()
-                    onDeleteSpace(space)
-                }
+            Divider()
+            Button("Delete Space", role: .destructive) {
+                dismiss()
+                onDeleteSpace(space)
             }
         }
     }
