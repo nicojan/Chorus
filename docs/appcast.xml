@@ -3,6 +3,26 @@
     <channel>
         <title>Chorus</title>
         <item>
+            <title>1.5.40</title>
+            <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.40</link>
+            <pubDate>Sat, 12 Dec 2026 18:41:07 +0800</pubDate>
+            <sparkle:version>53</sparkle:version>
+            <sparkle:shortVersionString>1.5.40</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<p>Chorus 1.5.40 brings back pages that went blank and would not reload, and lets the developer send a short message to everyone who uses Chorus.</p>
+<h3>New</h3>
+<ul>
+<li>Chorus can show a short message from its developer when it opens, for news everyone using Chorus should hear. Later brings it back in three days, and Don't Show Again turns that message off. Chorus asks GitHub for it at each launch, with no cookies, and names no build or macOS version. GitHub sees your IP address, as it does for any request.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>A service could go blank and stay that way: you saw its scroll bars and nothing else. This happened when the part of macOS that draws web pages stalled. Reload did nothing, and only Home or quitting Chorus brought the page back. Chorus now finds a page that can no longer draw within a few minutes, even one you are not looking at, and loads it again. Reload checks for it too, and loads the page again in a few seconds.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/nicojan/Chorus/releases/download/v1.5.40/Chorus-1.5.40.dmg" length="14068708" type="application/octet-stream" sparkle:edSignature="IVKee3LfSwhS8OiLGCVHtq7Tw3jOD5lXaI0fbUXffsrioTO+w71viUGtnEZOXaMOl4SlYTr+zMJtpkmBPqjBCg=="/>
+        </item>
+        <item>
             <title>1.5.39</title>
             <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.39</link>
             <pubDate>Wed, 09 Dec 2026 23:53:27 +0800</pubDate>

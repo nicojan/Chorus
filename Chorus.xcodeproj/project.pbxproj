@@ -200,6 +200,7 @@
 		313680424148829FCBEAA9BC /* ModelContext+Save.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ModelContext+Save.swift"; sourceTree = "<group>"; };
 		33B60E7DE1B2CCE732C55AF9 /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
 		3521BA46DB8BA0681A52F39C /* ExtensionCatalogController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionCatalogController.swift; sourceTree = "<group>"; };
+		356D83F32D2ED8A8074B25DA /* Chorus */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Chorus; path = .; sourceTree = SOURCE_ROOT; };
 		36BC477A3FFAE8464C094615 /* WindowSizeShimTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowSizeShimTests.swift; sourceTree = "<group>"; };
 		3BEC6FCF1B60E1B9CD89A3A2 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		3E445F3C06431DE77892E682 /* RailEdits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RailEdits.swift; sourceTree = "<group>"; };
@@ -219,7 +220,6 @@
 		537DF7ABA3D6DED64273776A /* SpaceStripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceStripView.swift; sourceTree = "<group>"; };
 		538A1641C210F10E3CD43E14 /* WebToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebToolbarView.swift; sourceTree = "<group>"; };
 		542BCDA03CE248BE3E75D814 /* RailSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RailSupport.swift; sourceTree = "<group>"; };
-		59CCC2A0782A0EDAD9759F42 /* Chorus-integrate */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "Chorus-integrate"; path = .; sourceTree = SOURCE_ROOT; };
 		5A1D24379DD182D4A7B6DD11 /* AppPresenceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPresenceManager.swift; sourceTree = "<group>"; };
 		5F435F75DBE8806EEB5EDA31 /* ExtensionRowStatusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionRowStatusTests.swift; sourceTree = "<group>"; };
 		5F7D16925B322588A2BCE64A /* AccessibilityGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityGuide.swift; sourceTree = "<group>"; };
@@ -488,7 +488,7 @@
 		A2E96BF84AD966F06C535B56 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				59CCC2A0782A0EDAD9759F42 /* Chorus-integrate */,
+				356D83F32D2ED8A8074B25DA /* Chorus */,
 			);
 			name = Packages;
 			sourceTree = "<group>";
@@ -992,7 +992,7 @@
 				CHORUS_URL_SCHEME = chorus;
 				CODE_SIGN_ENTITLEMENTS = Chorus/Chorus.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 52;
+				CURRENT_PROJECT_VERSION = 53;
 				DEVELOPMENT_TEAM = 3CY4DX3K45;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1004,7 +1004,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.5.39;
+				MARKETING_VERSION = 1.5.40;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nicojan.Chorus;
 				PRODUCT_NAME = Chorus;
 				SDKROOT = macosx;
@@ -1082,7 +1082,7 @@
 				CHORUS_URL_SCHEME = "chorus-debug";
 				CODE_SIGN_ENTITLEMENTS = Chorus/Chorus.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 52;
+				CURRENT_PROJECT_VERSION = 53;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Chorus/Info.plist;
@@ -1093,7 +1093,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.5.39;
+				MARKETING_VERSION = 1.5.40;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nicojan.Chorus.debug;
 				PRODUCT_NAME = Chorus;
 				SDKROOT = macosx;

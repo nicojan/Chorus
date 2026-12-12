@@ -47,7 +47,22 @@ Before Plus can switch on:
    - 2026-12-10: `main` at 1.5.39 merged into `feat/chorus-plus` (`4e1875b`). Three conflicts: `AddServicePlacementPage` (the gated "Show it" picker now sits inside main's `if let spaceName`), this file, and the project file (regenerated with `xcodegen`, same as the hand merge). CHANGELOG and `ENGINE.md` merged clean: Plus has no changelog entry while it is off and adds no engine API.
    - Open question for Nico from that merge: 1.5.39's no-spaces work makes a service global on two paths that never ask for Plus. With no space, Add Service adds to the global group and hides the "Show it" choice; that one must stay open or a user with no spaces could add nothing. Deleting a space offers Move to Global for the services in no other space (`SpaceDeletion` calls `RailEdits.makeGlobal` directly). Gate the second, or leave it as the way out when a space goes? Left ungated for now.
    - Same day: `feat/chorus-plus` merged into `integrate/plus-extension-catalog` (`e7ee08c`), so that branch now holds Plus, the catalog follow-ups and 1.5.39. Conflicts were CHANGELOG, `ENGINE.md` (the catalog's engine changes now sit on a "Next release" line above **1.5.39**) and the project file; no Swift conflicts. When #55 and #57 are on main, merging this branch into `feat/chorus-plus` should fast-forward apart from whatever main gained since.
-4. Flip `shipsEnabled`, publish the README text and release.
+   - 2026-12-12: `main` with PR #66 and #67 merged into `feat/chorus-plus` (`181c318`), then into `integrate/plus-extension-catalog` (`f207739`). Conflicts: `clearPromptsForQuit` (kept `plusGate.clear()` and the message's line), the project file, and on the integration branch CHANGELOG and `ENGINE.md` (both entries kept). The message also waits while a Plus offer is pending (`plusRequest != nil`). The integration branch's macOS 26 failure in run 48458439342 (`WebExtensionOpenPageTests.testPageOpenedWhileTheBackgroundStartsIsAnnouncedOnce`) passed when rerun, so it was a flake. If it fails again, treat it as real.
+4. ~~Release 1.5.40, the first build that reads the message file.~~ Released 2026-12-12. Next, publish the Plus message: copy `release/announcement.example.json` to `docs/announcement.json` and set `maxVersion` to the last version before Plus. Steps are in `release/ANNOUNCEMENTS.md`. Give people time to invite friends before step 5.
+5. Flip `shipsEnabled`, publish the README text and release.
+
+## Released: 1.5.40 on 2026-12-12, a message for everyone and pages that cannot draw
+
+Build 53, tag `v1.5.40` on `8a8581e`. DMG 14,068,708 bytes, sha256 `a5773d7e…9f2d`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Built with `hdiutil`, since Nico was at the Mac. Appcast `e0c79e3`, served by both feeds. Cask `418ec05` here, `b61279f` in the tap. No What's New sheet and no schema change.
+
+- PR #66 (`55c1b83`): after the GPU process stalls, a page's web content process can keep running scripts but fail every draw. Each failed draw logs `FailedToAcquireBufferSpan` from WebKit's `RemoteGraphicsContextProxy`. The Reload check from PR #58 runs a script, so it passed these pages. `RenderStallMonitor` now reads the app's own log every two minutes and ends a process with at least 3 failures spread over 30 seconds or more in the last 3 minutes. Its pages load again, and the reload does not count toward "This page keeps crashing". Reload reads the same log. Seen on Nico's 1.5.39 on 2026-12-12: LinkedIn Messaging went blank, Reload did nothing, Home brought it back.
+- PR #67 (`6cb10cb`): Chorus reads `docs/announcement.json` from GitHub Pages at each launch except the first. How to send a message and how to take it down: `release/ANNOUNCEMENTS.md`. Checked 2026-12-12 in a Debug build through screenshots of the sheet's area and the share menu: the sheet and its text, Invite a Friend opening the share menu with the GitHub link, Later saving a date three days out, Don't Show Again saving the id. It waited behind the launch Accessibility alert, as it should.
+- `brew style`, `livecheck` and `audit` all failed inside Homebrew's `bundle install`, the Little Snitch case in `DISTRIBUTION.md`. The cask was checked directly instead: `ruby -c` passes, its sha256 matches the DMG downloaded back from the release, and both appcast URLs serve 1.5.40.
+
+### Still open from 1.5.40
+
+- The monitor during a real stall (none came up while testing). To look for one: `/usr/bin/log show --predicate 'composedMessage CONTAINS "FailedToAcquireBufferSpan"' --last 1d`.
+- The share text in Messages or Mail (Copy gave only the link), and a Release build reading the live file.
 
 ## Released: 1.5.39 on 2026-12-09, no spaces needed, the Accessibility prompt and two fixes
 
