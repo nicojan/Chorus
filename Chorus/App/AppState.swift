@@ -674,6 +674,8 @@ final class AppState {
         preloadAfterExtensions()
         startTransientBadgeFetcher()
         startNativeAppBadgeReader()
+        // Reloads pages whose process can no longer draw, even off screen.
+        webViewPool.startRenderStallMonitor()
         FeatureTips.configure()
         FeatureTips.retireKnown(
             railLayout: railLayout,
