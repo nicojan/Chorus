@@ -1,5 +1,18 @@
 # Open items
 
+## Released: 1.5.40 on 2026-12-12, a message for everyone and pages that cannot draw
+
+Build 53, tag `v1.5.40` on `8a8581e`. DMG 14,068,708 bytes, sha256 `a5773d7e…9f2d`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Built with `hdiutil`, since Nico was at the Mac. Appcast `e0c79e3`, served by both feeds. Cask `418ec05` here, `b61279f` in the tap. No What's New sheet and no schema change.
+
+- PR #66 (`55c1b83`): after the GPU process stalls, a page's web content process can keep running scripts but fail every draw. Each failed draw logs `FailedToAcquireBufferSpan` from WebKit's `RemoteGraphicsContextProxy`. The Reload check from PR #58 runs a script, so it passed these pages. `RenderStallMonitor` now reads the app's own log every two minutes and ends a process with at least 3 failures spread over 30 seconds or more in the last 3 minutes. Its pages load again, and the reload does not count toward "This page keeps crashing". Reload reads the same log. Seen on Nico's 1.5.39 on 2026-12-12: LinkedIn Messaging went blank, Reload did nothing, Home brought it back.
+- PR #67 (`6cb10cb`): Chorus reads `docs/announcement.json` from GitHub Pages at each launch except the first. How to send a message and how to take it down: `release/ANNOUNCEMENTS.md`. Checked 2026-12-12 in a Debug build through screenshots of the sheet's area and the share menu: the sheet and its text, Invite a Friend opening the share menu with the GitHub link, Later saving a date three days out, Don't Show Again saving the id. It waited behind the launch Accessibility alert, as it should.
+- `brew style`, `livecheck` and `audit` all failed inside Homebrew's `bundle install`, the Little Snitch case in `DISTRIBUTION.md`. The cask was checked directly instead: `ruby -c` passes, its sha256 matches the DMG downloaded back from the release, and both appcast URLs serve 1.5.40.
+
+### Still open from 1.5.40
+
+- The monitor during a real stall (none came up while testing). To look for one: `/usr/bin/log show --predicate 'composedMessage CONTAINS "FailedToAcquireBufferSpan"' --last 1d`.
+- The share text in Messages or Mail (Copy gave only the link), and a Release build reading the live file.
+
 ## Released: 1.5.39 on 2026-12-09, no spaces needed, the Accessibility prompt and two fixes
 
 Build 52, tag `v1.5.39` on `76743b9`. DMG 14,015,423 bytes, sha256 `8fbaaee7…466c`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Appcast `83067b9`, served by both feeds. Cask `ed776ef` here, `4273a28` in the tap; `brew style`, `livecheck` and `audit --online` clean. CI green on macOS 15 and 26 on the release commit. No schema change, so no real-store migration check. What's New shows "No spaces needed".
