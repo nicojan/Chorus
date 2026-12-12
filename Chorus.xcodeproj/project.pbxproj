@@ -167,6 +167,7 @@
 		312995FF05808961FD519D76 /* SpaceServiceLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceServiceLink.swift; sourceTree = "<group>"; };
 		313680424148829FCBEAA9BC /* ModelContext+Save.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ModelContext+Save.swift"; sourceTree = "<group>"; };
 		33B60E7DE1B2CCE732C55AF9 /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
+		356D83F32D2ED8A8074B25DA /* Chorus */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Chorus; path = .; sourceTree = SOURCE_ROOT; };
 		36BC477A3FFAE8464C094615 /* WindowSizeShimTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowSizeShimTests.swift; sourceTree = "<group>"; };
 		3BEC6FCF1B60E1B9CD89A3A2 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		3E445F3C06431DE77892E682 /* RailEdits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RailEdits.swift; sourceTree = "<group>"; };
@@ -218,7 +219,6 @@
 		A83F5BC25BB6A8A26F8439DA /* RailDivider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RailDivider.swift; sourceTree = "<group>"; };
 		A8A7E8CC060D732C04B951B8 /* UserAgentChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserAgentChoice.swift; sourceTree = "<group>"; };
 		AD2B240CAC6C5AD94A056FA8 /* ServiceTabStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceTabStrip.swift; sourceTree = "<group>"; };
-		AD7974746266D2174AB158AA /* Chorus-release */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "Chorus-release"; path = .; sourceTree = SOURCE_ROOT; };
 		AF759721B9D982F6552C3490 /* AccessibilityAlerts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityAlerts.swift; sourceTree = "<group>"; };
 		B0B9A380FFE19B47DFFC3FED /* AnnouncementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnouncementTests.swift; sourceTree = "<group>"; };
 		B2E3F3C66C05EA91501A73EF /* ChorusAppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChorusAppDelegate.swift; sourceTree = "<group>"; };
@@ -407,7 +407,7 @@
 		A2E96BF84AD966F06C535B56 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				AD7974746266D2174AB158AA /* Chorus-release */,
+				356D83F32D2ED8A8074B25DA /* Chorus */,
 			);
 			name = Packages;
 			sourceTree = "<group>";
