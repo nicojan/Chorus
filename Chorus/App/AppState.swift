@@ -686,6 +686,7 @@ final class AppState {
         // shortfall the offer looks for, so evaluate first.
         evaluateStoreRecovery(storeURL: config.url)
         recordStoreContent()
+        checkForAnnouncement()
     }
 
     deinit {
@@ -3338,6 +3339,52 @@ final class AppState {
             shownVersion: UserDefaults.standard.string(forKey: WhatsNew.shownVersionKey)
         )
         return show ? current : nil
+    }
+
+    /// The message for everyone that is up, or nil. See `Announcement`.
+    var announcement: Announcement?
+
+    /// Reads the message for everyone once per launch and shows it once per
+    /// id. Waits its turn behind store recovery, What's New, the lock screen
+    /// and the Accessibility alerts, so it never covers something that has
+    /// to be answered first.
+    private func checkForAnnouncement() {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            var url = Announcements.feedURL
+            var ignoreShown = false
+            #if DEBUG
+            if let debug = UserDefaults.standard.string(forKey: Announcements.debugURLKey),
+               let debugURL = URL(string: debug) {
+                url = debugURL
+                ignoreShown = true
+            }
+            #endif
+            guard let message = await Announcements.fetch(from: url) else { return }
+            let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+            let shown = UserDefaults.standard.stringArray(forKey: Announcements.shownIDsKey) ?? []
+            guard Announcements.shouldShow(message, appVersion: version, now: Date(),
+                                           shownIDs: ignoreShown ? [] : shown) else { return }
+            // Wait until nothing else is up, checking every two seconds.
+            while let self, self.isAnnouncementBlocked {
+                try? await Task.sleep(for: .seconds(2))
+            }
+            self?.announcement = message
+        }
+    }
+
+    private var isAnnouncementBlocked: Bool {
+        whatsNewVersion != nil || isShowingStoreRecovery || isLocked
+            || accessibilityLaunchAppNames != nil || accessibilityExplanationAppName != nil
+    }
+
+    /// Records the message as seen, so this Mac never shows it again.
+    func dismissAnnouncement() {
+        guard let announcement else { return }
+        var shown = UserDefaults.standard.stringArray(forKey: Announcements.shownIDsKey) ?? []
+        if !shown.contains(announcement.id) { shown.append(announcement.id) }
+        UserDefaults.standard.set(shown, forKey: Announcements.shownIDsKey)
+        self.announcement = nil
     }
 
     /// Records that the What's New sheet for a version has been seen.
