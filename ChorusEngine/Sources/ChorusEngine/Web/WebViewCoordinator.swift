@@ -46,8 +46,9 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
     /// reload → crash loop. Accessed only from main-thread delegate callbacks.
     private var crashTimestamps: [Date] = []
 
-    /// Web views whose process Chorus ended on purpose after a Reload or Stop
-    /// found it stuck. Their next termination is not a crash.
+    /// Web views whose process Chorus ended on purpose: a Reload or Stop found
+    /// it stuck, or it could no longer draw. Their next termination is not a
+    /// crash.
     private var deliberatelyEnded: Set<ObjectIdentifier> = []
     // nonisolated so the nonisolated `shouldAutoReload` can use them as default
     // argument values — they're immutable Sendable constants.
@@ -605,8 +606,43 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         let coordinator = webView.navigationDelegate as? WebViewCoordinator
         WebViewPool.endProcessIfStuck(webView, timeout: reloadStuckTimeout, oncePerView: true) { [weak coordinator, weak webView] in
             guard let webView else { return }
-            coordinator?.deliberatelyEnded.insert(ObjectIdentifier(webView))
+            coordinator?.markEndedOnPurpose(webView)
         }
+        endProcessIfStalled(webView)
+    }
+
+    /// The web views with a can-it-draw check running, so pressing Reload
+    /// again and again reads the log once.
+    private static var stallChecksInFlight: Set<ObjectIdentifier> = []
+
+    /// Ends the page's process if the log shows it can no longer draw. A page
+    /// in that state still answers a script, so `endProcessIfStuck` passes it,
+    /// and a plain reload stays in the same process and draws nothing; that is
+    /// how Reload failed on LinkedIn on 2026-12-12. See `RenderStallMonitor`.
+    ///
+    /// The pid is read before the reload and the process ended only if the
+    /// page still runs in it, as in `endProcessIfStuck`.
+    private static func endProcessIfStalled(_ webView: WKWebView) {
+        let key = ObjectIdentifier(webView)
+        guard !stallChecksInFlight.contains(key),
+              let pid = WebViewPool.contentProcessID(of: webView),
+              pid > 0, pid != getpid() else { return }
+        stallChecksInFlight.insert(key)
+        Task { @MainActor [weak webView] in
+            let stalled = await RenderStallMonitor.currentlyStalledPIDs()
+            stallChecksInFlight.remove(key)
+            guard let webView, stalled.contains(pid),
+                  WebViewPool.contentProcessID(of: webView) == pid else { return }
+            AppLogger.webView.warning("Reload found a page that can no longer draw; ending its web content process")
+            (webView.navigationDelegate as? WebViewCoordinator)?.markEndedOnPurpose(webView)
+            kill(pid, SIGKILL)
+        }
+    }
+
+    /// Marks a web view whose process Chorus is about to end on purpose, so
+    /// its next termination is not counted as a crash.
+    func markEndedOnPurpose(_ webView: WKWebView) {
+        deliberatelyEnded.insert(ObjectIdentifier(webView))
     }
 
     /// The address a web view is showing, for coming back to it later: the

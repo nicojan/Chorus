@@ -8,6 +8,11 @@ All notable changes to Chorus are documented here. Format loosely follows
 ### Added
 
 - Settings > Extensions now lists extensions we tried in Chorus: Bitwarden, Proton Pass, uBlock Origin Lite, Consent-O-Matic, Simple Translate, To DeepL, Obsidian Web Clipper, Raindrop.io, Read Aloud, SponsorBlock, DeArrow and Return YouTube Dislike. Click Get and Chorus downloads the extension from its publisher, on GitHub or addons.mozilla.org, checks the file, and shows what it will be able to do before it goes on. Chorus looks for new versions when it opens and once a day after that, and installs a new version the next time it starts. If a new version asks for more than you allowed, it waits for your OK on the extension's row. Turn off "Update extensions automatically" to update by hand instead. If a new version won't start, Chorus keeps the one you had and doesn't offer that version again. If you added one of these yourself, from a file or with a Mac app, its row says so and doesn't offer a second copy. Chorus doesn't update the copy you added. To ask for another extension, click "Suggest an Extension", which opens a form on GitHub.
+- Chorus can now show a short message from its developer when it opens, for news everyone using Chorus should hear. Later brings it back in three days, and Don't Show Again turns that message off. Chorus asks GitHub for it at each launch, with no cookies, and names no build or macOS version. GitHub sees your IP address, as it does for any request.
+
+### Fixed
+
+- A service could go blank and stay that way: you saw its scroll bars and nothing else. This happened when the part of macOS that draws web pages stalled. Reload did nothing, and only Home or quitting Chorus brought the page back. Chorus now finds a page that can no longer draw within a few minutes, even one you are not looking at, and loads it again. Reload checks for it too, and loads the page again in a few seconds.
 
 ## [1.5.39] - 2026-12-09
 
