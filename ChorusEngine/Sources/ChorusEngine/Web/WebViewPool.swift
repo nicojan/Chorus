@@ -925,6 +925,51 @@ public final class WebViewPool {
         }
     }
 
+    // MARK: - Pages that can no longer draw
+
+    /// The background check for pages whose process can no longer draw. See
+    /// `RenderStallMonitor`.
+    private var renderStallTask: Task<Void, Never>?
+
+    /// Starts the background check for pages that can no longer draw. A page
+    /// can stall while off screen and stay blank for hours before anyone
+    /// opens it, as four did on 2026-12-12, so waiting for a Reload is not
+    /// enough. Calling it again restarts the loop.
+    public func startRenderStallMonitor() {
+        renderStallTask?.cancel()
+        renderStallTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: RenderStallMonitor.interval)
+                guard !Task.isCancelled else { return }
+                let stalled = await RenderStallMonitor.currentlyStalledPIDs()
+                self?.endProcesses(stalled)
+            }
+        }
+    }
+
+    /// Ends each of `pids` that one of the pool's pages runs in, and lets the
+    /// crash recovery load those pages again in a new process without counting
+    /// a crash. A pid no page runs in is left alone: it may be a sign-in popup
+    /// or a badge read, or already gone. Returns the pids it ended.
+    @discardableResult
+    func endProcesses(_ pids: Set<Int32>) -> Set<Int32> {
+        guard !pids.isEmpty else { return [] }
+        var ended: Set<Int32> = []
+        for (instanceID, coordinator) in coordinators {
+            for webView in allWebViews(for: instanceID) {
+                guard let pid = Self.contentProcessID(of: webView),
+                      pid > 0, pid != getpid(), pids.contains(pid) else { continue }
+                coordinator.markEndedOnPurpose(webView)
+                ended.insert(pid)
+            }
+        }
+        for pid in ended {
+            AppLogger.webView.warning("A page's process can no longer draw; ending it so the page loads again")
+            kill(pid, SIGKILL)
+        }
+        return ended
+    }
+
     /// WebKit SPI with no public equivalent, so it is probed rather than
     /// called blind. Without it a stuck process lives on and its store stays
     /// in use until the next launch, as before.
@@ -937,7 +982,7 @@ public final class WebViewPool {
 
     /// The pid of the content process the view runs in, 0 when it has none,
     /// or nil when WebKit no longer offers the SPI.
-    private static func contentProcessID(of webView: WKWebView) -> Int32? {
+    static func contentProcessID(of webView: WKWebView) -> Int32? {
         guard webView.responds(to: webProcessIdentifierSelector) else { return nil }
         return (webView.value(forKey: "_webProcessIdentifier") as? NSNumber)?.int32Value ?? 0
     }
