@@ -1,11 +1,11 @@
 {
   "id": "plus-preview-1",
   "title": "Chorus Plus is coming",
-  "body": "Some features will soon cost money for new users. You keep them free, and so does anyone who installs Chorus before then.",
+  "body": "Some features will soon cost money for new users, but you keep them free. Invite a friend now so they also get these paid features for free.",
   "expires": "2027-03-01T00:00:00Z",
   "maxVersion": "1.5.49",
   "share": {
-    "title": "Tell a Friend",
+    "title": "Invite a Friend",
     "text": "Chorus puts your web apps in one Mac window. Install it now and every feature stays free.",
     "url": "https://github.com/nicojan/Chorus"
   }
