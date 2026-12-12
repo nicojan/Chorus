@@ -5,6 +5,8 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [1.5.40] - 2026-12-12
+
 ### Added
 
 - Chorus can now show a short message from its developer when it opens, for news everyone using Chorus should hear. Later brings it back in three days, and Don't Show Again turns that message off. Chorus asks GitHub for it at each launch, with no cookies, and names no build or macOS version. GitHub sees your IP address, as it does for any request.
