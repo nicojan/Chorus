@@ -7,7 +7,7 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 ### Added
 
-- Chorus can now show a short message from its developer when it opens, for news everyone using Chorus should hear. Each message shows once. Chorus asks for it with a plain request that carries no cookies and nothing about your Mac.
+- Chorus can now show a short message from its developer when it opens, for news everyone using Chorus should hear. Later brings it back in three days, and Don't Show Again turns that message off. Chorus asks for it with a plain request that carries no cookies and nothing about your Mac.
 
 ## [1.5.39] - 2026-12-09
 

@@ -8,11 +8,14 @@ struct AnnouncementPresenter: ViewModifier {
     func body(content: Content) -> some View {
         content.sheet(isPresented: Binding(
             get: { appState.announcement != nil },
-            set: { if !$0 { appState.dismissAnnouncement() } }
+            // Esc, or any close that isn't Don't Show Again, means Later.
+            set: { if !$0 { appState.dismissAnnouncement(forever: false) } }
         )) {
             if let message = appState.announcement {
-                AnnouncementSheet(message: message)
-                    .coveredWhenLocked()
+                AnnouncementSheet(message: message) {
+                    appState.dismissAnnouncement(forever: true)
+                }
+                .coveredWhenLocked()
             }
         }
     }
@@ -20,6 +23,8 @@ struct AnnouncementPresenter: ViewModifier {
 
 struct AnnouncementSheet: View {
     let message: Announcement
+    /// Don't Show Again.
+    let dismissForever: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -38,20 +43,24 @@ struct AnnouncementSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
 
+            if let link = message.link {
+                Button(link.title) { openURL(link.url) }
+                    .buttonStyle(.link)
+                    .padding(.top, 10)
+            }
+
             HStack(spacing: 10) {
-                if let link = message.link {
-                    Button(link.title) { openURL(link.url) }
-                }
+                Button("Don't Show Again", action: dismissForever)
                 Spacer()
                 if let share = message.share {
-                    Button("Close") { dismiss() }
+                    Button("Later") { dismiss() }
                         .keyboardShortcut(.cancelAction)
                     ShareLink(item: share.url, subject: Text(message.title), message: Text(verbatim: share.text)) {
                         Text(share.title)
                     }
                     .buttonStyle(.borderedProminent)
                 } else {
-                    Button("Close") { dismiss() }
+                    Button("Later") { dismiss() }
                         .keyboardShortcut(.defaultAction)
                 }
             }

@@ -1,11 +1,11 @@
 # Announcements
 
-Chorus reads a message for everyone at launch and shows it once. Use it sparingly: for news every user needs, such as Chorus Plus coming.
+Chorus reads a message for everyone at launch and shows it. Later hides it for three days, and it comes back at the first launch after that. Don't Show Again hides it on that Mac for good. Use it sparingly: for news every user needs, such as Chorus Plus coming. Keep it short: two sentences is plenty.
 
 ## Sending one
 
 1. Copy `release/announcement.example.json` to `docs/announcement.json` and edit it.
-2. Try it in a Debug build first: `defaults write com.nicojan.Chorus.debug debugAnnouncementURL file:///full/path/to/docs/announcement.json`, then launch. Debug shows it at every launch, even when its id was shown before. Delete the key when you are done.
+2. Try it in a Debug build first: `defaults write com.nicojan.Chorus.debug debugAnnouncementURL file:///full/path/to/docs/announcement.json`, then launch. Debug shows it at every launch, even after Later or Don't Show Again. Delete the key when you are done.
 3. Run the text through the humanizer, as for any public text.
 4. Commit and push to main. The Pages workflow publishes it, and GitHub's cache serves the new file within about ten minutes.
 
@@ -19,7 +19,7 @@ Delete `docs/announcement.json` and push. That stops new copies from showing it;
 
 | Field | Required | What it does |
 |---|---|---|
-| `id` | yes | Shown once per id on each Mac. Use a new id for a new message; reusing one shows nothing. |
+| `id` | yes | Later and Don't Show Again go by id. Use a new id for a new message: an id someone turned off stays off. |
 | `title` | yes | Up to 80 characters. |
 | `body` | yes | Up to 700 characters, plain text. `\n\n` starts a paragraph. Markdown shows as typed. |
 | `expires` | no | An ISO 8601 time, such as `2027-03-01T00:00:00Z`. Not shown after it. |

@@ -3344,27 +3344,32 @@ final class AppState {
     /// The message for everyone that is up, or nil. See `Announcement`.
     var announcement: Announcement?
 
-    /// Reads the message for everyone once per launch and shows it once per
-    /// id. Waits its turn behind store recovery, What's New, the lock screen
+    /// Reads the message for everyone once per launch and shows it unless it
+    /// was turned off or put off on this Mac. Waits its turn behind store recovery, What's New, the lock screen
     /// and the Accessibility alerts, so it never covers something that has
     /// to be answered first.
     private func checkForAnnouncement() {
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(3))
             var url = Announcements.feedURL
-            var ignoreShown = false
+            var ignoreChoices = false
             #if DEBUG
             if let debug = UserDefaults.standard.string(forKey: Announcements.debugURLKey),
                let debugURL = URL(string: debug) {
                 url = debugURL
-                ignoreShown = true
+                ignoreChoices = true
             }
             #endif
             guard let message = await Announcements.fetch(from: url) else { return }
             let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-            let shown = UserDefaults.standard.stringArray(forKey: Announcements.shownIDsKey) ?? []
-            guard Announcements.shouldShow(message, appVersion: version, now: Date(),
-                                           shownIDs: ignoreShown ? [] : shown) else { return }
+            let defaults = UserDefaults.standard
+            let dismissed = defaults.stringArray(forKey: Announcements.dismissedIDsKey) ?? []
+            let snoozed = defaults.dictionary(forKey: Announcements.snoozedUntilKey) as? [String: Date] ?? [:]
+            guard Announcements.shouldShow(
+                message, appVersion: version, now: Date(),
+                dismissedIDs: ignoreChoices ? [] : dismissed,
+                snoozedUntil: ignoreChoices ? [:] : snoozed
+            ) else { return }
             // Wait until nothing else is up, checking every two seconds.
             while let self, self.isAnnouncementBlocked {
                 try? await Task.sleep(for: .seconds(2))
@@ -3378,12 +3383,21 @@ final class AppState {
             || accessibilityLaunchAppNames != nil || accessibilityExplanationAppName != nil
     }
 
-    /// Records the message as seen, so this Mac never shows it again.
-    func dismissAnnouncement() {
+    /// Closes the message. `forever` (Don't Show Again) ends it on this Mac;
+    /// otherwise (Later, or Esc) it comes back at the first launch after
+    /// `Announcements.snoozeInterval`.
+    func dismissAnnouncement(forever: Bool) {
         guard let announcement else { return }
-        var shown = UserDefaults.standard.stringArray(forKey: Announcements.shownIDsKey) ?? []
-        if !shown.contains(announcement.id) { shown.append(announcement.id) }
-        UserDefaults.standard.set(shown, forKey: Announcements.shownIDsKey)
+        let defaults = UserDefaults.standard
+        if forever {
+            var dismissed = defaults.stringArray(forKey: Announcements.dismissedIDsKey) ?? []
+            if !dismissed.contains(announcement.id) { dismissed.append(announcement.id) }
+            defaults.set(dismissed, forKey: Announcements.dismissedIDsKey)
+        } else {
+            var snoozed = defaults.dictionary(forKey: Announcements.snoozedUntilKey) as? [String: Date] ?? [:]
+            snoozed[announcement.id] = Date().addingTimeInterval(Announcements.snoozeInterval)
+            defaults.set(snoozed, forKey: Announcements.snoozedUntilKey)
+        }
         self.announcement = nil
     }
 

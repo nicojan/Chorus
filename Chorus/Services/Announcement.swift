@@ -1,10 +1,11 @@
 import Foundation
 
-/// A message for everyone running Chorus, shown once at launch.
+/// A message for everyone running Chorus, shown at launch.
 ///
 /// Published as `docs/announcement.json`, which GitHub Pages serves next to the
-/// appcast. Add the file to broadcast, delete it to stop. Each copy shows a
-/// message once, by `id`, so a new message needs a new id. See
+/// appcast. Add the file to broadcast, delete it to stop. Later brings a
+/// message back after `snoozeInterval`; Don't Show Again ends it on this Mac
+/// for good. Both go by `id`, so a new message needs a new id. See
 /// `release/ANNOUNCEMENTS.md` for the format and how to send one.
 ///
 /// The text is shown as plain text, never as HTML or Markdown, and a link may
@@ -41,12 +42,19 @@ enum Announcements {
     /// Where the message lives. GitHub Pages, like the appcast before 1.5.20.
     static let feedURL = URL(string: "https://nicojan.github.io/Chorus/announcement.json")!
 
-    /// The ids already shown on this Mac.
-    static let shownIDsKey = "chorus.shownAnnouncementIDs"
+    /// The ids someone chose Don't Show Again for on this Mac.
+    static let dismissedIDsKey = "chorus.dismissedAnnouncementIDs"
+
+    /// When each message put off with Later may come back, by id.
+    static let snoozedUntilKey = "chorus.snoozedAnnouncements"
+
+    /// How long Later puts a message off: it comes back at the first launch
+    /// after this.
+    static let snoozeInterval: TimeInterval = 3 * 24 * 60 * 60
 
     #if DEBUG
     /// Reads the message from this address instead, a `file://` one included,
-    /// and shows it even when its id was shown before. For trying a message
+    /// and shows it even when it was put off or turned off. For trying a message
     /// out in a Debug build before publishing it.
     static let debugURLKey = "debugAnnouncementURL"
     #endif
@@ -103,10 +111,15 @@ enum Announcements {
         return true
     }
 
-    /// Whether this copy shows the message now: not shown here before, not
-    /// expired, and this version inside its range.
-    static func shouldShow(_ message: Announcement, appVersion: String, now: Date, shownIDs: [String]) -> Bool {
-        guard !shownIDs.contains(message.id) else { return false }
+    /// Whether this copy shows the message now: not turned off here, not put
+    /// off until later than `now`, not expired, and this version inside its
+    /// range.
+    static func shouldShow(
+        _ message: Announcement, appVersion: String, now: Date,
+        dismissedIDs: [String], snoozedUntil: [String: Date]
+    ) -> Bool {
+        guard !dismissedIDs.contains(message.id) else { return false }
+        if let until = snoozedUntil[message.id], now < until { return false }
         if let expires = message.expires, now >= expires { return false }
         if let min = message.minVersion,
            appVersion.compare(min, options: .numeric) == .orderedAscending { return false }

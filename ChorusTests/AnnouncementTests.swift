@@ -70,27 +70,39 @@ final class AnnouncementTests: XCTestCase {
         }
     }
 
-    func testShowsOncePerID() {
+    /// Later puts a message off until a time; it shows again after that.
+    func testLaterBringsItBack() {
         let now = Date()
-        XCTAssertTrue(Announcements.shouldShow(base(), appVersion: "1.5.40", now: now, shownIDs: []))
-        XCTAssertFalse(Announcements.shouldShow(base(), appVersion: "1.5.40", now: now, shownIDs: ["a"]))
-        XCTAssertTrue(Announcements.shouldShow(base(id: "b"), appVersion: "1.5.40", now: now, shownIDs: ["a"]))
+        XCTAssertFalse(Announcements.shouldShow(base(), appVersion: "1.5.40", now: now,
+                                                dismissedIDs: [], snoozedUntil: ["a": now.addingTimeInterval(60)]))
+        XCTAssertTrue(Announcements.shouldShow(base(), appVersion: "1.5.40", now: now,
+                                               dismissedIDs: [], snoozedUntil: ["a": now]))
+        XCTAssertTrue(Announcements.shouldShow(base(id: "b"), appVersion: "1.5.40", now: now,
+                                               dismissedIDs: [], snoozedUntil: ["a": now.addingTimeInterval(60)]))
+    }
+
+    /// Don't Show Again ends one message, not the next.
+    func testDontShowAgainEndsOnlyThatMessage() {
+        let now = Date()
+        XCTAssertTrue(Announcements.shouldShow(base(), appVersion: "1.5.40", now: now, dismissedIDs: [], snoozedUntil: [:]))
+        XCTAssertFalse(Announcements.shouldShow(base(), appVersion: "1.5.40", now: now, dismissedIDs: ["a"], snoozedUntil: [:]))
+        XCTAssertTrue(Announcements.shouldShow(base(id: "b"), appVersion: "1.5.40", now: now, dismissedIDs: ["a"], snoozedUntil: [:]))
     }
 
     func testStopsAtItsExpiry() {
         let now = Date()
-        XCTAssertTrue(Announcements.shouldShow(base(expires: now.addingTimeInterval(60)), appVersion: "1.5.40", now: now, shownIDs: []))
-        XCTAssertFalse(Announcements.shouldShow(base(expires: now), appVersion: "1.5.40", now: now, shownIDs: []))
+        XCTAssertTrue(Announcements.shouldShow(base(expires: now.addingTimeInterval(60)), appVersion: "1.5.40", now: now, dismissedIDs: [], snoozedUntil: [:]))
+        XCTAssertFalse(Announcements.shouldShow(base(expires: now), appVersion: "1.5.40", now: now, dismissedIDs: [], snoozedUntil: [:]))
     }
 
     /// Versions compare as numbers, so 1.5.100 is newer than 1.5.99.
     func testKeepsToItsVersions() {
         let now = Date()
         let ranged = base(min: "1.5.40", max: "1.5.99")
-        XCTAssertFalse(Announcements.shouldShow(ranged, appVersion: "1.5.39", now: now, shownIDs: []))
-        XCTAssertTrue(Announcements.shouldShow(ranged, appVersion: "1.5.40", now: now, shownIDs: []))
-        XCTAssertTrue(Announcements.shouldShow(ranged, appVersion: "1.5.99", now: now, shownIDs: []))
-        XCTAssertFalse(Announcements.shouldShow(ranged, appVersion: "1.5.100", now: now, shownIDs: []))
+        XCTAssertFalse(Announcements.shouldShow(ranged, appVersion: "1.5.39", now: now, dismissedIDs: [], snoozedUntil: [:]))
+        XCTAssertTrue(Announcements.shouldShow(ranged, appVersion: "1.5.40", now: now, dismissedIDs: [], snoozedUntil: [:]))
+        XCTAssertTrue(Announcements.shouldShow(ranged, appVersion: "1.5.99", now: now, dismissedIDs: [], snoozedUntil: [:]))
+        XCTAssertFalse(Announcements.shouldShow(ranged, appVersion: "1.5.100", now: now, dismissedIDs: [], snoozedUntil: [:]))
     }
 
     /// The example in release/ANNOUNCEMENTS.md's folder stays a valid message,
