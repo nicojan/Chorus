@@ -113,6 +113,7 @@ struct ContentView: View {
             }
         }
         .modifier(AccessibilityAlerts())
+        .modifier(AnnouncementPresenter())
         .sheet(isPresented: $state.isShowingStoreRecovery, onDismiss: {
             // Only quits when the user actually picked a backup. It has to
             // happen here rather than in the button: a quit requested while
