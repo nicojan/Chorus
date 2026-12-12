@@ -5,6 +5,10 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A service could go blank and stay that way: you saw its scroll bars and nothing else. This happened when the part of macOS that draws web pages stalled. Reload did nothing, and only Home or quitting Chorus brought the page back. Chorus now finds a page that can no longer draw within a few minutes, even one you are not looking at, and loads it again. Reload checks for it too, and loads the page again in a few seconds.
+
 ## [1.5.39] - 2026-12-09
 
 ### Added
