@@ -37,6 +37,16 @@ struct ExtensionsSettingsView: View {
                 }
             }
 
+            if manager.isHeldForPlus, manager.records.contains(where: \.isEnabled), !appState.plus.isEntitled(.extensions) {
+                Section {
+                    HStack {
+                        Text("Your extensions are kept but not running. Extensions are part of Chorus Plus.")
+                        Spacer()
+                        Button("Chorus Plus\u{2026}") { appState.withPlus(.extensions, in: .settings) {} }
+                    }
+                }
+            }
+
             Section {
                 if manager.records.isEmpty {
                     Text("No extensions yet.")
@@ -55,8 +65,12 @@ struct ExtensionsSettingsView: View {
 
             Section {
                 HStack {
-                    Button("Add Safari Extension\u{2026}") { sheet = .safariList }
-                    Button("Add from a Folder or File\u{2026}") { pickPackage() }
+                    Button("Add Safari Extension\u{2026}") {
+                        appState.withPlus(.extensions, in: .settings) { sheet = .safariList }
+                    }
+                    Button("Add from a Folder or File\u{2026}") {
+                        appState.withPlus(.extensions, in: .settings) { pickPackage() }
+                    }
                     if isWorking { ProgressView().controlSize(.small) }
                 }
             } footer: {
@@ -188,11 +202,24 @@ private struct ExtensionRow: View {
             Spacer()
             Toggle("On", isOn: Binding(
                 get: { record.isEnabled },
-                set: { value in Task { await manager.setEnabled(record.id, value) } }
+                set: { value in
+                    guard value else {
+                        Task { await manager.setEnabled(record.id, false) }
+                        return
+                    }
+                    appState.withPlus(.extensions, in: .settings) {
+                        Task { await manager.setEnabled(record.id, true) }
+                    }
+                }
             ))
             .labelsHidden()
+            .accessibilityLabel(record.name)
+            .accessibilityValue(ExtensionRowText.switchValue(isEnabled: record.isEnabled, isHeld: isHeld))
             .toggleStyle(.switch)
             .controlSize(.small)
+            // Rebuilt when the Plus sheet comes and goes, so a refused switch
+            // does not stay on screen as On.
+            .id(appState.plusRequest?.id)
             Menu {
                 if hasOptions {
                     Button("Extension Settings\u{2026}") { openOptions() }
@@ -223,16 +250,19 @@ private struct ExtensionRow: View {
         manager.host?.openOptionsPage(record.id)
     }
 
+    /// Launch held the extensions back and Plus still does not cover them.
+    private var isHeld: Bool {
+        manager.isHeldForPlus && !appState.plus.isEntitled(.extensions)
+    }
+
     private var status: String {
-        if let failure = manager.failures[record.id] { return failure }
-        guard record.isEnabled else { return "Off" }
         let source: String
         switch record.source {
         case .appExtension: source = "Safari extension"
         case .package: source = "Added from a file"
         }
         let version = details?.version.map { "Version \($0) · " } ?? ""
-        return version + source
+        return ExtensionRowText.status(failure: manager.failures[record.id], isEnabled: record.isEnabled, isHeld: isHeld, details: version + source)
     }
 
     @ViewBuilder
@@ -245,5 +275,23 @@ private struct ExtensionRow: View {
                 .frame(width: 24, height: 24)
                 .foregroundStyle(.secondary)
         }
+    }
+}
+
+/// The words an extension's row shows and reads out. A held extension keeps
+/// its switch on, since it runs once Plus covers extensions, but says it is
+/// not running.
+enum ExtensionRowText {
+    static let held = "Not running without Chorus Plus"
+
+    static func status(failure: String?, isEnabled: Bool, isHeld: Bool, details: String) -> String {
+        if let failure { return failure }
+        guard isEnabled else { return "Off" }
+        return isHeld ? held : details
+    }
+
+    static func switchValue(isEnabled: Bool, isHeld: Bool) -> String {
+        guard isEnabled else { return "Off" }
+        return isHeld ? "On, not running without Chorus Plus" : "On"
     }
 }

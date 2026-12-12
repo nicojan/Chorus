@@ -51,6 +51,10 @@ targets:
         GENERATE_INFOPLIST_FILE: true
         INFOPLIST_KEY_NSUserNotificationsUsageDescription: "Chorus forwards notifications from your web services to macOS."
         INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.social-networking"
+        # The URL scheme of the Chorus Plus activation link (Info.plist,
+        # PlusActivation). Debug has its own, so a sandbox license never lands
+        # in the installed release copy.
+        CHORUS_URL_SCHEME: chorus
       configs:
         # Debug builds run under a separate bundle id so a copy launched from
         # Xcode can never share the installed release app's data. The bundle id
@@ -59,6 +63,7 @@ targets:
         # is not bundle-scoped). See fix/isolate-debug-data.
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.nicojan.Chorus.debug
+          CHORUS_URL_SCHEME: chorus-debug
         # Only the Release build (used by Archive) needs the Developer ID team.
         # Keeping it out of Debug lets the app sign ad-hoc so it and the ad-hoc
         # xctest bundle share a Team ID; a real team on only the host trips

@@ -1,0 +1,175 @@
+# Chorus Plus license Worker — Cloudflare Worker (free plan).
+#
+# Signs a license after a Polar purchase and serves it to the app. The token
+# format and routes are in docs/internal/PLUS-LICENSE.md. See README.md in this
+# folder for the setup steps.
+#
+# Top level is production (licenses.nicojan.com). [env.sandbox] is the Polar
+# sandbox copy (licenses-sandbox.nicojan.com) with its own database, key pair and
+# secrets. Bindings and vars are not inherited by an environment, so the sandbox
+# block repeats them. Deploy it with `wrangler deploy --env sandbox`.
+
+name = "chorus-license"
+main = "src/index.js"
+compatibility_date = "2026-09-02"
+
+# Binds the hostname and creates its DNS record. licenses.nicojan.com must be
+# free: this takes over the whole hostname, not just a path.
+[[routes]]
+pattern = "licenses.nicojan.com"
+custom_domain = true
+
+# Holds one row per paid order. Run `npx wrangler d1 create chorus-license`,
+# paste the printed id below, then `npx wrangler d1 migrations apply chorus-license --remote`.
+[[d1_databases]]
+binding = "DB"
+database_name = "chorus-license"
+database_id = "0b8ea218-667a-40ad-889d-ac2252186e60"
+migrations_dir = "migrations"
+
+# Caps POST /chorus/restore (and the checkout lookup on /chorus/license) at 10
+# calls a minute per client address (per /64 for IPv6). Needs Wrangler 4.36 or
+# later. namespace_id is any integer, as a string, that no other binding on the
+# account uses. Each limit counts per Cloudflare location.
+[[ratelimits]]
+name = "RESTORE_LIMITER"
+namespace_id = "4101"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# Caps every Polar checkout lookup the fallback makes, whoever asks, using one
+# key ("global") in the code. Cloudflare counts each limit per location, so this
+# is not one counter for the whole network: a burst spread over several
+# locations can pass 30 a minute. The WAF rule in README.md is the real cap.
+[[ratelimits]]
+name = "FALLBACK_LIMITER"
+namespace_id = "4103"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+# Caps all Restore calls together (key "global"), to stay under Polar's limit of
+# 3 requests a second on the validate endpoint. Counted per location, like the
+# others. Period must be 10 or 60 seconds.
+[[ratelimits]]
+name = "RESTORE_GLOBAL_LIMITER"
+namespace_id = "4105"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 10
+
+# Non-secret settings. The three maps are read as objects. The Worker refuses to
+# run (500 on the webhook, 503 elsewhere) while any value still says REPLACE_WITH,
+# a map is empty or names a feature id Plus does not have, the organization id is
+# not a UUID, the webhook secret is malformed, or a rate-limit binding is missing.
+[vars]
+POLAR_API_BASE = "https://api.polar.sh"
+POLAR_ORGANIZATION_ID = "a7d3bdab-8e5c-44cb-8dfd-59c0cdb932db"
+
+# URL scheme the success page opens: production Chorus registers "chorus", the
+# Debug build registers "chorus-debug".
+ACTIVATE_SCHEME = "chorus"
+
+# Polar product id -> the feature its purchase unlocks.
+[vars.PRODUCTS]
+"b42d10e2-c45b-4baa-b3f2-32d22c29a5e2" = "extensions"
+"73941335-b3ea-4718-a58a-6fe07ddd8d6c" = "customJavaScript"
+"253469a2-d476-41c9-ad7c-5688e2bc951e" = "everySpace"
+"636d9e22-b2bc-4557-86a2-c6a89e9eb247" = "macApps"
+"593083fa-794e-41bf-85a6-c4abc01f8e5f" = "all"
+
+# Polar license-key benefit id -> feature. Used by Restore.
+[vars.BENEFITS]
+"1834df47-2faf-4608-9302-d745b4011e12" = "extensions"
+"ca7aaa4a-199c-47ef-8b76-17a6e43ac0dc" = "customJavaScript"
+"abd89289-7be0-4096-b398-56a523cf1bc1" = "everySpace"
+"e82c6c3c-525b-4206-b30f-bf6a98847ba2" = "macApps"
+"de6cde30-4240-4863-a4ce-21c179b08753" = "all"
+
+# Feature -> Polar checkout link. GET /chorus/buy/<feature> redirects to it.
+[vars.CHECKOUT_LINKS]
+extensions = "https://api.polar.sh/v1/checkout-links/polar_cl_8ty8NAgEND7DphgKrt1ImmcWb0SYLTTa7EPjk4Q0mKO/redirect"
+customJavaScript = "https://api.polar.sh/v1/checkout-links/polar_cl_yBozMNgXeb5NYuWJT97p8JrUzlsD7sFx2Beav1P8P6U/redirect"
+everySpace = "https://api.polar.sh/v1/checkout-links/polar_cl_izni4Kne6YjOkqrn8cdL9ddxXMdBCeOKPbhUM3uVyZR/redirect"
+macApps = "https://api.polar.sh/v1/checkout-links/polar_cl_tzIGvmYSXslh6hzJ7iZtnAbZD4Irk337NEXG517jLIm/redirect"
+all = "https://api.polar.sh/v1/checkout-links/polar_cl_BCWtctO38SzfwOBhnAPR00lteQPxoxdVc9UFA1y8eEn/redirect"
+
+# Three secrets per environment, set with `npx wrangler secret put <name>`
+# (add `--env sandbox` for the sandbox) — never in this file:
+#   LICENSE_SIGNING_KEY   base64 of the 32-byte Ed25519 seed; `npm run keygen` prints one
+#   POLAR_WEBHOOK_SECRET  the whsec_... value Polar shows for the webhook endpoint
+#   POLAR_ACCESS_TOKEN    Polar organization token with only checkouts:read and orders:read
+#                         (both are used: the checkout fallback reads the checkout and its order)
+
+# ---------------------------------------------------------------------------
+# Sandbox: Polar sandbox, licenses-sandbox.nicojan.com
+# ---------------------------------------------------------------------------
+
+[env.sandbox]
+name = "chorus-license-sandbox"
+
+[[env.sandbox.routes]]
+pattern = "licenses-sandbox.nicojan.com"
+custom_domain = true
+
+# Create it with `npx wrangler d1 create chorus-license-sandbox`, paste the id
+# below, then `npx wrangler d1 migrations apply chorus-license-sandbox --env sandbox --remote`.
+[[env.sandbox.d1_databases]]
+binding = "DB"
+database_name = "chorus-license-sandbox"
+database_id = "fd56bab4-952b-435e-a34f-7f2485739895"
+migrations_dir = "migrations"
+
+[[env.sandbox.ratelimits]]
+name = "RESTORE_LIMITER"
+namespace_id = "4102"
+
+  [env.sandbox.ratelimits.simple]
+  limit = 10
+  period = 60
+
+[[env.sandbox.ratelimits]]
+name = "FALLBACK_LIMITER"
+namespace_id = "4104"
+
+  [env.sandbox.ratelimits.simple]
+  limit = 30
+  period = 60
+
+[[env.sandbox.ratelimits]]
+name = "RESTORE_GLOBAL_LIMITER"
+namespace_id = "4106"
+
+  [env.sandbox.ratelimits.simple]
+  limit = 20
+  period = 10
+
+[env.sandbox.vars]
+POLAR_API_BASE = "https://sandbox-api.polar.sh"
+POLAR_ORGANIZATION_ID = "e8ccaff2-e51c-402f-947a-1251f752f94d"
+ACTIVATE_SCHEME = "chorus-debug"
+
+[env.sandbox.vars.PRODUCTS]
+"8a732814-ef75-4ec4-83c7-bec3d5cb8bf4" = "extensions"
+"5ed268e1-4705-4cef-9dfc-389ccf358a6e" = "customJavaScript"
+"59e29ffd-c3f5-4e69-9e31-d615a8da7343" = "everySpace"
+"deca8c56-06fb-4674-bc50-33792b7c604c" = "macApps"
+"680af0d3-763b-4893-a490-d730f66fb15b" = "all"
+
+[env.sandbox.vars.BENEFITS]
+"eaa69810-6207-443b-9737-2b93a60611de" = "extensions"
+"a740b778-ed4a-480c-b8d3-ab1de3556c74" = "customJavaScript"
+"f3d2dbc0-feca-48e6-a5d3-bc6fa0983d51" = "everySpace"
+"28ecb9a2-42e2-4da1-9c1d-1cafb59c7503" = "macApps"
+"ed728686-e3e3-4019-b527-79dca7f95ef4" = "all"
+
+[env.sandbox.vars.CHECKOUT_LINKS]
+extensions = "https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_Z2mXcWh3esdGl541i9pFfsQlLSP3rEkIOp9np0JvFKF/redirect"
+customJavaScript = "https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_8sGaBEEZfHDDiCvdZxlXp4y5PgXlIoutvFCCE2jq25R/redirect"
+everySpace = "https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_PSvMyek2T6ewfgxcU1ytpcffrY68z3bRZEQ632CxvlU/redirect"
+macApps = "https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_Un5XCTptVUzpU8jZu2gRSfhZnftlG1woblR2T0ivA8m/redirect"
+all = "https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_DsMvl14NB1KYadTXpvVBVAQ4OSwcD01FiWbGS3shVEg/redirect"

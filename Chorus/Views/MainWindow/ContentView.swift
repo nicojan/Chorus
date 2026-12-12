@@ -556,6 +556,10 @@ private struct RailMoveConfirmation: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            // The Chorus Plus sheet for gates in the main window (the rail's
+            // menus and drops). Here rather than in ContentView's own chain,
+            // which the macOS 15 runner's compiler cannot take much more of.
+            .plusSheet(in: .main)
             .confirmationDialog(
                 prompt?.title ?? "",
                 isPresented: Binding(

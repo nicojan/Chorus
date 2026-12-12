@@ -1,0 +1,18 @@
+{
+  "name": "chorus-license",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Signs and serves Chorus Plus licenses after a Polar purchase.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:sandbox": "wrangler deploy --env sandbox",
+    "tail": "wrangler tail",
+    "keygen": "node scripts/keygen.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "wrangler": "^4.36.0"
+  },
+  "type": "module"
+}
