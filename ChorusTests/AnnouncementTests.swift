@@ -12,7 +12,7 @@ final class AnnouncementTests: XCTestCase {
       "minVersion": "1.5.40",
       "maxVersion": "1.5.49",
       "link": { "title": "Read More", "url": "https://nicojan.com/chorus/plus" },
-      "share": { "title": "Tell a Friend", "text": "Try Chorus.", "url": "https://github.com/nicojan/Chorus" }
+      "share": { "title": "Invite a Friend", "text": "Try Chorus.", "url": "https://github.com/nicojan/Chorus" }
     }
     """
 
@@ -28,7 +28,7 @@ final class AnnouncementTests: XCTestCase {
         let m = try XCTUnwrap(message(full))
         XCTAssertEqual(m.id, "plus-preview")
         XCTAssertEqual(m.link?.url.absoluteString, "https://nicojan.com/chorus/plus")
-        XCTAssertEqual(m.share?.title, "Tell a Friend")
+        XCTAssertEqual(m.share?.title, "Invite a Friend")
         XCTAssertEqual(m.expires, ISO8601DateFormatter().date(from: "2027-02-01T00:00:00Z"))
     }
 
@@ -57,17 +57,38 @@ final class AnnouncementTests: XCTestCase {
     }
 
     func testAllowedAddresses() {
-        let allowed = ["https://nicojan.com/", "https://www.nicojan.com/x", "https://nicojan.github.io/Chorus/",
-                       "https://github.com/nicojan/Chorus/releases", "https://GitHub.com/NicoJan/Chorus"]
+        let allowed = ["https://nicojan.com/", "https://www.nicojan.com/x", "https://nicojan.com/chorus/plus?ref=app",
+                       "https://github.com/nicojan/Chorus", "https://github.com/nicojan/Chorus/releases/latest",
+                       "https://GitHub.com/NicoJan/chorus"]
         for address in allowed {
             XCTAssertTrue(Announcements.isAllowed(URL(string: address)!), address)
         }
-        let refused = ["http://nicojan.com/", "https://nicojan.com.evil.example/", "https://evil.example/nicojan.com",
-                       "https://github.com/", "https://github.com/someone/nicojan", "https://user@nicojan.com/",
-                       "javascript:alert(1)", "file:///etc/passwd", "https://gist.github.com/nicojan/x"]
+        let refused = [
+            "http://nicojan.com/", "https://nicojan.com.evil.example/", "https://evil.example/nicojan.com",
+            "https://user@nicojan.com/", "javascript:alert(1)", "file:///etc/passwd",
+            // Pages serves every file in docs/, so a page there could redirect.
+            "https://nicojan.github.io/Chorus/",
+            // Only the Chorus repository on GitHub.
+            "https://github.com/", "https://github.com/nicojan", "https://github.com/nicojan/other",
+            "https://github.com/nicojan/Chorusfake", "https://github.com/someone/nicojan",
+            "https://gist.github.com/nicojan/Chorus",
+            // A browser resolves these steps and lands outside the repository.
+            "https://github.com/nicojan/Chorus/../../login/oauth/authorize?client_id=x",
+            "https://github.com/nicojan/Chorus/%2e%2e/%2E%2E/attacker",
+            "https://github.com/nicojan/Chorus/./x", "https://github.com/nicojan/Chorus%2F..%2F..%2Fattacker",
+            "https://nicojan.com/../x",
+        ]
         for address in refused {
-            XCTAssertFalse(Announcements.isAllowed(URL(string: address)!), address)
+            guard let url = URL(string: address) else { continue }
+            XCTAssertFalse(Announcements.isAllowed(url), address)
         }
+    }
+
+    /// JavaScript's toISOString() writes fractional seconds.
+    func testReadsAnExpiryWithFractionalSeconds() throws {
+        let m = try XCTUnwrap(message(#"{"id":"a","title":"T","body":"B","expires":"2027-02-01T00:00:00.000Z"}"#))
+        XCTAssertEqual(m.expires, ISO8601DateFormatter().date(from: "2027-02-01T00:00:00Z"))
+        XCTAssertNil(message(#"{"id":"a","title":"T","body":"B","expires":"next week"}"#))
     }
 
     /// Later puts a message off until a time; it shows again after that.

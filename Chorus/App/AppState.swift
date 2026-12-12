@@ -666,6 +666,8 @@ final class AppState {
         }
         restoreWindowState()
         whatsNewVersion = Self.whatsNewVersionForThisLaunch()
+        // Read before the line below records this launch's version.
+        let firstLaunch = UserDefaults.standard.string(forKey: Self.lastRunVersionKey) == nil
         let didUpdate = Self.recordLaunchVersionAndCheckUpdate()
         fetchMissingAndStaleFavicons(force: didUpdate)
         fetchCatalogIcons(force: didUpdate)
@@ -686,7 +688,7 @@ final class AppState {
         // shortfall the offer looks for, so evaluate first.
         evaluateStoreRecovery(storeURL: config.url)
         recordStoreContent()
-        checkForAnnouncement()
+        checkForAnnouncement(firstLaunch: firstLaunch)
     }
 
     deinit {
@@ -937,6 +939,9 @@ final class AppState {
     func clearPromptsForQuit() {
         drainAllMediaRequests()
         presencePrompt = nil
+        // Not answered either: cleared without a Later, so the message comes
+        // back at the next launch.
+        announcement = nil
     }
 
     /// Denies, without remembering, and clears every queued prompt. Used when the app locks — a capture
@@ -3345,26 +3350,39 @@ final class AppState {
     var announcement: Announcement?
 
     /// Reads the message for everyone once per launch and shows it unless it
-    /// was turned off or put off on this Mac. Waits its turn behind store recovery, What's New, the lock screen
-    /// and the Accessibility alerts, so it never covers something that has
-    /// to be answered first.
-    private func checkForAnnouncement() {
+    /// was turned off or put off on this Mac. Waits until nothing else is on
+    /// screen (see `isAnnouncementBlocked`), so it never covers something that
+    /// has to be answered first.
+    ///
+    /// Not on a Mac's first launch of Chorus, which has enough to take in;
+    /// not on a launch running on the in-memory fallback store, where the
+    /// user's data looks gone; and not in a test run, which would otherwise
+    /// fetch the live file and could put a sheet up mid-suite.
+    private func checkForAnnouncement(firstLaunch: Bool) {
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
+              !isStoreInMemoryFallback else { return }
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(3))
             var url = Announcements.feedURL
             var ignoreChoices = false
             #if DEBUG
-            if let debug = UserDefaults.standard.string(forKey: Announcements.debugURLKey),
-               let debugURL = URL(string: debug) {
-                url = debugURL
-                ignoreChoices = true
+            if let debug = UserDefaults.standard.string(forKey: Announcements.debugURLKey) {
+                // A bare path is a file, as is a file:// address.
+                if debug.hasPrefix("/") {
+                    url = URL(fileURLWithPath: debug)
+                    ignoreChoices = true
+                } else if let debugURL = URL(string: debug) {
+                    url = debugURL
+                    ignoreChoices = true
+                }
             }
             #endif
+            guard ignoreChoices || !firstLaunch else { return }
             guard let message = await Announcements.fetch(from: url) else { return }
             let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
             let defaults = UserDefaults.standard
             let dismissed = defaults.stringArray(forKey: Announcements.dismissedIDsKey) ?? []
-            let snoozed = defaults.dictionary(forKey: Announcements.snoozedUntilKey) as? [String: Date] ?? [:]
+            let snoozed = Self.snoozedAnnouncements()
             guard Announcements.shouldShow(
                 message, appVersion: version, now: Date(),
                 dismissedIDs: ignoreChoices ? [] : dismissed,
@@ -3378,9 +3396,23 @@ final class AppState {
         }
     }
 
+    /// Whether something else is on screen that the message must not cover
+    /// or stack on: any sheet or window-modal alert (Add Service, Edit
+    /// Service, a page's alert or file picker, the rail-move question), the
+    /// lock screen, or a prompt about to come up.
     private var isAnnouncementBlocked: Bool {
-        whatsNewVersion != nil || isShowingStoreRecovery || isLocked
+        SheetQuit.hasSheet
+            || whatsNewVersion != nil || isShowingStoreRecovery || isLocked
             || accessibilityLaunchAppNames != nil || accessibilityExplanationAppName != nil
+            || pendingMediaRequest != nil || presencePrompt != nil || pendingRailMove != nil
+            || showAddService || storeError != nil
+    }
+
+    /// When each message put off with Later may come back. A value of the
+    /// wrong type is skipped, not allowed to wipe the rest.
+    private static func snoozedAnnouncements() -> [String: Date] {
+        let stored = UserDefaults.standard.dictionary(forKey: Announcements.snoozedUntilKey) ?? [:]
+        return stored.compactMapValues { $0 as? Date }
     }
 
     /// Closes the message. `forever` (Don't Show Again) ends it on this Mac;
@@ -3394,7 +3426,7 @@ final class AppState {
             if !dismissed.contains(announcement.id) { dismissed.append(announcement.id) }
             defaults.set(dismissed, forKey: Announcements.dismissedIDsKey)
         } else {
-            var snoozed = defaults.dictionary(forKey: Announcements.snoozedUntilKey) as? [String: Date] ?? [:]
+            var snoozed = Self.snoozedAnnouncements()
             snoozed[announcement.id] = Date().addingTimeInterval(Announcements.snoozeInterval)
             defaults.set(snoozed, forKey: Announcements.snoozedUntilKey)
         }

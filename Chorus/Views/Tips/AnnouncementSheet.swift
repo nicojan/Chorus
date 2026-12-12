@@ -6,17 +6,16 @@ struct AnnouncementPresenter: ViewModifier {
     @Environment(AppState.self) private var appState
 
     func body(content: Content) -> some View {
-        content.sheet(isPresented: Binding(
-            get: { appState.announcement != nil },
+        // By item, so the sheet keeps its message while it animates closed.
+        content.sheet(item: Binding(
+            get: { appState.announcement },
             // Esc, or any close that isn't Don't Show Again, means Later.
-            set: { if !$0 { appState.dismissAnnouncement(forever: false) } }
-        )) {
-            if let message = appState.announcement {
-                AnnouncementSheet(message: message) {
-                    appState.dismissAnnouncement(forever: true)
-                }
-                .coveredWhenLocked()
+            set: { if $0 == nil { appState.dismissAnnouncement(forever: false) } }
+        )) { message in
+            AnnouncementSheet(message: message) {
+                appState.dismissAnnouncement(forever: true)
             }
+            .coveredWhenLocked()
         }
     }
 }
