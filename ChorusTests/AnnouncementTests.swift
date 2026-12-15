@@ -135,4 +135,17 @@ final class AnnouncementTests: XCTestCase {
         let data = try Data(contentsOf: example)
         XCTAssertNotNil(Announcements.decode(data))
     }
+
+    /// The message Pages serves, when there is one, is one Chorus will show:
+    /// Chorus drops a message with a bad field without a word.
+    func testThePublishedFileIsValid() throws {
+        let published = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("docs/announcement.json")
+        guard FileManager.default.fileExists(atPath: published.path) else {
+            throw XCTSkip("No message is published.")
+        }
+        let data = try Data(contentsOf: published)
+        XCTAssertNotNil(Announcements.decode(data))
+    }
 }
