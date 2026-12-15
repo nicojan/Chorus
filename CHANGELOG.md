@@ -5,6 +5,10 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Once you closed the Chorus window with Command-W, the Dock offered no way to open it again: Show All Windows lists only windows that are open. The Dock menu now has Show Chorus Window. A click on the Dock icon also brings the window back, as before.
+
 ## [1.5.40] - 2026-12-12
 
 ### Added
