@@ -7,7 +7,7 @@ Reviewed 2026-12-08 against the code and the license Worker; the changes are lis
 ## 1. README: the comparison paragraph (replaces the one under "How Chorus compares")
 
 ```
-Chorus, Rambox, and Franz all put your web apps in one window. They differ in how they are built and what they cost. Rambox and Franz are Electron apps that bundle Chromium and run on Windows and Linux as well as macOS, and both charge for the full feature set. Franz's free tier stops at three services and one workspace. Chorus is a native macOS app. It uses the system's own WebKit instead of shipping a browser inside itself, so it stays lighter on memory. Everything most people use is free, with no limit on services or spaces, and the source is open under the MIT license. Four extra features cost a one-time fee.
+Chorus, Rambox, and Franz all put your web apps in one window. They differ in how they are built and what they cost. Rambox and Franz are Electron apps that bundle Chromium and run on Windows and Linux as well as macOS, and both charge for the full feature set. Franz's free tier stops at three services and one workspace. Chorus is a native macOS app. It uses the system's own WebKit instead of shipping a browser inside itself. Everything most people use is free, with no limit on services or spaces, and the source is open under the MIT license. Four extra features cost a one-time fee.
 ```
 
 ## 2. README: the table's Price row
@@ -137,4 +137,4 @@ Checked against the code on `feat/chorus-plus`, the license Worker and the compe
 - **Section 5, refund timing.** "Within a day" holds only while the Mac is on and online. Now it says the license stops at the next daily check.
 - **Settings > Chorus Plus, Buy line.** "use Get It beside it" repeats "it" and reads oddly. Changed the string in `PlusSettingsView.swift` too.
 - **Checked and left alone.** Franz's free tier is 3 services and 1 workspace (meetfranz.com/pricing). Rambox has a free Basic plan, so "Freemium" fits. The catalog has 75 presets, so "more than seventy" holds. The US$10 license covers features added later (`License.coversAll`).
-- **Left for you.** Section 1's "stays lighter on memory" is a claim nobody has measured against Rambox or Franz. It is likely true, since neither bundles WebKit, but either measure it or say why: "it does not ship a browser inside itself" already does the work, and the memory clause could go.
+- **Decided 2026-12-15 (Nico).** Section 1's "stays lighter on memory" is cut: nobody has measured it against Rambox or Franz, and "instead of shipping a browser inside itself" already says how Chorus differs. `marketing/reddit-post.md` makes the same claim; cut it there too before posting.
