@@ -212,14 +212,14 @@ final class ExtensionManager {
 
     static func describe(_ error: Error) -> String {
         let text = error.localizedDescription
-        return text.isEmpty ? "Chorus couldn't start this extension." : text
+        return text.isEmpty ? String(localized: "Chorus couldn't start this extension.") : text
     }
 
     enum ExtensionError: LocalizedError {
         case unsupported
 
         var errorDescription: String? {
-            "Extensions need macOS 15.4 or later."
+            String(localized: "Extensions need macOS 15.4 or later.")
         }
     }
 }

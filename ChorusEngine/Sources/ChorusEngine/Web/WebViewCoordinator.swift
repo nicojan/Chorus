@@ -381,8 +381,8 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         ) else {
             AppLogger.webView.error("WebContent terminated repeatedly — showing recovery page")
             let html = Self.errorPageHTML(
-                title: "This page keeps crashing",
-                message: "Chorus stopped reloading it automatically to avoid a loop. You can try again, or switch to another service.",
+                title: String(localized: "This page keeps crashing", bundle: .module),
+                message: String(localized: "Chorus stopped reloading it automatically to avoid a loop. You can try again, or switch to another service.", bundle: .module),
                 retryURLString: retryURL?.absoluteString
             )
             // A page that keeps crashing is a failure the rail should show, and
@@ -440,7 +440,7 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
             ?? fallbackURL?.absoluteString
 
         let html = Self.errorPageHTML(
-            title: "Unable to connect",
+            title: String(localized: "Unable to connect", bundle: .module),
             message: error.localizedDescription,
             retryURLString: failingURL
         )
@@ -1246,7 +1246,7 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         AppLogger.webView.info("JS alert panel")
         let alert = NSAlert()
         alert.messageText = message
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: String(localized: "OK", bundle: .module))
         let session = JSDialogSession(cancelValue: (), completionHandler)
         present(alert, over: webView, session: session) { _ in () }
     }
@@ -1264,8 +1264,8 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         AppLogger.webView.info("JS confirm panel")
         let alert = NSAlert()
         alert.messageText = message
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "OK", bundle: .module))
+        alert.addButton(withTitle: String(localized: "Cancel", bundle: .module))
         let session = JSDialogSession(cancelValue: false, completionHandler)
         present(alert, over: webView, session: session) { $0 == .alertFirstButtonReturn }
     }
@@ -1284,8 +1284,8 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         AppLogger.webView.info("JS text-input panel")
         let alert = NSAlert()
         alert.messageText = prompt
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "OK", bundle: .module))
+        alert.addButton(withTitle: String(localized: "Cancel", bundle: .module))
 
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
         field.stringValue = defaultText ?? ""
@@ -1418,7 +1418,7 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         for download in activeDownloads {
             download.cancel(nil)
             if let itemID = downloadItemIDs[ObjectIdentifier(download)] {
-                downloadCenter?.fail(itemID, message: "The page stopped responding")
+                downloadCenter?.fail(itemID, message: String(localized: "The page stopped responding", bundle: .module))
             }
         }
         activeDownloads.removeAll()
@@ -1498,7 +1498,7 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
     nonisolated static func downloadFailureMessage(_ error: Error) -> String {
         let nsError = error as NSError
         if nsError.domain == NSURLErrorDomain { return nsError.localizedDescription }
-        return "The download stopped before it finished."
+        return String(localized: "The download stopped before it finished.", bundle: .module)
     }
 
     /// Reduces a server-suggested filename to a safe single path component:

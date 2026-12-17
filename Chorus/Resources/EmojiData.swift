@@ -21,14 +21,14 @@ struct EmojiItem: Identifiable, Hashable {
 
 enum EmojiData {
     static let categories: [EmojiCategory] = [
-        EmojiCategory(id: "smileys", name: "Smileys & People", icon: "face.smiling", emojis: smileys),
-        EmojiCategory(id: "animals", name: "Animals & Nature", icon: "leaf", emojis: animals),
-        EmojiCategory(id: "food", name: "Food & Drink", icon: "fork.knife", emojis: food),
-        EmojiCategory(id: "travel", name: "Travel & Places", icon: "car", emojis: travel),
-        EmojiCategory(id: "activities", name: "Activities", icon: "sportscourt", emojis: activities),
-        EmojiCategory(id: "objects", name: "Objects", icon: "lightbulb", emojis: objects),
-        EmojiCategory(id: "symbols", name: "Symbols", icon: "heart", emojis: symbols),
-        EmojiCategory(id: "flags", name: "Flags", icon: "flag", emojis: flags),
+        EmojiCategory(id: "smileys", name: String(localized: "Smileys & People"), icon: "face.smiling", emojis: smileys),
+        EmojiCategory(id: "animals", name: String(localized: "Animals & Nature"), icon: "leaf", emojis: animals),
+        EmojiCategory(id: "food", name: String(localized: "Food & Drink"), icon: "fork.knife", emojis: food),
+        EmojiCategory(id: "travel", name: String(localized: "Travel & Places"), icon: "car", emojis: travel),
+        EmojiCategory(id: "activities", name: String(localized: "Activities"), icon: "sportscourt", emojis: activities),
+        EmojiCategory(id: "objects", name: String(localized: "Objects"), icon: "lightbulb", emojis: objects),
+        EmojiCategory(id: "symbols", name: String(localized: "Symbols"), icon: "heart", emojis: symbols),
+        EmojiCategory(id: "flags", name: String(localized: "Flags"), icon: "flag", emojis: flags),
     ]
 
     static let smileys: [EmojiItem] = [

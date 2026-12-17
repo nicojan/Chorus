@@ -28,10 +28,10 @@ enum RailLayout: String, Codable, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .sidebar: return "Rail on the left"
-        case .topBars: return "Bar along the top"
-        case .hybrid: return "Spaces on the left, services on top"
-        case .allServices: return "All services on the left"
+        case .sidebar: return String(localized: "Rail on the left")
+        case .topBars: return String(localized: "Bar along the top")
+        case .hybrid: return String(localized: "Spaces on the left, services on top")
+        case .allServices: return String(localized: "All services on the left")
         }
     }
 
@@ -56,9 +56,9 @@ enum AppearanceMode: String, Codable, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .system: return "Follow System"
-        case .light: return "Always Light"
-        case .dark: return "Always Dark"
+        case .system: return String(localized: "Follow System")
+        case .light: return String(localized: "Always Light")
+        case .dark: return String(localized: "Always Dark")
         }
     }
 }

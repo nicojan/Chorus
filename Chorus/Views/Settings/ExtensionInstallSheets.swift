@@ -117,7 +117,7 @@ struct ExtensionConfirmSheet: View {
             }
 
             if !summary.problems.isEmpty {
-                DisclosureGroup("WebKit reported \(summary.problems.count) problem\(summary.problems.count == 1 ? "" : "s")") {
+                DisclosureGroup(summary.problems.count == 1 ? "WebKit reported 1 problem" : "WebKit reported \(summary.problems.count) problems") {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(summary.problems, id: \.self) { Text($0).font(.caption) }
                     }

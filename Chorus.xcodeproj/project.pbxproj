@@ -36,10 +36,12 @@
 		36816AEB820C737F7916D12C /* ServiceCSSDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 288DEBD3535A7B48F3D5D841 /* ServiceCSSDefaults.swift */; };
 		37F8CBAEAFC8E95B02CE5601 /* GroupDrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87A01F90D9B5BD61E0F644CD /* GroupDrag.swift */; };
 		3887C76A1F694AF9B197C9C6 /* SignInSharingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE5EE9E12645C01E926701B1 /* SignInSharingTests.swift */; };
+		39C63BF418283DCF79489D34 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C92757B3F5ED5AA8A5F30A4F /* InfoPlist.xcstrings */; };
 		3AD8FE0A7EA3D3E47F57C266 /* AccessibilityAlerts.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF759721B9D982F6552C3490 /* AccessibilityAlerts.swift */; };
 		3B3092B01F046644EECAC315 /* RailEdits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E445F3C06431DE77892E682 /* RailEdits.swift */; };
 		3C5338A54D7C824BCF6C642C /* StoreInventory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67FC16493C168FFB5B6C7385 /* StoreInventory.swift */; };
 		3DEA98A98656EE981A29A71D /* FindInPageBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76865DDEE671C34CC88CF4D8 /* FindInPageBar.swift */; };
+		435C717CA2F1B47F038475EE /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35C939BCDFF9FA6375FD2B0C /* LocalizationTests.swift */; };
 		4B199EBC47BA21CE22ECC893 /* EmojiData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EDCAF66B6DD05BA3A244E9E /* EmojiData.swift */; };
 		4C95B602B3097401742080B7 /* GlobalPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61D8B069E893E608C90E82EF /* GlobalPlacement.swift */; };
 		53C0B5A438EDC6C98FE081AB /* QuickSwitcherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA55A0E026084DC20071FBCE /* QuickSwitcherView.swift */; };
@@ -82,9 +84,11 @@
 		A55F1921ACC911A47648046A /* GroupMenus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78D790EF25ED3F63D2C8859E /* GroupMenus.swift */; };
 		A5ADB5E4A9FDAB157617DA92 /* ServiceGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DA08B3832BE838917ABE7FD /* ServiceGroup.swift */; };
 		A96CBF7ECCEC4F44B5A6351E /* OutsideLinkDefault.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81455BBBD65D1115E9A8DA3 /* OutsideLinkDefault.swift */; };
+		AD24B3B7A79D91B3020E8D33 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D84C87B1680622108EB8E3A6 /* Localizable.xcstrings */; };
 		AD626D3375822E9E5BC358BE /* FaviconFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ACFB877AD2138035F9E3EAE /* FaviconFetcher.swift */; };
 		B095E6333D67F97829F12E97 /* ChorusSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 311EEF2D99711EA929371A79 /* ChorusSchema.swift */; };
 		B38213E2F7A905BC31FE8120 /* ExtensionInstallSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6CCFAE0F53BA8609148D7DE /* ExtensionInstallSheets.swift */; };
+		B991632FED72D56B422E0BB9 /* LocalizedText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38CBE99AEA5662A2507E843D /* LocalizedText.swift */; };
 		BA1476755637D56C12D39BC0 /* RailTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9685F17CCE71FDC093EBA783 /* RailTests.swift */; };
 		BAEE46A4791ABB6963914A5D /* NativeAppSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06F91EDD3C2858890FA0B343 /* NativeAppSupport.swift */; };
 		BBA02EFA2A776B5823246AC4 /* CodeTextEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2B4BE7419A06A9B6BF953BD /* CodeTextEditor.swift */; };
@@ -109,6 +113,7 @@
 		D8DCF2DEACCB826D1B257B26 /* SpaceDeletion.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFEA0D730D8A7C1E2E5426D9 /* SpaceDeletion.swift */; };
 		DA30DDBA2100841126D77F95 /* GlobalPlacementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4878D7EAAB3DCB48557A9984 /* GlobalPlacementTests.swift */; };
 		DB9B6FD9265D63DCA11B6CFC /* AppCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E0D298EDEBDC1F1EB614912 /* AppCapabilities.swift */; };
+		DEBEDCCAFD3752DA23318E6B /* ServiceCatalog.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C64F12C73B467B3DD2E697E7 /* ServiceCatalog.xcstrings */; };
 		DFA25C2036755E1DAD624BA5 /* licenses in Resources */ = {isa = PBXBuildFile; fileRef = 7C3DF954AFE066BC42761ABC /* licenses */; };
 		DFF3C2C6D2BD8785482FDAD1 /* RailDivider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A83F5BC25BB6A8A26F8439DA /* RailDivider.swift */; };
 		E17903CD1F33C670CA1E1011 /* WebViewPool+Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = E260C0CED95B2BE5B2F1D133 /* WebViewPool+Services.swift */; };
@@ -168,7 +173,9 @@
 		313680424148829FCBEAA9BC /* ModelContext+Save.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ModelContext+Save.swift"; sourceTree = "<group>"; };
 		33B60E7DE1B2CCE732C55AF9 /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
 		356D83F32D2ED8A8074B25DA /* Chorus */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Chorus; path = .; sourceTree = SOURCE_ROOT; };
+		35C939BCDFF9FA6375FD2B0C /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
 		36BC477A3FFAE8464C094615 /* WindowSizeShimTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowSizeShimTests.swift; sourceTree = "<group>"; };
+		38CBE99AEA5662A2507E843D /* LocalizedText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizedText.swift; sourceTree = "<group>"; };
 		3BEC6FCF1B60E1B9CD89A3A2 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		3E445F3C06431DE77892E682 /* RailEdits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RailEdits.swift; sourceTree = "<group>"; };
 		42C2BEF1C847F26AD98EABF0 /* DemoControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoControl.swift; sourceTree = "<group>"; };
@@ -228,6 +235,8 @@
 		B71CC3F7D7BD76E4100BC126 /* StoreRelocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreRelocation.swift; sourceTree = "<group>"; };
 		B71EE82DCC8428040B3FCA57 /* AddServicePlacementPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddServicePlacementPage.swift; sourceTree = "<group>"; };
 		B83288702B2872FF2E575430 /* ExtensionsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionsSettingsView.swift; sourceTree = "<group>"; };
+		C64F12C73B467B3DD2E697E7 /* ServiceCatalog.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = ServiceCatalog.xcstrings; sourceTree = "<group>"; };
+		C92757B3F5ED5AA8A5F30A4F /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		CA55A0E026084DC20071FBCE /* QuickSwitcherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickSwitcherView.swift; sourceTree = "<group>"; };
 		CA77C4C73BEB532F6AC1C339 /* AppRelauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRelauncher.swift; sourceTree = "<group>"; };
 		D01CC2330887CF5293843BF3 /* IconThumbnail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconThumbnail.swift; sourceTree = "<group>"; };
@@ -235,6 +244,7 @@
 		D2AC7E996360A4BC660FD194 /* KeyboardShortcutManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardShortcutManager.swift; sourceTree = "<group>"; };
 		D2B4BE7419A06A9B6BF953BD /* CodeTextEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeTextEditor.swift; sourceTree = "<group>"; };
 		D533B667501DF0913FF62B9A /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		D84C87B1680622108EB8E3A6 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		DA4617D503719C1701307F28 /* WebContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebContentView.swift; sourceTree = "<group>"; };
 		DCE1C5083FF8571A533E856F /* ChorusTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChorusTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DD7FF3D960F0FCA3A2F310B1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -351,7 +361,10 @@
 			children = (
 				DD7FF3D960F0FCA3A2F310B1 /* Assets.xcassets */,
 				9EDCAF66B6DD05BA3A244E9E /* EmojiData.swift */,
+				C92757B3F5ED5AA8A5F30A4F /* InfoPlist.xcstrings */,
+				D84C87B1680622108EB8E3A6 /* Localizable.xcstrings */,
 				0F2F565F064A603E639DC26E /* ServiceCatalog.json */,
+				C64F12C73B467B3DD2E697E7 /* ServiceCatalog.xcstrings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -373,6 +386,7 @@
 				CA77C4C73BEB532F6AC1C339 /* AppRelauncher.swift */,
 				1ACFB877AD2138035F9E3EAE /* FaviconFetcher.swift */,
 				D01CC2330887CF5293843BF3 /* IconThumbnail.swift */,
+				38CBE99AEA5662A2507E843D /* LocalizedText.swift */,
 				313680424148829FCBEAA9BC /* ModelContext+Save.swift */,
 				029A612576B7D0CEC15D3C8F /* PageStorageLog.swift */,
 				4816C0A63A37D82D52C3A8D4 /* QuitRecord.swift */,
@@ -541,6 +555,7 @@
 				25154F5D22DA7EE91EE5629A /* FerdiumGapsTests.swift */,
 				4878D7EAAB3DCB48557A9984 /* GlobalPlacementTests.swift */,
 				FF1B76F1DCF6AD0DC9CD9FEB /* GroupTests.swift */,
+				35C939BCDFF9FA6375FD2B0C /* LocalizationTests.swift */,
 				07521B53363878D0066BEA7F /* QuitRecordTests.swift */,
 				9685F17CCE71FDC093EBA783 /* RailTests.swift */,
 				FE5EE9E12645C01E926701B1 /* SignInSharingTests.swift */,
@@ -612,6 +627,7 @@
 			knownRegions = (
 				Base,
 				en,
+				"zh-Hant",
 			);
 			mainGroup = E6B956F378DA41D1697BAD7C;
 			minimizedProjectReferenceProxies = 1;
@@ -636,8 +652,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				8AEFF9F928EBEA5194112A21 /* Assets.xcassets in Resources */,
+				39C63BF418283DCF79489D34 /* InfoPlist.xcstrings in Resources */,
 				08325D59D0DA278497FDA446 /* LICENSE in Resources */,
+				AD24B3B7A79D91B3020E8D33 /* Localizable.xcstrings in Resources */,
 				CA61596A934F91544BD926E0 /* ServiceCatalog.json in Resources */,
+				DEBEDCCAFD3752DA23318E6B /* ServiceCatalog.xcstrings in Resources */,
 				7597D8FC2B31233D86929C45 /* THIRD_PARTY_NOTICES.md in Resources */,
 				DFA25C2036755E1DAD624BA5 /* licenses in Resources */,
 			);
@@ -695,6 +714,7 @@
 				06696BB66C7BAA761E8291C9 /* HibernatedBadgePoller.swift in Sources */,
 				0680495DE14A246C97993DC1 /* IconThumbnail.swift in Sources */,
 				091825995DF2FD9C4A7BC86F /* KeyboardShortcutManager.swift in Sources */,
+				B991632FED72D56B422E0BB9 /* LocalizedText.swift in Sources */,
 				701984CFE765170D8EAE50EE /* MenuBarView.swift in Sources */,
 				6C15E37D4717938D4C31384A /* ModelContext+Save.swift in Sources */,
 				BAEE46A4791ABB6963914A5D /* NativeAppSupport.swift in Sources */,
@@ -760,6 +780,7 @@
 				F369648B855D9C624FE11F7C /* FerdiumGapsTests.swift in Sources */,
 				DA30DDBA2100841126D77F95 /* GlobalPlacementTests.swift in Sources */,
 				30F2487A1BC701C49D19A237 /* GroupTests.swift in Sources */,
+				435C717CA2F1B47F038475EE /* LocalizationTests.swift in Sources */,
 				E80A466D432A4BF3B9A928ED /* QuitRecordTests.swift in Sources */,
 				BA1476755637D56C12D39BC0 /* RailTests.swift in Sources */,
 				3887C76A1F694AF9B197C9C6 /* SignInSharingTests.swift in Sources */,
@@ -879,6 +900,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.nicojan.Chorus;
 				PRODUCT_NAME = Chorus;
 				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
@@ -967,6 +989,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.nicojan.Chorus.debug;
 				PRODUCT_NAME = Chorus;
 				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;

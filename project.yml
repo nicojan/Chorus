@@ -42,6 +42,9 @@ targets:
         MARKETING_VERSION: "1.5.40"
         CURRENT_PROJECT_VERSION: "53"
         SWIFT_VERSION: "6.0"
+        # The compiler writes out every string the UI shows, which is what
+        # scripts/localization.py reads to keep the string catalogs complete.
+        SWIFT_EMIT_LOC_STRINGS: true
         MACOSX_DEPLOYMENT_TARGET: "15.0"
         INFOPLIST_FILE: Chorus/Info.plist
         CODE_SIGN_ENTITLEMENTS: Chorus/Chorus.entitlements

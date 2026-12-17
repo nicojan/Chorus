@@ -59,7 +59,7 @@ struct StoreRecoveryView: View {
                 Button("Restore and Restart") {
                     guard let selectedCandidate else { return }
                     guard appState.chooseStoreRestore(selectedCandidate) else {
-                        failureMessage = "Chorus could not restart itself. Quit and open it again to put this backup back."
+                        failureMessage = String(localized: "Chorus could not restart itself. Quit and open it again to put this backup back.")
                         return
                     }
                     // Closing this sheet is what lets the quit through: AppKit

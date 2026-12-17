@@ -242,7 +242,7 @@ final class DividerDragView: NSView, NSDraggingSource {
 
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = NSMenu()
-        let remove = NSMenuItem(title: "Remove Divider", action: #selector(removeFromMenu), keyEquivalent: "")
+        let remove = NSMenuItem(title: String(localized: "Remove Divider"), action: #selector(removeFromMenu), keyEquivalent: "")
         remove.target = self
         menu.addItem(remove)
         return menu

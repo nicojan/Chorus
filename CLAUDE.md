@@ -167,3 +167,13 @@ When I say I am starting a new session, or ask to wrap up, update the docs first
 
 Skip a file when nothing about it changed, and say which ones you skipped.
 Public-facing text still goes through the humanizer loop above.
+
+## Text the app shows (English and Traditional Chinese)
+
+Every string a user can read needs a Traditional Chinese (`zh-Hant`, Taiwan terms) translation, and CI fails without one.
+
+- SwiftUI literals (`Text("…")`, `Button("…")`) are found by the compiler. Text typed as `String` is not: wrap it in `String(localized: "…")`, or in the engine `String(localized: "…", bundle: .module)`. Nothing catches a `String` you forget to wrap, so check each new one.
+- Write whole sentences, one per case. Never build one from "is"/"are", "it"/"them" or a trailing "s". Join names, facts and sentences with `LocalizedText`.
+- After adding or changing text, build with `-derivedDataPath build/l10n`, run `python3 scripts/localization.py sync build/l10n`, translate the new entries, then run it again with `check`.
+- The app's strings are in `Chorus/Resources/Localizable.xcstrings`, the service list's in `ServiceCatalog.xcstrings`, and the engine's in `Resources/<language>.lproj/Localizable.strings` (the `en` file is written by the script).
+- Do not translate text that code compares: catalog categories, `rawValue`s, log text, or the "Personal" and "Work" names that `StoreInventory` uses to tell a fresh store from a real one.
