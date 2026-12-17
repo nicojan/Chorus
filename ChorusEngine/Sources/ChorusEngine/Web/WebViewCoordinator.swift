@@ -700,7 +700,7 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
                 .replacingOccurrences(of: "\u{2028}", with: "\\u2028")
                 .replacingOccurrences(of: "\u{2029}", with: "\\u2029")
             retryBlock = """
-                <button id="chorus-retry">Try Again</button>
+                <button id="chorus-retry">\(escapeHTML(String(localized: "Try Again", bundle: .module)))</button>
                 <script>
                     var target = "\(escaped)";
                     document.getElementById('chorus-retry')

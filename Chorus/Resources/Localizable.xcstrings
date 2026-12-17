@@ -22,7 +22,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 已使用這個登入資料，所以這個服務會開啟同一個帳號。"
+            "value" : "%@ 已使用這個登入資料，所以這個服務會打開同一個帳號。"
           }
         }
       }
@@ -32,7 +32,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 已使用這個登入資料。兩個聊天服務共用一個登入資料會互相搶用，所以這個服務需要自己的登入資料。"
+            "value" : "%@ 已使用這個登入資料。同一個聊天服務的兩份副本共用登入資料會互相搶用，所以這個服務需要自己的登入資料。"
           }
         }
       }
@@ -62,7 +62,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$@ 中的 %1$@"
+            "value" : "「%2$@」中的 %1$@"
           }
         }
       }
@@ -192,7 +192,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "視窗不在最前面時，%@ 會將你顯示為離開。打開此選項後，即使你在使用其他 App，狀態仍會保持上線。你之後可以在服務的設定中更改。Chorus 在背景執行時，這個服務可能會少送一些通知。"
+            "value" : "視窗不在最前面時，%@ 會將你顯示為離開。開啟此選項後，即使你在使用其他 App，狀態仍會保持上線。你之後可以在服務的設定中更改。Chorus 在背景執行時，這個服務可能會少送一些通知。"
           }
         }
       }
@@ -252,7 +252,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 的登入資料"
+            "value" : "「%@」的登入資料"
           }
         }
       }
@@ -734,7 +734,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "加入 LINE 這類沒有網頁版的 App。Chorus 會在頁面區域上方打開它，並顯示未讀數。"
+            "value" : "加入 LINE 這類沒有網頁版的 App。Chorus 會將它的視窗打開在頁面區域的位置，並顯示未讀數。"
           }
         }
       }
@@ -1364,7 +1364,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用的元件"
+            "value" : "用"
           }
         }
       }
@@ -1667,7 +1667,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chorus 無法加入這份設定"
+            "value" : "Chorus 無法加入這個設定檔的內容"
           }
         }
       }
@@ -1727,7 +1727,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chorus 無法儲存你的設定"
+            "value" : "Chorus 無法儲存設定檔"
           }
         }
       }
@@ -1767,7 +1767,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chorus 無法辨識這個設定檔。"
+            "value" : "這個檔案不是 Chorus 能辨識的設定檔。"
           }
         }
       }
@@ -1917,7 +1917,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "清除登入階段（登出）"
+            "value" : "清除登入資料（登出）"
           }
         }
       }
@@ -2797,7 +2797,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "釋放你一段時間沒打開的服務所用的記憶體和 CPU，直到你回來為止。聊天 App（Slack、Teams、WhatsApp 等）會保持運作，即使打開了許多服務，訊息一到仍會立即通知。休眠的服務仍會每隔幾分鐘更新未讀標記，但在你再次打開之前，這個數字只會增加。將服務標示為「保持載入」即可排除。"
+            "value" : "釋放你一段時間沒打開的服務所用的記憶體和 CPU，直到你回來為止。聊天 App（Slack、Teams、WhatsApp 等）會保持運作，即使打開了許多服務，訊息一到仍會立即通知。休眠的服務仍會每隔幾分鐘更新未讀標記，但在你再次打開之前，這個數字只會增加。若要排除某個服務，請在「編輯服務」中將「休眠」設為「永不（保持載入）」。"
           }
         }
       }
@@ -3037,7 +3037,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 %@ 中"
+            "value" : "在「%@」中"
           }
         }
       }
@@ -3257,7 +3257,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "標籤"
+            "value" : "名稱"
           }
         }
       }
@@ -3267,7 +3267,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "標籤不能空白"
+            "value" : "名稱不能空白"
           }
         }
       }
@@ -3657,7 +3657,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轉移你的設定"
+            "value" : "轉移你的空間和服務"
           }
         }
       }
@@ -4120,7 +4120,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每個空間共用一個登入"
+            "value" : "每個空間共用一份登入資料"
           }
         }
       }
@@ -4160,7 +4160,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 %2$@ 中打開 %1$@"
+            "value" : "在「%2$@」中打開 %1$@"
           }
         }
       }
@@ -4760,7 +4760,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在服務上按右鍵並選擇「加入分隔線」，即可在它後方畫一條線。拖移分隔線可以移動，拖出側邊欄可以移除。"
+            "value" : "在服務上按右鍵並選擇「在下方加入分隔線」（頂端橫列中為「在後方加入分隔線」），即可在它後方畫一條線。拖移分隔線可以移動，拖出側邊欄可以移除。"
           }
         }
       }
@@ -4770,7 +4770,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在服務上按右鍵並選擇「在每個空間顯示」。無論你在哪個空間，它都會留在側邊欄頂端，只需一個登入，也只有一個未讀標記。"
+            "value" : "在服務上按右鍵並選擇「在每個空間顯示」。無論你在哪個空間，它都會留在側邊欄頂端，只需登入一次，也只有一個未讀標記。"
           }
         }
       }
@@ -4800,7 +4800,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在這個服務的頁面中以你的登入身分執行。請只貼上你信任的程式碼。輸出的設定不會包含這段程式碼。儲存後會重新載入頁面。"
+            "value" : "在這個服務的頁面中以你的登入身分執行。請只貼上你信任的程式碼。輸出的設定檔不會包含這段程式碼。儲存後會重新載入頁面。"
           }
         }
       }
@@ -5000,7 +5000,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用同一個登入資料的服務會共用 Cookie 和儲存空間，所以登入其中一個就會登入其他服務。加到空間的服務會使用該空間的共用登入資料，除非設為獨立使用。"
+            "value" : "使用同一個登入資料的服務會共用 Cookie 和網站資料，所以登入其中一個就會登入其他服務。加到空間的服務會使用該空間的共用登入資料，除非設為「獨立使用」。"
           }
         }
       }
@@ -5010,7 +5010,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在，加到同一空間的服務會共用登入資料，所以登入一次 Google，該空間的 Gmail 和日曆都能使用。原有的服務保留自己的登入資料，沒有人會被登出。若要分開使用第二個帳號，請在加入服務時選擇獨立使用。"
+            "value" : "現在，加到同一空間的服務會共用登入資料，所以登入一次 Google，該空間的 Gmail 和日曆都能使用。原有的服務保留自己的登入資料，不會有服務被登出。若要分開使用第二個帳號，請在加入服務時選擇「獨立使用」。"
           }
         }
       }
@@ -5290,7 +5290,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "清除這個服務的 Cookie 和儲存空間，並將你登出。它在空間中的位置會保留。"
+            "value" : "清除這個服務的 Cookie 和網站資料，並將你登出。它在空間中的位置會保留。"
           }
         }
       }
@@ -5410,7 +5410,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新開始並重新啟動"
+            "value" : "從空白開始並重新啟動"
           }
         }
       }
@@ -5430,7 +5430,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新開始⋯"
+            "value" : "從空白開始⋯"
           }
         }
       }
@@ -5660,7 +5660,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這會清除這個服務和 %@ 共用的 Cookie 與儲存空間，所以它們在這部 Mac 上都會登出。"
+            "value" : "這會清除這個服務和 %@ 共用的 Cookie 與網站資料，所以它們在這部 Mac 上都會登出。"
           }
         }
       }
@@ -5670,7 +5670,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這會清除這個服務和 %@ 共用的 Cookie 與儲存空間，所以兩者在這部 Mac 上都會登出。"
+            "value" : "這會清除這個服務和 %@ 共用的 Cookie 與網站資料，所以兩者在這部 Mac 上都會登出。"
           }
         }
       }
@@ -5680,7 +5680,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這會清除這個服務在這部 Mac 上的 Cookie 和儲存空間。你需要重新登入。"
+            "value" : "這會清除這個服務在這部 Mac 上的 Cookie 和網站資料。你需要重新登入。"
           }
         }
       }
@@ -6220,7 +6220,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新開始前的資料"
+            "value" : "從空白開始前的資料"
           }
         }
       }
@@ -6490,7 +6490,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "作者"
+            "value" : "製作，作者："
           }
         }
       }
@@ -6588,7 +6588,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每個空間"
+            "value" : "全域"
           }
         }
       }
@@ -6677,13 +6677,13 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@和%2$@"
+            "value" : "%1$@ 和 %2$@"
           }
         }
       }
     },
     "list.separator" : {
-      "comment" : "Between names in a list, before the last one",
+      "comment" : "Between names in a list",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -6831,12 +6831,32 @@
         }
       }
     },
+    "service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務"
+          }
+        }
+      }
+    },
     "signed out" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "已登出"
+          }
+        }
+      }
+    },
+    "space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空間"
           }
         }
       }

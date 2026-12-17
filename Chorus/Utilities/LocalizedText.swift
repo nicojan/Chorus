@@ -7,8 +7,13 @@ enum LocalizedText {
     /// "A", "A and B", "A, B and C".
     nonisolated static func list(_ names: [String]) -> String {
         guard names.count > 1, let last = names.last else { return names.first ?? "" }
-        let rest = names.dropLast().joined(separator: String(localized: "list.separator", defaultValue: ", ", comment: "Between names in a list, before the last one"))
+        let rest = series(names.dropLast())
         return String(localized: "list.last", defaultValue: "\(rest) and \(last)", comment: "Joins the last name to a list: 'A, B' and 'C'")
+    }
+
+    /// "A, B, C", for a list that may go on.
+    nonisolated static func series(_ names: some Sequence<String>) -> String {
+        names.joined(separator: String(localized: "list.separator", defaultValue: ", ", comment: "Between names in a list"))
     }
 
     /// Short facts about one thing, as VoiceOver reads them: "Gmail, 3 unread, muted".

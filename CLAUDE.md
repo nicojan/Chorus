@@ -172,7 +172,7 @@ Public-facing text still goes through the humanizer loop above.
 
 Every string a user can read needs a Traditional Chinese (`zh-Hant`, Taiwan terms) translation, and CI fails without one.
 
-- SwiftUI literals (`Text("…")`, `Button("…")`) are found by the compiler. Text typed as `String` is not: wrap it in `String(localized: "…")`, or in the engine `String(localized: "…", bundle: .module)`. Nothing catches a `String` you forget to wrap, so check each new one.
+- SwiftUI literals (`Text("…")`, `Button("…")`) are found by the compiler. Text typed as `String` is not: wrap it in `String(localized: "…")`, or in the engine `String(localized: "…", bundle: .module)`. Nothing catches a `String` you forget to wrap, or words inside an HTML or script literal (the error page's Try Again button), so check each new one.
 - Write whole sentences, one per case. Never build one from "is"/"are", "it"/"them" or a trailing "s". Join names, facts and sentences with `LocalizedText`.
 - After adding or changing text, build with `-derivedDataPath build/l10n`, run `python3 scripts/localization.py sync build/l10n`, translate the new entries, then run it again with `check`.
 - The app's strings are in `Chorus/Resources/Localizable.xcstrings`, the service list's in `ServiceCatalog.xcstrings`, and the engine's in `Resources/<language>.lproj/Localizable.strings` (the `en` file is written by the script).

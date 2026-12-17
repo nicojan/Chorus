@@ -139,7 +139,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "雲端相片圖庫"
+            "value" : "雲端照片圖庫"
           }
         }
       }
@@ -601,7 +601,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "相片分享與私訊"
+            "value" : "照片分享與私訊"
           }
         }
       }

@@ -497,7 +497,7 @@ extension WebExtensionHost: WKWebExtensionControllerDelegate {
         let hosts = urls.compactMap(\.host).sortedUnique()
         let line = hosts.isEmpty
             ? String(localized: "Read and change more sites", bundle: .module)
-            : String(localized: "Read and change pages on \(hosts.joined(separator: ", "))", bundle: .module)
+            : String(localized: "Read and change pages on \(WebExtensionPermissionText.listed(hosts))", bundle: .module)
         ask(extensionContext, lines: [line]) { allowed in
             completionHandler(allowed ? urls : [], nil)
         }
