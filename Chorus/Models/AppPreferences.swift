@@ -5,6 +5,14 @@ enum AppPresenceMode: String, Codable {
     case dock
     case menuBar
     case both
+
+    var showsInDock: Bool {
+        self != .menuBar
+    }
+
+    var showsInMenuBar: Bool {
+        self != .dock
+    }
 }
 
 /// Where the rail sits relative to the web content.
