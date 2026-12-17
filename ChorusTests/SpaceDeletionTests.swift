@@ -1,3 +1,5 @@
+import AppKit
+import SwiftUI
 import XCTest
 import SwiftData
 @testable import Chorus
@@ -132,5 +134,77 @@ final class SpaceDeletionTests: XCTestCase {
         ctx.insert(global)
         try ctx.save()
         XCTAssertEqual(AppState.contentCount(ctx), 1)
+    }
+
+    // MARK: - The question
+
+    /// macOS shows three buttons of a confirmation dialog at most, plus Cancel,
+    /// and drops the rest without a word. With two other spaces that lost both
+    /// Delete Services Too and Cancel, in 1.5.39 and 1.5.40.
+    func testTheQuestionShowsEveryChoiceAndCancel() async throws {
+        for spaceCount in 0...5 {
+            let others = (0..<spaceCount).map { (id: UUID(), label: "S\($0)") }
+            let shown = try await buttonsShown(choices: SpaceDeletionChoice.choices(hasStranded: true, otherSpaces: others))
+            XCTAssertEqual(
+                Set(shown),
+                Set(["Move to Global", "Delete Services Too", "Cancel"] + others.map { "Move to \($0.label)" }),
+                "with \(spaceCount) other spaces"
+            )
+        }
+    }
+
+    func testASpaceWithNothingToKeepAsksOnlyDeleteOrCancel() async throws {
+        let shown = try await buttonsShown(choices: SpaceDeletionChoice.choices(hasStranded: false, otherSpaces: [(id: UUID(), label: "S0")]))
+        XCTAssertEqual(Set(shown), ["Delete", "Cancel"])
+    }
+
+    /// Each answer reaches the store half as the move, or the plain delete, it names.
+    func testEachChoiceNamesItsDestination() {
+        let home = UUID()
+        XCTAssertNil(SpaceDeletionChoice.delete.destination)
+        XCTAssertNil(SpaceDeletionChoice.deleteServicesToo.destination)
+        XCTAssertEqual(SpaceDeletionChoice.moveToGlobal.destination, .global)
+        XCTAssertEqual(SpaceDeletionChoice.moveToSpace(home, label: "Home").destination, .space(home))
+    }
+
+    /// Puts the question on screen and reads the buttons off its sheet.
+    private func buttonsShown(choices: [SpaceDeletionChoice]) async throws -> [String] {
+        let prompt = SpaceDeletionPrompt(id: UUID(), spaceName: "Work", message: "Gmail is in no other space.", choices: choices)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: Color.clear.modifier(SpaceDeletionQuestion(prompt: prompt, cancel: {}, answer: { _ in })))
+        window.orderFrontRegardless()
+        Self.setAccessibilityInUse(true)
+        defer {
+            Self.setAccessibilityInUse(false)
+            if let sheet = window.attachedSheet { window.endSheet(sheet) }
+            window.orderOut(nil)
+        }
+        for _ in 0..<50 where window.attachedSheet == nil { try await Task.sleep(for: .milliseconds(100)) }
+        let sheet = try XCTUnwrap(window.attachedSheet, "the question never came up")
+        try await Task.sleep(for: .milliseconds(500))
+        return Self.buttonLabels(in: sheet)
+    }
+
+    /// SwiftUI builds its accessibility tree only once something asks for one,
+    /// as VoiceOver does.
+    private static func setAccessibilityInUse(_ inUse: Bool) {
+        NSApp.perform(Selector(("accessibilitySetValue:forAttribute:")), with: inUse as NSNumber, with: "AXEnhancedUserInterface" as NSString)
+    }
+
+    /// The label of every button under `element`, read through accessibility so
+    /// AppKit and SwiftUI buttons both count. Through selectors, because
+    /// SwiftUI's nodes answer them without conforming to the protocol.
+    private static func buttonLabels(in element: Any) -> [String] {
+        guard let element = element as? NSObject else { return [] }
+        func read(_ name: String) -> Any? {
+            let selector = Selector((name))
+            return element.responds(to: selector) ? element.perform(selector)?.takeUnretainedValue() : nil
+        }
+        if read("accessibilityRole") as? String == NSAccessibility.Role.button.rawValue {
+            let texts = [read("accessibilityLabel"), read("accessibilityTitle")].compactMap { $0 as? String }
+            return texts.first { !$0.isEmpty }.map { [$0] } ?? []
+        }
+        return (read("accessibilityChildren") as? [Any] ?? []).flatMap(buttonLabels)
     }
 }
