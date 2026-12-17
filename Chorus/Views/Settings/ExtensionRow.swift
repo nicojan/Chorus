@@ -140,7 +140,7 @@ struct ExtensionRow: View {
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
-        .accessibilityLabel("More for \(record.name)")
+        .accessibilityLabel("More for \(name)")
     }
 
     private var details: (name: String?, version: String?, icon: NSImage?)? {
