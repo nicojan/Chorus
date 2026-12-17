@@ -190,15 +190,23 @@ struct SpaceDeletionQuestion: ViewModifier {
             .sheet(
                 item: Binding(get: { fitsDialog ? nil : prompt }, set: { if $0 == nil { cancel() } }),
                 onDismiss: {
-                    picked?()
+                    let answer = picked
                     picked = nil
+                    answer?()
                 }
             ) { prompt in
                 let sheet = SpaceDeletionSheet(prompt: prompt, cancel: cancel) { choice in
+                    // The first answer stands. The sheet still takes clicks as
+                    // it slides away, and one could land on another button.
+                    guard picked == nil else { return }
                     picked = { answer(choice) }
                     cancel()
                 }
                 if appState == nil { sheet } else { sheet.coveredWhenLocked() }
+            }
+            // A new question starts with no answer, whatever became of the last.
+            .onChange(of: prompt?.id) { _, id in
+                if id != nil { picked = nil }
             }
     }
 }
@@ -209,8 +217,12 @@ private struct SpaceDeletionSheet: View {
     let cancel: () -> Void
     let pick: (SpaceDeletionChoice) -> Void
 
-    /// Past this many choices the list scrolls.
-    private static let scrollsPast = 8
+    /// Past this many places to move to, they scroll. Deleting the services
+    /// stays below them, in sight.
+    private static let scrollsPast = 7
+
+    private var moves: [SpaceDeletionChoice] { prompt.choices.filter { $0.destination != nil } }
+    private var deletes: [SpaceDeletionChoice] { prompt.choices.filter { $0.destination == nil } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -220,12 +232,13 @@ private struct SpaceDeletionSheet: View {
             Text(prompt.message)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
-            if prompt.choices.count > Self.scrollsPast {
-                ScrollView { choices }
-                    .frame(height: 300)
+            if moves.count > Self.scrollsPast {
+                ScrollView { buttons(for: moves) }
+                    .frame(height: 260)
             } else {
-                choices
+                buttons(for: moves)
             }
+            buttons(for: deletes)
             Button(role: .cancel, action: cancel) {
                 Text("Cancel").frame(maxWidth: .infinity)
             }
@@ -237,9 +250,9 @@ private struct SpaceDeletionSheet: View {
         .frame(width: 320)
     }
 
-    private var choices: some View {
+    private func buttons(for choices: [SpaceDeletionChoice]) -> some View {
         VStack(spacing: 8) {
-            ForEach(prompt.choices, id: \.self) { choice in
+            ForEach(choices, id: \.self) { choice in
                 SpaceDeletionChoiceButton(choice: choice) { pick(choice) }
             }
         }

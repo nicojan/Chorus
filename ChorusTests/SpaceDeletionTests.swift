@@ -167,23 +167,124 @@ final class SpaceDeletionTests: XCTestCase {
         XCTAssertEqual(SpaceDeletionChoice.moveToSpace(home, label: "Home").destination, .space(home))
     }
 
-    /// Puts the question on screen and reads the buttons off its sheet.
+    /// Delete Services Too stays beside Cancel, outside the list that scrolls.
+    func testALongListStillShowsEveryChoice() async throws {
+        let others = (0..<12).map { (id: UUID(), label: "S\($0)") }
+        let shown = try await buttonsShown(choices: SpaceDeletionChoice.choices(hasStranded: true, otherSpaces: others))
+        XCTAssertEqual(Set(shown), Set(["Move to Global", "Delete Services Too", "Cancel"] + others.map { "Move to \($0.label)" }))
+    }
+
+    /// The sheet answers once, with the button pressed, after it has closed.
+    func testTheSheetGivesTheAnswerPressed() async throws {
+        let screen = try await QuestionOnScreen(choices: Self.sheetChoices)
+        try screen.press("Move to S1")
+        XCTAssertEqual(screen.model.answers, [], "not while the sheet is still up")
+        try await screen.waitUntilClosed()
+        XCTAssertEqual(screen.model.answers, [Self.sheetChoices[2]])
+    }
+
+    /// A second click can land on another row while the sheet slides away.
+    func testOnlyTheFirstAnswerCounts() async throws {
+        let screen = try await QuestionOnScreen(choices: Self.sheetChoices)
+        try screen.press("Move to Global", "Delete Services Too")
+        try await screen.waitUntilClosed()
+        XCTAssertEqual(screen.model.answers, [.moveToGlobal])
+    }
+
+    func testCancelAnswersNothing() async throws {
+        let screen = try await QuestionOnScreen(choices: Self.sheetChoices)
+        try screen.press("Cancel")
+        try await screen.waitUntilClosed()
+        XCTAssertEqual(screen.model.answers, [])
+        XCTAssertNil(screen.model.prompt)
+    }
+
+    /// A sheet closed from outside, as a quit does, is a Cancel.
+    func testClosingTheSheetFromOutsideAnswersNothing() async throws {
+        let screen = try await QuestionOnScreen(choices: Self.sheetChoices)
+        screen.model.prompt = nil
+        try await screen.waitUntilClosed()
+        XCTAssertEqual(screen.model.answers, [])
+    }
+
+    private static let sheetChoices = SpaceDeletionChoice.choices(
+        hasStranded: true,
+        otherSpaces: [(id: UUID(), label: "S0"), (id: UUID(), label: "S1")]
+    )
+
     private func buttonsShown(choices: [SpaceDeletionChoice]) async throws -> [String] {
-        let prompt = SpaceDeletionPrompt(id: UUID(), spaceName: "Work", message: "Gmail is in no other space.", choices: choices)
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: false)
+        let screen = try await QuestionOnScreen(choices: choices)
+        let labels = screen.buttons().map(\.label)
+        try await screen.close()
+        return labels
+    }
+}
+
+/// The question in a window of its own, over state that clears as the app's
+/// does, with its buttons read and pressed through accessibility.
+@MainActor
+private final class QuestionOnScreen {
+    @Observable
+    final class Model {
+        var prompt: SpaceDeletionPrompt?
+        var answers: [SpaceDeletionChoice] = []
+    }
+
+    private struct Host: View {
+        let model: Model
+        var body: some View {
+            Color.clear.modifier(SpaceDeletionQuestion(
+                prompt: model.prompt,
+                cancel: { model.prompt = nil },
+                answer: { model.answers.append($0) }
+            ))
+        }
+    }
+
+    let model = Model()
+    private let window: NSWindow
+
+    /// Returns once the sheet is up and its buttons can be read.
+    init(choices: [SpaceDeletionChoice]) async throws {
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: Color.clear.modifier(SpaceDeletionQuestion(prompt: prompt, cancel: {}, answer: { _ in })))
+        window.contentView = NSHostingView(rootView: Host(model: model))
         window.orderFrontRegardless()
         Self.setAccessibilityInUse(true)
-        defer {
-            Self.setAccessibilityInUse(false)
-            if let sheet = window.attachedSheet { window.endSheet(sheet) }
-            window.orderOut(nil)
+        model.prompt = SpaceDeletionPrompt(id: UUID(), spaceName: "Work", message: "Gmail is in no other space.", choices: choices)
+        // Stops early once every button is there; a missing one waits it out
+        // and fails in the test that looks for it.
+        for _ in 0..<50 where buttons().count < choices.count + 1 { try await Task.sleep(for: .milliseconds(100)) }
+        _ = try XCTUnwrap(window.attachedSheet, "the question never came up")
+    }
+
+    func buttons() -> [(label: String, element: NSObject)] {
+        window.attachedSheet.map(Self.buttons) ?? []
+    }
+
+    /// Presses the buttons in turn, finding them all first: the sheet starts
+    /// to close at the first press.
+    func press(_ labels: String...) throws {
+        let shown = buttons()
+        let targets = try labels.map { label in
+            try XCTUnwrap(shown.first { $0.label == label }?.element, "no button \(label)")
         }
-        for _ in 0..<50 where window.attachedSheet == nil { try await Task.sleep(for: .milliseconds(100)) }
-        let sheet = try XCTUnwrap(window.attachedSheet, "the question never came up")
-        try await Task.sleep(for: .milliseconds(500))
-        return Self.buttonLabels(in: sheet)
+        for target in targets { _ = target.perform(Selector(("accessibilityPerformPress"))) }
+    }
+
+    func waitUntilClosed() async throws {
+        for _ in 0..<50 where window.attachedSheet != nil { try await Task.sleep(for: .milliseconds(100)) }
+        XCTAssertNil(window.attachedSheet, "the sheet never closed")
+        // The answer runs from onDismiss, just after the sheet goes.
+        try await Task.sleep(for: .milliseconds(300))
+        Self.setAccessibilityInUse(false)
+        window.contentView = nil
+        window.orderOut(nil)
+    }
+
+    func close() async throws {
+        model.prompt = nil
+        try await waitUntilClosed()
     }
 
     /// SwiftUI builds its accessibility tree only once something asks for one,
@@ -192,10 +293,10 @@ final class SpaceDeletionTests: XCTestCase {
         NSApp.perform(Selector(("accessibilitySetValue:forAttribute:")), with: inUse as NSNumber, with: "AXEnhancedUserInterface" as NSString)
     }
 
-    /// The label of every button under `element`, read through accessibility so
-    /// AppKit and SwiftUI buttons both count. Through selectors, because
+    /// Every button under `element` with its label, read through accessibility
+    /// so AppKit and SwiftUI buttons both count. Through selectors, because
     /// SwiftUI's nodes answer them without conforming to the protocol.
-    private static func buttonLabels(in element: Any) -> [String] {
+    private static func buttons(in element: Any) -> [(label: String, element: NSObject)] {
         guard let element = element as? NSObject else { return [] }
         func read(_ name: String) -> Any? {
             let selector = Selector((name))
@@ -203,8 +304,8 @@ final class SpaceDeletionTests: XCTestCase {
         }
         if read("accessibilityRole") as? String == NSAccessibility.Role.button.rawValue {
             let texts = [read("accessibilityLabel"), read("accessibilityTitle")].compactMap { $0 as? String }
-            return texts.first { !$0.isEmpty }.map { [$0] } ?? []
+            return texts.first { !$0.isEmpty }.map { [(label: $0, element: element)] } ?? []
         }
-        return (read("accessibilityChildren") as? [Any] ?? []).flatMap(buttonLabels)
+        return (read("accessibilityChildren") as? [Any] ?? []).flatMap(buttons)
     }
 }
