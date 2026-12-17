@@ -90,7 +90,7 @@ struct ExtensionUpdateSheet: View {
         let lines = (site.map { [$0] } ?? []) + WebExtensionPermissionText.lines(forPermissions: newPermissions)
         let quiet = newPermissions.filter { WebExtensionPermissionText.lines(forPermissions: [$0]).isEmpty }
         let unlisted = quiet + (site == nil ? newMatchPatterns : [])
-        let caption = unlisted.isEmpty ? nil : "It also asks for: \(unlisted.joined(separator: ", "))."
+        let caption = unlisted.isEmpty ? nil : String(localized: "It also asks for: \(LocalizedText.series(unlisted)).")
         return Asks(lines: lines, caption: caption)
     }
 
@@ -118,7 +118,7 @@ struct ExtensionUpdateSheet: View {
         let saveFailed = !saved && waiting != nil
         onClose()
         if saveFailed {
-            onError("Chorus couldn't update \(name)", "Chorus couldn't save its list of extensions, so nothing changed.")
+            onError(String(localized: "Chorus couldn't update \(name)"), String(localized: "Chorus couldn't save its list of extensions, so nothing changed."))
         }
     }
 

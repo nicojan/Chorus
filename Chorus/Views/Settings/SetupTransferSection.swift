@@ -48,7 +48,7 @@ struct SetupTransferSection: View {
 
     private var importTitle: String {
         guard let archive = pendingImport else { return "" }
-        return "Add \(Self.count(archive.listedServiceIndices.count, "service")) in \(Self.count(archive.spaces.count, "space"))?"
+        return String(localized: "Add \(Self.services(archive.listedServiceIndices.count)) in \(Self.spaces(archive.spaces.count))?")
     }
 
     /// The sites the file points at, since a file can call a service "Slack"
@@ -56,17 +56,18 @@ struct SetupTransferSection: View {
     /// those sites; and what happens to spaces you already have.
     static func importDetails(_ archive: SetupArchive) -> String {
         let hosts = archive.hosts
-        let shown = hosts.prefix(6).joined(separator: ", ")
-        let more = hosts.count > 6 ? ", and \(hosts.count - 6) more" : ""
-        var lines = ["Sites: \(shown)\(more)."]
+        let shown = LocalizedText.series(hosts.prefix(6))
+        var lines = [hosts.count > 6
+            ? String(localized: "Sites: \(shown), and \(hosts.count - 6) more.")
+            : String(localized: "Sites: \(shown).")]
         let apps = archive.macApps.map(appName)
         if !apps.isEmpty {
-            lines.append("Mac apps: \(apps.joined(separator: ", ")).")
+            lines.append(String(localized: "Mac apps: \(LocalizedText.series(apps))."))
         }
         if archive.hasCustomCSS {
-            lines.append("Some of these services bring their own CSS. It runs inside those sites while you're signed in, and it can hide or change what a page shows, such as a warning or a phone number. Add this only if you trust whoever made the file.")
+            lines.append(String(localized: "Some of these services bring their own CSS. It runs inside those sites while you're signed in, and it can hide or change what a page shows, such as a warning or a phone number. Add this only if you trust whoever made the file."))
         }
-        lines.append("If you already have a space with one of these names, its new services go into yours. Nothing you have now is removed.")
+        lines.append(String(localized: "If you already have a space with one of these names, its new services go into yours. Nothing you have now is removed."))
         return lines.joined(separator: "\n\n")
     }
 
@@ -85,7 +86,7 @@ struct SetupTransferSection: View {
         do {
             try appState.exportSetup().write(to: url, options: .atomic)
         } catch {
-            message = Message(title: "Chorus couldn't save your setup", body: error.localizedDescription)
+            message = Message(title: String(localized: "Chorus couldn't save your setup"), body: error.localizedDescription)
         }
     }
 
@@ -101,25 +102,34 @@ struct SetupTransferSection: View {
             }
             pendingImport = try SetupArchive.decode(Data(contentsOf: url))
         } catch {
-            message = Message(title: "Chorus couldn't read this file", body: error.localizedDescription)
+            message = Message(title: String(localized: "Chorus couldn't read this file"), body: error.localizedDescription)
         }
     }
 
     private func runImport(_ archive: SetupArchive) {
         do {
             let summary = try appState.importSetup(archive)
-            var parts = ["Added \(Self.count(summary.servicesAdded, "service"))"]
-            if summary.spacesAdded > 0 { parts.append("\(Self.count(summary.spacesAdded, "new space"))") }
+            let services = Self.services(summary.servicesAdded)
+            let title: String
+            switch summary.spacesAdded {
+            case 0: title = String(localized: "Added \(services).")
+            case 1: title = String(localized: "Added \(services) and 1 new space.")
+            default: title = String(localized: "Added \(services) and \(summary.spacesAdded) new spaces.")
+            }
             message = Message(
-                title: parts.joined(separator: " and ") + ".",
-                body: "Open each one to sign in."
+                title: title,
+                body: String(localized: "Open each one to sign in.")
             )
         } catch {
-            message = Message(title: "Chorus couldn't add this setup", body: error.localizedDescription)
+            message = Message(title: String(localized: "Chorus couldn't add this setup"), body: error.localizedDescription)
         }
     }
 
-    private static func count(_ n: Int, _ noun: String) -> String {
-        "\(n) \(noun)\(n == 1 ? "" : "s")"
+    private static func services(_ n: Int) -> String {
+        n == 1 ? String(localized: "1 service") : String(localized: "\(n) services")
+    }
+
+    private static func spaces(_ n: Int) -> String {
+        n == 1 ? String(localized: "1 space") : String(localized: "\(n) spaces")
     }
 }

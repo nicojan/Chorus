@@ -14,20 +14,20 @@ enum PremiumFeature: String, CaseIterable, Codable, Sendable, Identifiable {
     /// The name shown in the Plus sheet and in Settings.
     var title: String {
         switch self {
-        case .extensions: "Extensions"
-        case .customJavaScript: "Custom JavaScript"
-        case .everySpace: "Services in Every Space"
-        case .macApps: "Mac Apps in the Rail"
+        case .extensions: String(localized: "Extensions")
+        case .customJavaScript: String(localized: "Custom JavaScript")
+        case .everySpace: String(localized: "Services in Every Space")
+        case .macApps: String(localized: "Mac Apps in the Rail")
         }
     }
 
     /// One line on what the feature does, for the Plus sheet.
     var summary: String {
         switch self {
-        case .extensions: "Add web extensions to your services, from the catalog or from a file."
-        case .customJavaScript: "Run your own script in a service's page."
-        case .everySpace: "Keep a service in the rail of every space."
-        case .macApps: "Put Mac apps in the rail beside your services."
+        case .extensions: String(localized: "Add web extensions to your services, from the catalog or from a file.")
+        case .customJavaScript: String(localized: "Run your own script in a service's page.")
+        case .everySpace: String(localized: "Keep a service in the rail of every space.")
+        case .macApps: String(localized: "Put Mac apps in the rail beside your services.")
         }
     }
 

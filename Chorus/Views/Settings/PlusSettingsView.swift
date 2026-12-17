@@ -35,7 +35,7 @@ struct PlusSettingsView: View {
                         LabeledContent {
                             Button("Remove", role: .destructive) { appState.plus.removeLicense(license) }
                         } label: {
-                            Text(license.coversAll ? "All Features" : PremiumFeature.allCases.filter(license.covers).map(\.title).formatted(.list(type: .and)))
+                            Text(license.coversAll ? String(localized: "All Features") : PremiumFeature.allCases.filter(license.covers).map(\.title).formatted(.list(type: .and)))
                             if let order = license.order {
                                 Text("Order \(order)").font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
                             }
@@ -76,14 +76,14 @@ struct PlusSettingsView: View {
 
     private func status(_ feature: PremiumFeature) -> String {
         switch appState.plus.access(feature) {
-        case .plusOff: "Free in this version"
-        case .licensed: "Bought"
-        case .founder: "Yours"
+        case .plusOff: String(localized: "Free in this version")
+        case .licensed: String(localized: "Bought")
+        case .founder: String(localized: "Yours")
         case .trial(let ends):
-            TrialLedger.daysLeft(until: ends, now: .now) == 1 ? "Trial: 1 day left" : "Trial: \(TrialLedger.daysLeft(until: ends, now: .now)) days left"
-        case .debugOverride: "Unlocked (Debug)"
-        case .locked(trialAvailable: true): "Free trial available"
-        case .locked(trialAvailable: false): "Trial ended"
+            TrialLedger.daysLeft(until: ends, now: .now) == 1 ? String(localized: "Trial: 1 day left") : String(localized: "Trial: \(TrialLedger.daysLeft(until: ends, now: .now)) days left")
+        case .debugOverride: String(localized: "Unlocked (Debug)")
+        case .locked(trialAvailable: true): String(localized: "Free trial available")
+        case .locked(trialAvailable: false): String(localized: "Trial ended")
         }
     }
 }

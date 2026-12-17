@@ -8,6 +8,7 @@ import PackageDescription
 // URL and pins a release tag with `exact:`. See docs/internal/ENGINE.md.
 let package = Package(
     name: "ChorusEngine",
+    defaultLocalization: "en",
     platforms: [.macOS(.v15)],
     products: [
         .library(name: "ChorusEngine", targets: ["ChorusEngine"]),
@@ -22,6 +23,10 @@ let package = Package(
                 .copy("Resources/darkreader.js"),
                 .copy("Resources/THIRD_PARTY_NOTICES.md"),
                 .copy("Resources/licenses"),
+                // The few strings the engine shows, one folder per language.
+                // Plain .strings, which every SwiftPM version can build.
+                .process("Resources/en.lproj"),
+                .process("Resources/zh-Hant.lproj"),
             ]
         ),
         .testTarget(

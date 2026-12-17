@@ -21,7 +21,7 @@ struct MenuBarView: View {
             if !sortedGlobals.isEmpty {
                 Section {
                     ForEach(sortedGlobals) { service in
-                        serviceButton(service, placeName: "Global", spaceID: nil)
+                        serviceButton(service, placeName: String(localized: "Global"), spaceID: nil)
                     }
                 } header: {
                     Text("🌐 Global")

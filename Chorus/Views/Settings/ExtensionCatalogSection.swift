@@ -73,13 +73,13 @@ struct ExtensionCatalogRow: View {
                 .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name)
-                Text(entry.summary).font(.caption).foregroundStyle(.secondary)
+                Text(entry.localizedSummary).font(.caption).foregroundStyle(.secondary)
                 Text("\(entry.publisherLine) \u{00B7} \(entry.licence)").font(.caption2).foregroundStyle(.tertiary)
                 if hasHandAddedCopy {
                     Text("You added your own copy, so Chorus won't update it.")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
-                if let gap = entry.knownGaps {
+                if let gap = entry.localizedKnownGaps {
                     Text(gap).font(.caption2).foregroundStyle(.secondary)
                 }
             }
@@ -118,7 +118,7 @@ struct ExtensionCatalogRow: View {
                 do {
                     try await controller.get(entry)
                 } catch {
-                    onError("Chorus couldn't get \(entry.name)", ExtensionManager.describe(error))
+                    onError(String(localized: "Chorus couldn't get \(entry.name)"), ExtensionManager.describe(error))
                 }
             }
         }

@@ -18,9 +18,9 @@ enum SpacePalette {
 
     static func subtitle(serviceCount: Int) -> String {
         switch serviceCount {
-        case 0: return "No services"
-        case 1: return "1 service"
-        default: return "\(serviceCount) services"
+        case 0: return String(localized: "No services")
+        case 1: return String(localized: "1 service")
+        default: return String(localized: "\(serviceCount) services")
         }
     }
 
@@ -28,10 +28,10 @@ enum SpacePalette {
     static func rowLabel(name: String, serviceCount: Int, badgeCount: Int, isMuted: Bool) -> String {
         var parts = [name, subtitle(serviceCount: serviceCount)]
         if badgeCount > 0 {
-            parts.append(badgeCount == 1 ? "1 unread" : "\(badgeCount) unread")
+            parts.append(badgeCount == 1 ? String(localized: "1 unread") : String(localized: "\(badgeCount) unread"))
         }
-        if isMuted { parts.append("muted") }
-        return parts.joined(separator: ", ")
+        if isMuted { parts.append(String(localized: "muted")) }
+        return LocalizedText.details(parts)
     }
 }
 

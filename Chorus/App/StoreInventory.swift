@@ -277,12 +277,12 @@ extension StoreCandidate {
     /// the wrong text.
     var displayTitle: String {
         switch kind {
-        case .live: return "Your data now"
-        case .snapshot(let version): return version.map { "Backup from before \($0)" } ?? "Backup from before an update"
-        case .prerestore: return "Backup from an earlier restore"
-        case .corrupt: return "Backup from before a repair"
-        case .prepick: return "Your data before you restored a backup"
-        case .reset: return "Your data before you started fresh"
+        case .live: return String(localized: "Your data now")
+        case .snapshot(let version): return version.map { String(localized: "Backup from before \($0)") } ?? String(localized: "Backup from before an update")
+        case .prerestore: return String(localized: "Backup from an earlier restore")
+        case .corrupt: return String(localized: "Backup from before a repair")
+        case .prepick: return String(localized: "Your data before you restored a backup")
+        case .reset: return String(localized: "Your data before you started fresh")
         }
     }
 
@@ -299,22 +299,22 @@ extension StoreCandidate {
     var displayDetail: String {
         let counts: String
         if let content {
-            let spaces = content.spaces == 1 ? "1 space" : "\(content.spaces) spaces"
-            let services = content.services == 1 ? "1 service" : "\(content.services) services"
+            let spaces = content.spaces == 1 ? String(localized: "1 space") : String(localized: "\(content.spaces) spaces")
+            let services = content.services == 1 ? String(localized: "1 service") : String(localized: "\(content.services) services")
             // `content == nil` is the only unreadable case (see below), so a
             // damaged-but-readable file is the only place this marker applies;
             // it can never double up with the nil-content "can't be read" text.
-            let damaged = isDamaged ? " — damaged" : ""
-            counts = "\(spaces), \(services)\(damaged)"
+            let held = LocalizedText.details([spaces, services])
+            counts = isDamaged ? String(localized: "\(held) — damaged") : held
         } else {
-            counts = "can't be read"
+            counts = String(localized: "can't be read")
         }
         guard kind != .live else { return counts }
         return "\(dateDescription) — \(counts)"
     }
 
     private var dateDescription: String {
-        guard let takenAt else { return "date unknown" }
+        guard let takenAt else { return String(localized: "date unknown") }
         return Self.dateFormatter.string(from: takenAt)
     }
 

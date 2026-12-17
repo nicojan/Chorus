@@ -56,7 +56,7 @@ struct ExtensionsSettingsView: View {
     }
 
     private func showAddError(_ message: String) {
-        showError("Chorus couldn't add the extension", message)
+        showError(String(localized: "Chorus couldn't add the extension"), message)
     }
 
     /// Opens the review of a staged update, unless another sheet is up. Update
@@ -78,7 +78,7 @@ struct ExtensionsSettingsView: View {
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = [.folder, .zip] + ["crx", "xpi"].compactMap { UTType(filenameExtension: $0) }
-        panel.message = "Choose an extension folder, or a .zip, .crx or .xpi file."
+        panel.message = String(localized: "Choose an extension folder, or a .zip, .crx or .xpi file.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         isWorking = true
         Task {
@@ -125,15 +125,15 @@ struct ExtensionsSettingsView: View {
 
     private func remove(_ record: WebExtensionRecord) {
         let alert = NSAlert()
-        alert.messageText = "Remove \(record.name)?"
-        alert.informativeText = "Chorus deletes the extension's settings and anything it stored."
-        alert.addButton(withTitle: "Remove")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = String(localized: "Remove \(record.name)?")
+        alert.informativeText = String(localized: "Chorus deletes the extension's settings and anything it stored.")
+        alert.addButton(withTitle: String(localized: "Remove"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         Task {
             let dataRemoved = await manager.remove(record.id)
             if !dataRemoved {
-                showError("Chorus couldn't delete everything", "Chorus removed \(record.name), but couldn't reach the settings it stored, because its files are missing or damaged. They stay on this Mac.")
+                showError(String(localized: "Chorus couldn't delete everything"), String(localized: "Chorus removed \(record.name), but couldn't reach the settings it stored, because its files are missing or damaged. They stay on this Mac."))
             }
         }
     }
@@ -267,10 +267,10 @@ private struct AddOwnExtensionSection: View {
 /// its switch on, since it runs once Plus covers extensions, but says it is
 /// not running.
 enum ExtensionRowText {
-    static let held = "Not running without Chorus Plus"
+    static let held = String(localized: "Not running without Chorus Plus")
 
     static func switchValue(isEnabled: Bool, isHeld: Bool) -> String {
-        guard isEnabled else { return "Off" }
-        return isHeld ? "On, not running without Chorus Plus" : "On"
+        guard isEnabled else { return String(localized: "Off") }
+        return isHeld ? String(localized: "On, not running without Chorus Plus") : String(localized: "On")
     }
 }

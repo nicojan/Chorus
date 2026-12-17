@@ -43,30 +43,30 @@ struct ExtensionRowStatus: Equatable {
                      isHeld: Bool = false) -> ExtensionRowStatus {
         if let failure { return ExtensionRowStatus(failure, tone: .failure) }
         if let downloadingVersion {
-            return ExtensionRowStatus("Downloading version \(downloadingVersion)\u{2026}", showsSpinner: true)
+            return ExtensionRowStatus(String(localized: "Downloading version \(downloadingVersion)\u{2026}"), showsSpinner: true)
         }
         if let staged = record.stagedUpdate, !staged.isReady {
-            return ExtensionRowStatus("Version \(staged.version) needs your OK", tone: .warning,
+            return ExtensionRowStatus(String(localized: "Version \(staged.version) needs your OK"), tone: .warning,
                                       action: .review(folder: staged.folder))
         }
         guard record.isEnabled else {
-            guard let staged = record.stagedUpdate else { return ExtensionRowStatus("Off") }
-            return ExtensionRowStatus("Off \u{00B7} Version \(staged.version) installs when you turn it on")
+            guard let staged = record.stagedUpdate else { return ExtensionRowStatus(String(localized: "Off")) }
+            return ExtensionRowStatus(String(localized: "Off \u{00B7} Version \(staged.version) installs when you turn it on"))
         }
         if isHeld { return ExtensionRowStatus(ExtensionRowText.held) }
         if let staged = record.stagedUpdate {
-            return ExtensionRowStatus("Version \(staged.version) installs when Chorus restarts")
+            return ExtensionRowStatus(String(localized: "Version \(staged.version) installs when Chorus restarts"))
         }
         if let available, record.wantsUpdate(to: available) {
-            return ExtensionRowStatus("Version \(available.version) is available", action: .update)
+            return ExtensionRowStatus(String(localized: "Version \(available.version) is available"), action: .update)
         }
         let installed = record.installedVersion ?? runningVersion ?? ""
         switch lastTrial {
         case .rolledBack(_, let version, _):
-            return ExtensionRowStatus("Version \(version) wouldn't start, so Chorus kept version \(installed)",
+            return ExtensionRowStatus(String(localized: "Version \(version) wouldn't start, so Chorus kept version \(installed)"),
                                       tone: .warning)
         case .updated(_, let version):
-            return ExtensionRowStatus("Updated to version \(version)")
+            return ExtensionRowStatus(String(localized: "Updated to version \(version)"))
         case .notAttempted, .cancelled, nil:
             return base(record: record, runningVersion: runningVersion, isInCatalog: isInCatalog)
         }
@@ -76,14 +76,14 @@ struct ExtensionRowStatus: Equatable {
     /// manifest's display version can be a name.
     private static func base(record: WebExtensionRecord, runningVersion: String?, isInCatalog: Bool) -> ExtensionRowStatus {
         if record.catalogID != nil {
-            let version = "Version \(record.installedVersion ?? runningVersion ?? "")"
-            return ExtensionRowStatus(isInCatalog ? version : version + " \u{00B7} Chorus no longer updates it")
+            let version = String(localized: "Version \(record.installedVersion ?? runningVersion ?? "")")
+            return ExtensionRowStatus(isInCatalog ? version : version + " \u{00B7} " + String(localized: "Chorus no longer updates it"))
         }
         let source: String
         switch record.source {
-        case .appExtension: source = "Safari extension"
-        case .package: source = "Added from a file"
+        case .appExtension: source = String(localized: "Safari extension")
+        case .package: source = String(localized: "Added from a file")
         }
-        return ExtensionRowStatus((runningVersion.map { "Version \($0) \u{00B7} " } ?? "") + source)
+        return ExtensionRowStatus((runningVersion.map { String(localized: "Version \($0)") + " \u{00B7} " } ?? "") + source)
     }
 }

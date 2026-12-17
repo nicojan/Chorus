@@ -40,7 +40,7 @@ struct ServiceTabStrip: View {
     /// The page's title, or its host until the title arrives.
     static func title(for tab: ServiceTab) -> String {
         if let title = tab.title, !title.isEmpty { return title }
-        return tab.webView.url?.host ?? "New Tab"
+        return tab.webView.url?.host ?? String(localized: "New Tab")
     }
 }
 

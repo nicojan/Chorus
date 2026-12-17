@@ -100,7 +100,7 @@ struct ExtensionRow: View {
                     onReview(id, update.folder)
                 }
             } catch {
-                onError("Chorus couldn't update \(name)", ExtensionManager.describe(error))
+                onError(String(localized: "Chorus couldn't update \(name)"), ExtensionManager.describe(error))
             }
         }
     }

@@ -465,7 +465,7 @@ final class ExtensionManager {
 
     static func describe(_ error: Error) -> String {
         let text = error.localizedDescription
-        return text.isEmpty ? "Chorus couldn't start this extension." : text
+        return text.isEmpty ? String(localized: "Chorus couldn't start this extension.") : text
     }
 
     enum ExtensionError: LocalizedError, Equatable {
@@ -475,8 +475,8 @@ final class ExtensionManager {
 
         var errorDescription: String? {
             switch self {
-            case .unsupported: return "Extensions need macOS 15.4 or later."
-            case .listNotSaved(let name): return "Chorus couldn't save its list of extensions, so it didn't add \(name)."
+            case .unsupported: return String(localized: "Extensions need macOS 15.4 or later.")
+            case .listNotSaved(let name): return String(localized: "Chorus couldn't save its list of extensions, so it didn't add \(name).")
             }
         }
     }

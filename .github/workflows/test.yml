@@ -84,7 +84,14 @@ jobs:
             -project Chorus.xcodeproj \
             -scheme Chorus \
             -configuration Debug \
-            -destination 'platform=macOS'
+            -destination 'platform=macOS' \
+            -derivedDataPath build/test
+
+      # The build above wrote out every string the source can show. This fails
+      # on one with no Traditional Chinese, and on a translation whose
+      # arguments differ from the English, which would crash or print garbage.
+      - name: Every string is translated
+        run: python3 scripts/localization.py check build/test
 
       # The engine package has its own tests, and the app's suite does not run
       # them. They check that the bundled lists and licenses load from the

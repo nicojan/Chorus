@@ -64,8 +64,8 @@ final class ExtensionCatalogController {
 
         var errorDescription: String? {
             switch self {
-            case .stillStarting(let name): return "Chorus is still starting \(name). Try again in a moment."
-            case .listNotSaved: return "Chorus couldn't save its list of extensions, so nothing changed."
+            case .stillStarting(let name): return String(localized: "Chorus is still starting \(name). Try again in a moment.")
+            case .listNotSaved: return String(localized: "Chorus couldn't save its list of extensions, so nothing changed.")
             }
         }
     }

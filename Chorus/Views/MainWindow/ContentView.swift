@@ -569,7 +569,7 @@ private struct RailMoveConfirmation: ViewModifier {
                 titleVisibility: .visible,
                 presenting: appState.pendingRailMove
             ) { move in
-                Button(prompt?.confirm ?? "Move") {
+                Button(prompt?.confirm ?? String(localized: "Move")) {
                     withAnimation(ChorusMotion.animation(ChorusMotion.reorder, reduceMotion: reduceMotion)) {
                         appState.answerPendingRailMove(confirmed: true)
                     }

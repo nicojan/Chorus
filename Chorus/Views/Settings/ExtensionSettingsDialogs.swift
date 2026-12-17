@@ -36,7 +36,7 @@ struct ExtensionSettingsDialogs: ViewModifier {
             do {
                 try await controller.finishInstall(agreed: agreed)
             } catch {
-                shown.wrappedValue = SettingsError(title: "Chorus couldn't add the extension",
+                shown.wrappedValue = SettingsError(title: String(localized: "Chorus couldn't add the extension"),
                                                    message: ExtensionManager.describe(error))
             }
         }
