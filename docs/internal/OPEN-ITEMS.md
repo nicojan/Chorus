@@ -52,9 +52,20 @@ Before Plus can switch on:
    - Move to Global in the delete-space dialog: recommended 2026-12-15 to leave it ungated (with no space, Add Service already makes a service global for free, and a gate would push people to Delete Services Too, which signs them out). Waiting on Nico's word.
 5. Flip `shipsEnabled`, publish the README text and release.
 
+## Open: Traditional Chinese (PR #70, 2026-12-17)
+
+The app and the engine have `zh-Hant` translations in Taiwan terms (`feat/zh-hant`, off main). The app follows the Mac's language, or the one set for Chorus in System Settings > Language & Region; Hong Kong and Macau get the same text, and Simplified Chinese stays in English. The rules for adding text are in `CLAUDE.md` on that branch, and CI runs `scripts/localization.py check`, which fails on a string with no translation.
+
+- Checked: app and engine suites on macOS 27; six views (General, Privacy, About, Add Service, its second page, What's New) drawn off screen in Chinese from a temporary test. A read-only review of every string found 20 problems, all fixed in `785bd00`.
+- Not checked: the running app in Chinese (menus, context menus, the rail, alerts, tips, notifications), because the Mac was locked. Nobody who reads Traditional Chinese has read it yet; that is Nico's before release.
+- `integrate/plus-zh-hant` is `feat/chorus-plus` with #70 merged and the Plus strings translated. When #70 is on main, merge that branch into `feat/chorus-plus`; merging main alone gives the same three conflicts and a red string check.
+- The extension catalog (#55, #57) has no translations. Once #70 is on main those PRs fail the string check until their text is translated. Merging `integrate/plus-zh-hant` into `integrate/plus-extension-catalog` conflicts in `ExtensionManager`, `ExtensionsSettingsView`, `WebExtensionLibrary`, CHANGELOG, `ENGINE.md` and the project file (tried 2026-12-17, not done).
+- Left in English: the developer message (its file has no language field), the first space names Personal and Work (Chorus compares them to tell a new store from a real one), emoji search words, the README and the release notes.
+- To check: Gmail's badge script reads the English "Inbox ... unread" label. With Gmail in Chinese it falls back to counting the unread rows on screen, and only while the inbox is open, so the badge may be low or old. Found by reading `ServiceCatalog.json`, not seen live. LinkedIn Messaging, the only other service with a badge script, uses a CSS class and no English text.
+
 ## Open: the Dock menu could not bring a closed window back (PR #68, 2026-12-15)
 
-Nico pressed Command-W on 1.5.40, then tried Dock > Show All Windows, which lists only windows that exist, and had to quit to get the window back. A Dock click and Window > Chorus both bring it back (checked by hand in a Debug build of main). PR #68 adds Show Chorus Window to the Dock menu through the same path as a Dock click; `DockMenuTests` red then green. The new item has not been clicked by hand. Release with the next build.
+Nico pressed Command-W on 1.5.40, then tried Dock > Show All Windows, which lists only windows that exist, and had to quit to get the window back. A Dock click and Window > Chorus both bring it back (checked by hand in a Debug build of main). PR #68 adds Show Chorus Window to the Dock menu through the same path as a Dock click; `DockMenuTests` red then green. CI is green on 15 and 26 (2026-12-15); still not merged on 2026-12-17. The new item has not been clicked by hand. Release with the next build.
 
 ## After Plus launches: picture in picture across services and spaces (Plus, Nico 2026-12-15)
 
