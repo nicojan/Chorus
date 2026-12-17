@@ -23,9 +23,9 @@ enum WindowGlassStyle: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .off: return "Off"
-        case .clear: return "Clear"
-        case .regular: return "Regular"
+        case .off: return String(localized: "Off")
+        case .clear: return String(localized: "glass.clear", defaultValue: "Clear", comment: "A window glass style: clearer than Regular")
+        case .regular: return String(localized: "Regular")
         }
     }
 

@@ -133,8 +133,8 @@ enum ServiceAccessibility {
         /// "in Google", or "in a group with Calendar and Drive".
         var spoken: String {
             switch self {
-            case .named(let name): return "in \(name)"
-            case .unnamed(let others): return "in a group with \(AppState.listed(others))"
+            case .named(let name): return String(localized: "in \(name)")
+            case .unnamed(let others): return String(localized: "in a group with \(AppState.listed(others))")
             }
         }
     }
@@ -142,7 +142,7 @@ enum ServiceAccessibility {
     /// A group's box as VoiceOver names it: by the group's name, or, with
     /// none, "Group: Gmail and Drive".
     static func groupLabel(name: String?, members: [String]) -> String {
-        name ?? "Group: \(AppState.listed(members))"
+        name ?? String(localized: "Group: \(AppState.listed(members))")
     }
 
     static func label(
@@ -160,26 +160,26 @@ enum ServiceAccessibility {
     ) -> String {
         var parts = [name]
         if badgeCount > 0 {
-            parts.append(badgeCount == 1 ? "1 unread" : "\(badgeCount) unread")
+            parts.append(badgeCount == 1 ? String(localized: "1 unread") : String(localized: "\(badgeCount) unread"))
             // What the pulse says to the eye, said to VoiceOver.
-            if needsAttention { parts.append("new since you last looked") }
+            if needsAttention { parts.append(String(localized: "new since you last looked")) }
         }
-        if isHibernated { parts.append("hibernated") }
-        if isMuted { parts.append("muted") }
+        if isHibernated { parts.append(String(localized: "hibernated")) }
+        if isMuted { parts.append(String(localized: "muted")) }
         // The health dot separates its states by shape as well as hue, but a dot
         // of any shape is still nothing to a screen reader — the state has to be
         // said.
         if health.drawsDot { parts.append(health.spokenDescription) }
-        if cameraActive { parts.append("camera in use") }
+        if cameraActive { parts.append(String(localized: "camera in use")) }
         if micActive {
-            parts.append("microphone in use")
+            parts.append(String(localized: "microphone in use"))
         } else if micMuted {
-            parts.append("microphone muted")
+            parts.append(String(localized: "microphone muted"))
         }
-        if isPlayingAudio { parts.append("playing audio") }
+        if isPlayingAudio { parts.append(String(localized: "playing audio")) }
         // Last, so the state of the service comes first and the box after it.
         if let group { parts.append(group.spoken) }
-        return parts.joined(separator: ", ")
+        return LocalizedText.details(parts)
     }
 }
 

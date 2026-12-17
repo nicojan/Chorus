@@ -105,7 +105,7 @@ struct QuickSwitcherView: View {
                 QuickSwitcherResult(
                     id: "global-\(service.id)",
                     label: service.label,
-                    spaceName: "Global",
+                    spaceName: String(localized: "Global"),
                     spaceEmoji: "🌐",
                     serviceID: service.id,
                     spaceID: nil,
@@ -238,7 +238,7 @@ struct QuickSwitcherView: View {
         selectedIndex = (selectedIndex + offset + results.count) % results.count
         // Announce the newly highlighted item for VoiceOver users
         let result = results[selectedIndex]
-        AccessibilityNotification.Announcement("\(result.label) in \(result.spaceName)").post()
+        AccessibilityNotification.Announcement(String(localized: "\(result.label) in \(result.spaceName)")).post()
     }
 
     private func selectCurrent() {

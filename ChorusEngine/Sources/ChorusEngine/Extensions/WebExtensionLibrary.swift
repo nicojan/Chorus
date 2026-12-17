@@ -19,17 +19,17 @@ public struct WebExtensionLibrary: Sendable {
         public var errorDescription: String? {
             switch self {
             case .notFound:
-                return "Chorus can't find that file."
+                return String(localized: "Chorus can't find that file.", bundle: .module)
             case .noManifest:
-                return "That isn't a web extension. Chorus looks for a manifest.json file at the top of the folder or archive."
+                return String(localized: "That isn't a web extension. Chorus looks for a manifest.json file at the top of the folder or archive.", bundle: .module)
             case .unreadableManifest:
-                return "The extension's manifest.json can't be read."
+                return String(localized: "The extension's manifest.json can't be read.", bundle: .module)
             case .unsupportedArchive:
-                return "Chorus can open a folder, a .zip, a .crx or an .xpi file."
+                return String(localized: "Chorus can open a folder, a .zip, a .crx or an .xpi file.", bundle: .module)
             case .extractionFailed(let detail):
-                return "Chorus couldn't unpack the archive. \(detail)"
+                return String(localized: "Chorus couldn't unpack the archive. \(detail)", bundle: .module)
             case .containsLinks:
-                return "The extension contains links to files outside it, which Chorus doesn't allow."
+                return String(localized: "The extension contains links to files outside it, which Chorus doesn't allow.", bundle: .module)
             }
         }
     }
@@ -180,7 +180,7 @@ public struct WebExtensionLibrary: Sendable {
             zip = archive
         case "crx":
             guard let data = try? Data(contentsOf: archive), let payload = zipPayload(ofCRX: data) else {
-                throw ImportError.extractionFailed("The .crx file is damaged or uses an unknown format.")
+                throw ImportError.extractionFailed(String(localized: "The .crx file is damaged or uses an unknown format.", bundle: .module))
             }
             zip = scratch.appending(path: "payload.zip")
             try payload.write(to: zip)

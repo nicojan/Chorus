@@ -166,26 +166,26 @@ final class AppState {
 
         var kindLabel: String {
             switch (camAsked, micAsked) {
-            case (true, true): return "camera and microphone"
-            case (false, true): return "microphone"
-            case (true, false): return "camera"
-            case (false, false): return "camera or microphone"  // not reached: a prompt always asks something
+            case (true, true): return String(localized: "camera and microphone")
+            case (false, true): return String(localized: "microphone")
+            case (true, false): return String(localized: "camera")
+            case (false, false): return String(localized: "camera or microphone")  // not reached: a prompt always asks something
             }
         }
 
         /// Prompt title, naming the real requester: the origin host for a
         /// cross-domain request, otherwise the service.
         var title: String {
-            "Allow \(originHost ?? serviceLabel) to use your \(kindLabel)?"
+            String(localized: "Allow \(originHost ?? serviceLabel) to use your \(kindLabel)?")
         }
 
         /// Prompt body. A cross-domain request says which service opened the
         /// origin, so the user isn't misled about who is asking.
         var message: String {
             if let originHost {
-                return "\(originHost), opened by \(serviceLabel), wants to use your \(kindLabel)."
+                return String(localized: "\(originHost), opened by \(serviceLabel), wants to use your \(kindLabel).")
             }
-            return "\(serviceLabel) wants to use your \(kindLabel). Change this anytime in the service's settings."
+            return String(localized: "\(serviceLabel) wants to use your \(kindLabel). Change this anytime in the service's settings.")
         }
 
         static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
@@ -548,16 +548,14 @@ final class AppState {
         case .openedClean:
             break
         case .restoredFromSnapshot(_, let takenAt):
-            let when: String
             if let takenAt {
                 let f = DateFormatter()
                 f.dateStyle = .medium
                 f.timeStyle = .short
-                when = " taken \(f.string(from: takenAt))"
+                self.storeError = String(localized: "Chorus recovered your data from an automatic backup taken \(f.string(from: takenAt)).")
             } else {
-                when = ""
+                self.storeError = String(localized: "Chorus recovered your data from an automatic backup.")
             }
-            self.storeError = "Chorus recovered your data from an automatic backup\(when)."
             self.storeErrorDismissible = true
         case .inMemoryFallback:
             // Point at the containing folder, not just the store file: after a
@@ -565,7 +563,7 @@ final class AppState {
             // the recoverable copies are the `.snapshot-*.bak` siblings Chorus
             // writes before every update. Changes won't be saved (in-memory), so
             // the user can quit, restore a snapshot, and relaunch without loss.
-            self.storeError = "Your saved data couldn't be loaded, so Chorus is running with temporary storage — changes won't be saved. Chorus keeps automatic backups from before each update; your data folder (with those backups) is at: \(config.url.deletingLastPathComponent().path)"
+            self.storeError = String(localized: "Your saved data couldn't be loaded, so Chorus is running with temporary storage — changes won't be saved. Chorus keeps automatic backups from before each update; your data folder (with those backups) is at: \(config.url.deletingLastPathComponent().path)")
             self.storeFileURL = config.url.deletingLastPathComponent()
             self.isStoreInMemoryFallback = true
         }
@@ -1878,7 +1876,7 @@ final class AppState {
     func authenticate() {
         guard Self.shouldPromptForUnlock(isLocked: isLocked, appIsActive: NSApp.isActive, isPrompting: isPromptingForUnlock) else { return }
         let context = LAContext()
-        context.localizedFallbackTitle = "Enter Password"
+        context.localizedFallbackTitle = String(localized: "Enter Password")
         var policyError: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &policyError) else {
             AppLogger.general.error("App lock: cannot evaluate policy (\(policyError?.localizedDescription ?? "unknown")); unlocking to avoid lockout")
@@ -1886,7 +1884,7 @@ final class AppState {
             return
         }
         isPromptingForUnlock = true
-        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock Chorus") { [weak self] success, error in
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: String(localized: "Unlock Chorus")) { [weak self] success, error in
             Task { @MainActor in
                 guard let self else { return }
                 self.isPromptingForUnlock = false

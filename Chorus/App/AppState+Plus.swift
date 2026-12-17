@@ -25,18 +25,18 @@ struct PlusNotice: Equatable {
 
     static func activated(_ license: License) -> PlusNotice {
         let what = license.coversAll
-            ? "every Chorus Plus feature"
+            ? String(localized: "every Chorus Plus feature")
             : PremiumFeature.allCases.filter(license.covers).map(\.title).formatted(.list(type: .and))
-        return PlusNotice(isError: false, message: "Thank you. This Mac now has \(what).")
+        return PlusNotice(isError: false, message: String(localized: "Thank you. This Mac now has \(what)."))
     }
 
     static func refused(_ error: Error) -> PlusNotice {
         let message: String = switch error as? LicenseError {
-        case .badSignature: "Chorus could not confirm this license. Copy it again from the page you bought it on, or restore it with the key from your receipt."
-        case .unsupportedVersion: "This license needs a newer Chorus. Update Chorus, then try again."
-        case .noFeatures: "This license is for a feature this version of Chorus does not have. Update Chorus, then try again."
-        case .refunded: "That purchase was refunded, so its license no longer works."
-        case .malformed, nil: "That is not a Chorus license. It starts with CHORUS1."
+        case .badSignature: String(localized: "Chorus could not confirm this license. Copy it again from the page you bought it on, or restore it with the key from your receipt.")
+        case .unsupportedVersion: String(localized: "This license needs a newer Chorus. Update Chorus, then try again.")
+        case .noFeatures: String(localized: "This license is for a feature this version of Chorus does not have. Update Chorus, then try again.")
+        case .refunded: String(localized: "That purchase was refunded, so its license no longer works.")
+        case .malformed, nil: String(localized: "That is not a Chorus license. It starts with CHORUS1.")
         }
         return PlusNotice(isError: true, message: message)
     }
@@ -152,7 +152,7 @@ extension AppState {
         } else {
             let alert = NSAlert()
             alert.alertStyle = notice.isError ? .warning : .informational
-            alert.messageText = notice.isError ? "Chorus couldn't add the license" : "Chorus Plus"
+            alert.messageText = notice.isError ? String(localized: "Chorus couldn't add the license") : String(localized: "Chorus Plus")
             alert.informativeText = notice.message
             alert.runModal()
         }
@@ -163,7 +163,7 @@ extension AppState {
     func restorePlus(key: String) async -> PlusNotice {
         let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            return PlusNotice(isError: true, message: "Paste the license key from your receipt email.")
+            return PlusNotice(isError: true, message: String(localized: "Paste the license key from your receipt email."))
         }
         var request = URLRequest(url: Self.plusServer.appending(path: "chorus/restore"))
         request.httpMethod = "POST"
@@ -182,14 +182,14 @@ extension AppState {
                 return PlusNotice(isError: true, message: error)
             }
             let message: String = switch status {
-            case 429: "Too many tries. Wait a minute, then try again."
-            case 400, 404, 422: "Polar does not know that key. Copy it again from your receipt email."
-            case 403: "That purchase was refunded, so its license no longer works."
-            default: "Chorus could not reach the license server. Try again later."
+            case 429: String(localized: "Too many tries. Wait a minute, then try again.")
+            case 400, 404, 422: String(localized: "Polar does not know that key. Copy it again from your receipt email.")
+            case 403: String(localized: "That purchase was refunded, so its license no longer works.")
+            default: String(localized: "Chorus could not reach the license server. Try again later.")
             }
             return PlusNotice(isError: true, message: message)
         } catch {
-            return PlusNotice(isError: true, message: "Chorus could not reach the license server. Check your connection, then try again.")
+            return PlusNotice(isError: true, message: String(localized: "Chorus could not reach the license server. Check your connection, then try again."))
         }
     }
 

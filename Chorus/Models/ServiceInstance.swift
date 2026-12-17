@@ -59,9 +59,9 @@ enum MediaPermissionPolicy: String, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .ask: return "Ask"
-        case .allow: return "Allow"
-        case .deny: return "Deny"
+        case .ask: return String(localized: "Ask")
+        case .allow: return String(localized: "Allow")
+        case .deny: return String(localized: "Deny")
         }
     }
 }
