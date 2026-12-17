@@ -56,13 +56,13 @@ struct SetupTransferSection: View {
     /// those sites; and what happens to spaces you already have.
     static func importDetails(_ archive: SetupArchive) -> String {
         let hosts = archive.hosts
-        let shown = hosts.prefix(6).joined(separator: ", ")
+        let shown = LocalizedText.series(hosts.prefix(6))
         var lines = [hosts.count > 6
             ? String(localized: "Sites: \(shown), and \(hosts.count - 6) more.")
             : String(localized: "Sites: \(shown).")]
         let apps = archive.macApps.map(appName)
         if !apps.isEmpty {
-            lines.append(String(localized: "Mac apps: \(apps.joined(separator: ", "))."))
+            lines.append(String(localized: "Mac apps: \(LocalizedText.series(apps))."))
         }
         if archive.hasCustomCSS {
             lines.append(String(localized: "Some of these services bring their own CSS. It runs inside those sites while you're signed in, and it can hide or change what a page shows, such as a warning or a phone number. Add this only if you trust whoever made the file."))

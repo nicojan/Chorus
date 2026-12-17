@@ -1,7 +1,7 @@
 /* Traditional Chinese for the engine's own text. */
 "%@ needs its Mac app for this, and macOS lets only Safari reach it." = "%@ 需要它的 Mac App 才能執行這項操作，而 macOS 只允許 Safari 連到該 App。";
 "Add items to the menu you get with a right click" = "在右鍵選單中加入項目";
-"An extension" = "有一個延伸功能";
+"An extension" = "延伸功能";
 "Block or change what pages load" = "阻擋或更改頁面載入的內容";
 "Cancel" = "取消";
 "Change privacy settings" = "更改隱私權設定";
@@ -41,6 +41,8 @@
 "The page stopped responding" = "頁面停止回應";
 "This extension" = "這個延伸功能";
 "This page keeps crashing" = "這個頁面一直當掉";
+"Try Again" = "再試一次";
 "Unable to connect" = "無法連線";
 "Use more of Chorus's features" = "使用更多 Chorus 功能";
+"list.separator" = "、";
 "this popup" = "這個彈出視窗";

@@ -260,7 +260,7 @@ struct UnifiedRailView: View {
                 .coveredWhenLocked()
         }
         .confirmationDialog(
-            "Delete \(confirmingDelete?.label ?? "service")?",
+            "Delete \(confirmingDelete?.label ?? String(localized: "service"))?",
             isPresented: Binding(
                 get: { confirmingDelete != nil },
                 set: { if !$0 { confirmingDelete = nil } }

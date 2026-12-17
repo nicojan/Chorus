@@ -47,10 +47,15 @@ public enum WebExtensionPermissionText {
         }
         let hosts = patterns.compactMap(host(of:)).sortedUnique()
         guard !hosts.isEmpty else { return nil }
-        let shown = hosts.prefix(4).joined(separator: ", ")
+        let shown = listed(hosts.prefix(4))
         return hosts.count > 4
             ? String(localized: "Read and change pages on \(shown) and \(hosts.count - 4) more", bundle: .module)
             : String(localized: "Read and change pages on \(shown)", bundle: .module)
+    }
+
+    /// Site names with the separator of the language in use.
+    static func listed(_ hosts: some Sequence<String>) -> String {
+        hosts.joined(separator: String(localized: "list.separator", defaultValue: ", ", bundle: .module, comment: "Between site names in a list"))
     }
 
     /// Whether a match pattern covers every web page.

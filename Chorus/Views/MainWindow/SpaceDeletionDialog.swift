@@ -23,7 +23,7 @@ struct SpaceDeletionDialog: ViewModifier {
                 pending = space.map { Pending(space: $0, appState: appState, spaces: spaces) }
             }
             .confirmationDialog(
-                "Delete \(pending?.name ?? "space")?",
+                "Delete \(pending?.name ?? String(localized: "space"))?",
                 isPresented: Binding(
                     get: { pending != nil },
                     set: { if !$0 { space = nil } }
