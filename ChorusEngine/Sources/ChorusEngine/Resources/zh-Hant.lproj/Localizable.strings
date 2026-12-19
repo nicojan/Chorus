@@ -8,7 +8,7 @@
 "Chorus can open a folder, a .zip, a .crx or an .xpi file." = "Chorus 可以打開檔案夾，或 .zip、.crx、.xpi 檔案。";
 "Chorus can't find that file." = "Chorus 找不到該檔案。";
 "Chorus couldn't unpack the archive. %@" = "Chorus 無法解開封存檔。%@";
-"Chorus does not support %@." = "Chorus 不支援%@。";
+"Chorus does not support %@." = "Chorus 不支援 %@。";
 "Chorus stopped reloading it automatically to avoid a loop. You can try again, or switch to another service." = "Chorus 已停止自動重新載入，以免不斷重複。你可以再試一次，或切換到其他服務。";
 "Copy text to the clipboard" = "將文字拷貝到剪貼板";
 "Extension" = "延伸功能";

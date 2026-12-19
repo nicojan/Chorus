@@ -1807,7 +1807,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "附帶於 %@"
+            "value" : "隨 %@ 提供"
           }
         }
       }
@@ -2507,7 +2507,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用全域設定"
+            "value" : "使用 App 設定"
           }
         }
       }
@@ -2517,7 +2517,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用全域設定（Chorus 視窗）"
+            "value" : "使用 App 設定（Chorus 視窗）"
           }
         }
       }
@@ -2527,7 +2527,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用全域設定（瀏覽器）"
+            "value" : "使用 App 設定（瀏覽器）"
           }
         }
       }
@@ -3097,7 +3097,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "沒有動作多久後鎖定"
+            "value" : "閒置多久後鎖定"
           }
         }
       }
@@ -4770,7 +4770,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 Dock 圖像上顯示未讀數"
+            "value" : "在 Dock 圖像上顯示未讀標記"
           }
         }
       }
@@ -5860,7 +5860,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "製作，作者："
+            "value" : "製作 ·"
           }
         }
       }
