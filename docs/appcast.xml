@@ -3,6 +3,24 @@
     <channel>
         <title>Chorus</title>
         <item>
+            <title>1.5.41</title>
+            <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.41</link>
+            <pubDate>Sat, 19 Dec 2026 17:01:34 +0800</pubDate>
+            <sparkle:version>54</sparkle:version>
+            <sparkle:shortVersionString>1.5.41</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<p>Chorus 1.5.41 brings back the missing buttons when you delete a space, adds a way to open a closed window from the Dock, and stops Return from removing an extension.</p>
+<h3>Fixed</h3>
+<ul>
+<li>If you had two or more other spaces, the question Chorus asks before it deletes a space left out some of its buttons, among them Delete Services Too and Cancel. macOS shows only the first few buttons of such a question and drops the rest. Chorus now shows every choice, with Delete Services Too in red.</li>
+<li>Once you closed the Chorus window with Command-W, the Dock offered no way to open it again: Show All Windows lists only windows that are open. The Dock menu now has Show Chorus Window. A click on the Dock icon also brings the window back, as before.</li>
+<li>Pressing Return when Chorus asked whether to remove an extension removed it, with its settings and everything it stored. Cancel is now the default button, so Return keeps the extension.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/nicojan/Chorus/releases/download/v1.5.41/Chorus-1.5.41.dmg" length="14132033" type="application/octet-stream" sparkle:edSignature="8wHrBpvHHkX1M8W2OnH87l+eDQRbYoVL2zfgvXSrq8r2EG77finG5wKhKcbd/Az89bPPxQIul6Zg0p5TIhIXDw=="/>
+        </item>
+        <item>
             <title>1.5.40</title>
             <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.40</link>
             <pubDate>Sat, 12 Dec 2026 18:41:07 +0800</pubDate>
