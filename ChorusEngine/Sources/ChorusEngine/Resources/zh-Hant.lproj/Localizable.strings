@@ -11,7 +11,7 @@
 "Chorus couldn't read the publisher's answer." = "Chorus 無法讀取發行者的回應。";
 "Chorus couldn't unpack the archive. %@" = "Chorus 無法解開封存檔。%@";
 "Chorus didn't fetch the download: it is not on the publisher's own site." = "Chorus 沒有下載：檔案不在發行者自己的網站上。";
-"Chorus does not support %@." = "Chorus 不支援%@。";
+"Chorus does not support %@." = "Chorus 不支援 %@。";
 "Chorus stopped reloading it automatically to avoid a loop. You can try again, or switch to another service." = "Chorus 已停止自動重新載入，以免不斷重複。你可以再試一次，或切換到其他服務。";
 "Copy text to the clipboard" = "將文字拷貝到剪貼板";
 "Extension" = "延伸功能";
