@@ -8,6 +8,7 @@ All notable changes to Chorus are documented here. Format loosely follows
 ### Fixed
 
 - If you had two or more other spaces, the question Chorus asks before it deletes a space left out two buttons: Delete Services Too and Cancel. macOS shows only the first few buttons of such a question and drops the rest. Chorus now shows every choice, with Delete Services Too in red.
+- Once you closed the Chorus window with Command-W, the Dock offered no way to open it again: Show All Windows lists only windows that are open. The Dock menu now has Show Chorus Window. A click on the Dock icon also brings the window back, as before.
 
 ## [1.5.40] - 2026-12-12
 
