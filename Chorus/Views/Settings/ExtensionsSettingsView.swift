@@ -124,11 +124,13 @@ struct ExtensionsSettingsView: View {
     }
 
     private func remove(_ record: WebExtensionRecord) {
-        guard RemoveExtensionQuestion(name: record.name).ask() else { return }
+        // Read now: once removed, the running copy's name is gone.
+        let name = manager.displayName(of: record)
+        guard RemoveExtensionQuestion(name: name).ask() else { return }
         Task {
             let dataRemoved = await manager.remove(record.id)
             if !dataRemoved {
-                showError(String(localized: "Chorus couldn't delete everything"), String(localized: "Chorus removed \(record.name), but couldn't reach the settings it stored, because its files are missing or damaged. They stay on this Mac."))
+                showError(String(localized: "Chorus couldn't delete everything"), String(localized: "Chorus removed \(name), but couldn't reach the settings it stored, because its files are missing or damaged. They stay on this Mac."))
             }
         }
     }

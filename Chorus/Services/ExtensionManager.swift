@@ -125,6 +125,18 @@ final class ExtensionManager {
 
     var enabledIDs: [UUID] { records.filter(\.isEnabled).map(\.id) }
 
+    /// The one name Settings shows for an extension: the running copy's own,
+    /// which can follow the Mac's language, or else the name saved when it
+    /// was added. The row, its More menu, the Remove question and the Update
+    /// sheet all use it, so they never disagree.
+    func displayName(of record: WebExtensionRecord) -> String {
+        if #available(macOS 15.4, *), let host, host.loadedIDs.contains(record.id),
+           let name = host.details(for: record.id)?.name, !name.isEmpty {
+            return name
+        }
+        return record.name
+    }
+
     /// True while a start (trial or load) for `id` is running, or while its
     /// new version runs from a staged folder the list did not save. The
     /// update check never restages such a record.

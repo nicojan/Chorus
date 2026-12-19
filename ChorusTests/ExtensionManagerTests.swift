@@ -41,6 +41,26 @@ final class ExtensionManagerTests: XCTestCase {
         try ExtensionFixtures.folder(in: root, version: version, permissions: permissions, background: background)
     }
 
+    /// Settings names a running extension by the name the extension gives
+    /// itself (which can follow the Mac's language), and one that is not
+    /// running by the name saved when it was added.
+    func testDisplayNameIsTheRunningNameElseTheSavedOne() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let manager = makeManager()
+        let source = try await manager.importPackage(at: makeExtensionFolder())
+        let summary = try await manager.inspect(source)
+        let added = await manager.add(source, summary: summary)
+        let record = try XCTUnwrap(added)
+        let savedAsOther = WebExtensionRecord(
+            id: record.id, source: record.source, name: "Saved Name",
+            grantedPermissions: record.grantedPermissions, grantedMatchPatterns: record.grantedMatchPatterns
+        )
+        XCTAssertEqual(manager.displayName(of: savedAsOther), "Probe")
+        let notRunning = WebExtensionRecord(source: record.source, name: "Saved Name", grantedPermissions: [], grantedMatchPatterns: [])
+        XCTAssertEqual(manager.displayName(of: notRunning), "Saved Name")
+        await manager.remove(record.id)
+    }
+
     func testAddSwitchOffAndRemove() async throws {
         guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
         let manager = makeManager()
