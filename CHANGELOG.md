@@ -9,6 +9,14 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 - You can now use Chorus in Traditional Chinese: menus, settings, alerts, tips and the service list. It follows your Mac's language. To set it for Chorus alone, open System Settings > General > Language & Region and add Chorus under Applications. The pages inside Chorus keep the language each site picks.
 
+## [1.5.41] - 2026-12-19
+
+### Fixed
+
+- If you had two or more other spaces, the question Chorus asks before it deletes a space left out some of its buttons, among them Delete Services Too and Cancel. macOS shows only the first few buttons of such a question and drops the rest. Chorus now shows every choice, with Delete Services Too in red.
+- Once you closed the Chorus window with Command-W, the Dock offered no way to open it again: Show All Windows lists only windows that are open. The Dock menu now has Show Chorus Window. A click on the Dock icon also brings the window back, as before.
+- Pressing Return when Chorus asked whether to remove an extension removed it, with its settings and everything it stored. Cancel is now the default button, so Return keeps the extension.
+
 ## [1.5.40] - 2026-12-12
 
 ### Added

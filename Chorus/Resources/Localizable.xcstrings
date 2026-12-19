@@ -4705,6 +4705,16 @@
         }
       }
     },
+    "Show Chorus Window" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示 Chorus 視窗"
+          }
+        }
+      }
+    },
     "Show Chorus in" : {
       "localizations" : {
         "zh-Hant" : {

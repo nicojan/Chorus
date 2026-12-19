@@ -132,18 +132,55 @@ struct ExtensionsSettingsView: View {
     }
 
     private func remove(_ record: WebExtensionRecord) {
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Remove \(record.name)?")
-        alert.informativeText = String(localized: "Chorus deletes the extension's settings and anything it stored.")
-        alert.addButton(withTitle: String(localized: "Remove"))
-        alert.addButton(withTitle: String(localized: "Cancel"))
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        guard RemoveExtensionQuestion(name: record.name).ask() else { return }
         Task {
             let dataRemoved = await manager.remove(record.id)
             if !dataRemoved {
                 errorMessage = String(localized: "Chorus removed \(record.name), but couldn't reach the settings it stored, because its files are missing or damaged. They stay on this Mac.")
             }
         }
+    }
+}
+
+/// The question asked before an extension and everything it stored go.
+///
+/// Cancel is the default button, so Return keeps the extension: removing it
+/// cannot be undone. Remove sits to its left, marked destructive.
+@MainActor
+struct RemoveExtensionQuestion {
+    let alert = NSAlert()
+
+    init(name: String) {
+        alert.messageText = String(localized: "Remove \(name)?")
+        alert.informativeText = String(localized: "Chorus deletes the extension's settings and anything it stored.")
+        // The first button added is the rightmost. AppKit gives a button
+        // named Cancel the Escape key, so it is made the default by hand, and
+        // Escape is caught while the question is up.
+        alert.addButton(withTitle: String(localized: "Cancel")).keyEquivalent = "\r"
+        let remove = alert.addButton(withTitle: String(localized: "Remove"))
+        remove.hasDestructiveAction = true
+    }
+
+    /// Asks, and answers whether to remove.
+    func ask() -> Bool {
+        let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            handleEscape(event)
+        }
+        defer { monitor.map(NSEvent.removeMonitor) }
+        return removes(alert.runModal())
+    }
+
+    /// Presses Cancel for an Escape typed in the question; passes every other
+    /// key on.
+    func handleEscape(_ event: NSEvent) -> NSEvent? {
+        guard event.keyCode == 53, event.window === alert.window, let cancel = alert.buttons.first else { return event }
+        cancel.performClick(nil)
+        return nil
+    }
+
+    /// Whether the answer was Remove, the second button.
+    func removes(_ response: NSApplication.ModalResponse) -> Bool {
+        response == .alertSecondButtonReturn
     }
 }
 

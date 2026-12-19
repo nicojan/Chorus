@@ -27,6 +27,7 @@
 		27E1865FA1BB65766DBDB808 /* WhatsNew.swift in Sources */ = {isa = PBXBuildFile; fileRef = 464C332182D96B75A17F363C /* WhatsNew.swift */; };
 		27F748301E07C3A6B2509AF0 /* ServiceHealthDot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 777CAB3291B475814A876834 /* ServiceHealthDot.swift */; };
 		2D9A102388157D9B3C660F70 /* ServiceCatalogEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3506A7D95472D8F3E822A39 /* ServiceCatalogEntry.swift */; };
+		2DC3D62F3B04AC2E5562FD53 /* RemoveExtensionQuestionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EF2976D44710831E7BF0ECF /* RemoveExtensionQuestionTests.swift */; };
 		2F451ACA439BF45BF2F58CE5 /* ConnectionRetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1647769589E8EC1C38A70D30 /* ConnectionRetryTests.swift */; };
 		3047D7319F96D9895287FB49 /* CountPulseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A57E5D591EBF1C07CB81460D /* CountPulseTests.swift */; };
 		30F2487A1BC701C49D19A237 /* GroupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF1B76F1DCF6AD0DC9CD9FEB /* GroupTests.swift */; };
@@ -96,6 +97,7 @@
 		BD6B6CD0E903780B610BD6B5 /* StoreRecoveryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E05727F83BFEFB338D97E4DF /* StoreRecoveryView.swift */; };
 		C0852A818DF6C7A869CD2B42 /* ServiceAdding.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC87946B5AEAD323DA191E29 /* ServiceAdding.swift */; };
 		C1E4CE7879BB117DBA721C35 /* SpaceStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 537DF7ABA3D6DED64273776A /* SpaceStripView.swift */; };
+		C451869B90193895A3B6C585 /* DockMenuTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D168175D97AAFC0DE432C600 /* DockMenuTests.swift */; };
 		C4ADA7C24E806E00FF4709D1 /* ChorusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBA2B8A19B41207F66E51CC3 /* ChorusTests.swift */; };
 		C4F49AC21F05DCC84FE0D96F /* SetupTransferSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 132D2C07876ECAB3E3073872 /* SetupTransferSection.swift */; };
 		C65C95AB514FF50CEE9A75D6 /* ServiceCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E30F23AFD0B5D81AF103BF37 /* ServiceCatalog.swift */; };
@@ -191,6 +193,7 @@
 		538A1641C210F10E3CD43E14 /* WebToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebToolbarView.swift; sourceTree = "<group>"; };
 		542BCDA03CE248BE3E75D814 /* RailSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RailSupport.swift; sourceTree = "<group>"; };
 		5A1D24379DD182D4A7B6DD11 /* AppPresenceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPresenceManager.swift; sourceTree = "<group>"; };
+		5EF2976D44710831E7BF0ECF /* RemoveExtensionQuestionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoveExtensionQuestionTests.swift; sourceTree = "<group>"; };
 		5F7D16925B322588A2BCE64A /* AccessibilityGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityGuide.swift; sourceTree = "<group>"; };
 		6161E11C236922FC7AEFB3DF /* TrafficLights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficLights.swift; sourceTree = "<group>"; };
 		61D8B069E893E608C90E82EF /* GlobalPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalPlacement.swift; sourceTree = "<group>"; };
@@ -241,6 +244,7 @@
 		CA77C4C73BEB532F6AC1C339 /* AppRelauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRelauncher.swift; sourceTree = "<group>"; };
 		D01CC2330887CF5293843BF3 /* IconThumbnail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconThumbnail.swift; sourceTree = "<group>"; };
 		D0C165770A657F8FF9DB4274 /* GroupBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupBox.swift; sourceTree = "<group>"; };
+		D168175D97AAFC0DE432C600 /* DockMenuTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockMenuTests.swift; sourceTree = "<group>"; };
 		D2AC7E996360A4BC660FD194 /* KeyboardShortcutManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardShortcutManager.swift; sourceTree = "<group>"; };
 		D2B4BE7419A06A9B6BF953BD /* CodeTextEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeTextEditor.swift; sourceTree = "<group>"; };
 		D533B667501DF0913FF62B9A /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
@@ -551,6 +555,7 @@
 				FBA2B8A19B41207F66E51CC3 /* ChorusTests.swift */,
 				1647769589E8EC1C38A70D30 /* ConnectionRetryTests.swift */,
 				A57E5D591EBF1C07CB81460D /* CountPulseTests.swift */,
+				D168175D97AAFC0DE432C600 /* DockMenuTests.swift */,
 				98D6477E92C87920116ECA9F /* ExtensionManagerTests.swift */,
 				25154F5D22DA7EE91EE5629A /* FerdiumGapsTests.swift */,
 				4878D7EAAB3DCB48557A9984 /* GlobalPlacementTests.swift */,
@@ -558,6 +563,7 @@
 				35C939BCDFF9FA6375FD2B0C /* LocalizationTests.swift */,
 				07521B53363878D0066BEA7F /* QuitRecordTests.swift */,
 				9685F17CCE71FDC093EBA783 /* RailTests.swift */,
+				5EF2976D44710831E7BF0ECF /* RemoveExtensionQuestionTests.swift */,
 				FE5EE9E12645C01E926701B1 /* SignInSharingTests.swift */,
 				7CC243589A3ABE54D63FBD55 /* SpaceDeletionTests.swift */,
 				A18DC8BE4A80CCF628333913 /* SpinningArcTests.swift */,
@@ -776,6 +782,7 @@
 				C4ADA7C24E806E00FF4709D1 /* ChorusTests.swift in Sources */,
 				2F451ACA439BF45BF2F58CE5 /* ConnectionRetryTests.swift in Sources */,
 				3047D7319F96D9895287FB49 /* CountPulseTests.swift in Sources */,
+				C451869B90193895A3B6C585 /* DockMenuTests.swift in Sources */,
 				946503C9D9D2089636EBB23C /* ExtensionManagerTests.swift in Sources */,
 				F369648B855D9C624FE11F7C /* FerdiumGapsTests.swift in Sources */,
 				DA30DDBA2100841126D77F95 /* GlobalPlacementTests.swift in Sources */,
@@ -783,6 +790,7 @@
 				435C717CA2F1B47F038475EE /* LocalizationTests.swift in Sources */,
 				E80A466D432A4BF3B9A928ED /* QuitRecordTests.swift in Sources */,
 				BA1476755637D56C12D39BC0 /* RailTests.swift in Sources */,
+				2DC3D62F3B04AC2E5562FD53 /* RemoveExtensionQuestionTests.swift in Sources */,
 				3887C76A1F694AF9B197C9C6 /* SignInSharingTests.swift in Sources */,
 				6EBC35BCC8D903B8FBCCEFA2 /* SpaceDeletionTests.swift in Sources */,
 				31DE59572FF52C55FF5D1170 /* SpinningArcTests.swift in Sources */,
@@ -884,7 +892,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Chorus/Chorus.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 53;
+				CURRENT_PROJECT_VERSION = 54;
 				DEVELOPMENT_TEAM = 3CY4DX3K45;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -896,7 +904,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.5.40;
+				MARKETING_VERSION = 1.5.41;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nicojan.Chorus;
 				PRODUCT_NAME = Chorus;
 				SDKROOT = macosx;
@@ -974,7 +982,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Chorus/Chorus.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 53;
+				CURRENT_PROJECT_VERSION = 54;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Chorus/Info.plist;
@@ -985,7 +993,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.5.40;
+				MARKETING_VERSION = 1.5.41;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nicojan.Chorus.debug;
 				PRODUCT_NAME = Chorus;
 				SDKROOT = macosx;
