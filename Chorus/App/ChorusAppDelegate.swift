@@ -45,15 +45,51 @@ final class ChorusAppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         // Until the main window has appeared once there is no `openWindow` to
         // call. Let SwiftUI handle the reopen: it opens the main window.
-        guard let openMainWindow else { return true }
-        let main = NSApp.windows.first { $0.identifier?.rawValue == "main" }
-        if let main, main.isVisible { return true }
+        guard openMainWindow != nil else { return true }
+        if let main = findMainWindow(), main.isVisible { return true }
+        showMainWindow()
+        return false
+    }
+
+    /// The main window, open or closed. Tests swap it out.
+    var findMainWindow: () -> NSWindow? = {
+        NSApp.windows.first { $0.identifier?.rawValue == "main" }
+    }
+
+    /// The Dock menu. ⌘W closes the main window for good, and the Dock's Show
+    /// All Windows lists only windows that exist, so without this item the
+    /// menu offers no way back.
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        let item = NSMenuItem(
+            title: String(localized: "Show Chorus Window"),
+            action: #selector(showMainWindowFromDockMenu(_:)),
+            keyEquivalent: ""
+        )
+        item.target = self
+        menu.addItem(item)
+        return menu
+    }
+
+    @objc func showMainWindowFromDockMenu(_ sender: Any?) {
+        NSApp.activate()
+        showMainWindow()
+    }
+
+    /// Brings the main window forward: restores it when minimized, opens it
+    /// when closed. Before the window has appeared once there is no
+    /// `openWindow` to call, so it sends the reopen event SwiftUI answers.
+    func showMainWindow() {
+        let main = findMainWindow()
         if let main, main.isMiniaturized {
             main.deminiaturize(nil)
-        } else {
+        } else if let main, main.isVisible {
+            main.makeKeyAndOrderFront(nil)
+        } else if let openMainWindow {
             openMainWindow()
+        } else {
+            Self.sendReopenEvent()
         }
-        return false
     }
 
     /// A login item's open event carries `keyAELaunchedAsLogInItem`, and on
