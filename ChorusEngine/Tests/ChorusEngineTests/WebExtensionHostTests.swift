@@ -161,6 +161,34 @@ final class WebExtensionHostTests: XCTestCase {
         XCTAssertFalse(host.loadedIDs.contains(record.id))
     }
 
+    /// Launch held the extension back (Chorus Plus), so pages loaded with the
+    /// controller but no extension; a trial or a license then starts it. Its
+    /// content scripts must reach the pages already open, not only new ones.
+    func testExtensionStartedLaterReachesPagesAlreadyOpen() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let host = WebExtensionHost(storageIdentifier: nil)
+        host.isActive = true
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        host.attach(to: configuration)
+        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: configuration)
+        host.pageOpened(webView, service: UUID())
+        host.pageActivated(webView)
+        webView.loadHTMLString("<html><body>page</body></html>", baseURL: URL(string: "https://example.com/")!)
+        let loaded = try await poll(webView, "document.readyState === 'complete' ? 'yes' : null")
+        XCTAssertEqual(loaded, "yes")
+
+        let record = record(folder: try makeProbe())
+        try await host.load(record, library: library)
+        host.contexts[record.id]?.hasAccessToPrivateData = true
+
+        let reply = try await poll(webView, "document.documentElement.getAttribute('data-probe')")
+        XCTAssertEqual(reply, "ran", "the content script reached the page that loaded before the extension")
+
+        host.pageClosed(webView)
+        host.unload(record.id)
+    }
+
     func testActiveTabFollowsThePageOnScreen() throws {
         guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
         let host = WebExtensionHost(storageIdentifier: nil)

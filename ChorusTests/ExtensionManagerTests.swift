@@ -86,6 +86,62 @@ final class ExtensionManagerTests: XCTestCase {
         XCTAssertNotNil(manager.failures[gone.id], "Settings shows why it is not running")
     }
 
+    /// Without Plus for extensions, launch leaves every extension where it is
+    /// and runs none of them; the list and the files stay.
+    func testLaunchHoldsExtensionsBackWithoutPlus() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let library = WebExtensionLibrary(directory: root.appending(path: "Library", directoryHint: .isDirectory))
+        let gone = WebExtensionRecord(
+            source: .appExtension(path: root.appending(path: "Gone.app/Contents/PlugIns/Gone.appex").path),
+            name: "Gone", grantedPermissions: [], grantedMatchPatterns: []
+        )
+        try library.saveRecords([gone])
+        let manager = ExtensionManager(library: library, storageIdentifier: nil)
+        manager.mayRun = { false }
+        await manager.startEnabled()
+        XCTAssertNil(manager.failures[gone.id], "nothing tried to start")
+        XCTAssertTrue(manager.isHeldForPlus)
+        XCTAssertEqual(manager.records.map(\.id), [gone.id], "the extension stays in the list")
+        XCTAssertEqual(manager.host?.isActive, true,
+                       "pages built while held still get the controller, so a later start reaches them")
+
+        manager.mayRun = { true }
+        await manager.startHeldForPlus()
+        XCTAssertFalse(manager.isHeldForPlus)
+        XCTAssertNotNil(manager.failures[gone.id], "a purchase starts what launch held back")
+    }
+
+    /// The Settings gate ran, then Plus lapsed (a trial ran out, a refund
+    /// landed) before the user's answer: turning on or adding still holds
+    /// the extension back instead of starting it.
+    func testTurningOnOrAddingWithoutPlusHoldsTheExtension() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let library = WebExtensionLibrary(directory: root.appending(path: "Library", directoryHint: .isDirectory))
+        let gone = WebExtensionRecord(
+            source: .appExtension(path: root.appending(path: "Gone.app/Contents/PlugIns/Gone.appex").path),
+            name: "Gone", isEnabled: false, grantedPermissions: [], grantedMatchPatterns: []
+        )
+        try library.saveRecords([gone])
+        let manager = ExtensionManager(library: library, storageIdentifier: nil)
+        manager.mayRun = { false }
+
+        await manager.setEnabled(gone.id, true)
+        XCTAssertEqual(manager.records.first?.isEnabled, true, "the switch stays on")
+        XCTAssertNil(manager.failures[gone.id], "nothing tried to start")
+        XCTAssertTrue(manager.isHeldForPlus)
+
+        let other = root.appending(path: "Other.app/Contents/PlugIns/Other.appex").path
+        let added = await manager.add(.appExtension(path: other),
+                                      summary: WebExtensionSummary(name: "Other", version: nil, summary: nil, icon: nil,
+                                                                   permissions: [], matchPatterns: [], needsNativeApp: false, problems: []))
+        XCTAssertNil(manager.failures[added.id], "an add without Plus starts nothing")
+
+        manager.mayRun = { true }
+        await manager.startHeldForPlus()
+        XCTAssertNotNil(manager.failures[gone.id], "Plus starts what was held")
+        XCTAssertNotNil(manager.failures[added.id])
+    }
+
     func testDebugAndReleaseKeepSeparateLists() {
         XCTAssertTrue(ExtensionManager.defaultDirectory.path.contains("Chorus-debug"),
                       "tests run Debug, which must never read the release list")

@@ -56,6 +56,7 @@ struct AddServiceSheet: View {
             }
         }
         .frame(width: 520, height: 480)
+        .plusSheet(in: .addService)
         .onAppear {
             if let tab = appState.pendingAddServiceTab {
                 selectedTab = tab
@@ -220,7 +221,7 @@ struct AddServiceSheet: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("Choose App…") { chooseMacApp() }
+            Button("Choose App…") { appState.withPlus(.macApps, in: .addService) { chooseMacApp() } }
                 .buttonStyle(.borderedProminent)
             if let macAppError {
                 Text(macAppError)
