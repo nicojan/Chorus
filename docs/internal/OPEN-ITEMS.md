@@ -1,5 +1,20 @@
 # Open items
 
+## Released: 1.5.41 on 2026-12-19, three questions fixed
+
+Build 54, tag `v1.5.41` on `932be50`. DMG 14,132,033 bytes, sha256 `ad5b7e11…3e00`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Built with `hdiutil`. Appcast `3aa1ed2`, served by both feeds. Cask `3d17658` here, `7945af1` in the tap; `brew style`, `livecheck` and `audit` all passed. No What's New sheet, no schema change, no engine API change. Nico decided on 2026-12-19 to release #71 and #68 without Plus or Chinese.
+
+- PR #71 (`72f3ddd`): the delete-space question shows a sheet when it has more than three choices, since macOS drops the rest of a confirmation dialog's buttons. Delete Services Too is red in the sheet (Nico, 2026-12-19), below the moves, with Cancel last. Red text on the bordered button; the words stay the main signal. Seen in light and dark from a temporary test that drew the sheet off screen. Not seen with Increase Contrast: an `NSAppearance` named for high contrast cannot be set on one window, and turning the Mac's own setting on would change Nico's screen. SwiftUI's red is the system red, which macOS darkens under Increase Contrast. Measured contrast of the red text on the button: about 2.8:1 in light, 3.4:1 in dark, the same red Apple's own alerts use.
+- PR #68 (`0925042`): Show Chorus Window in the Dock menu.
+- PR #72 (`a0b921e`): Return removed an extension, since Remove was the first button of its question. Cancel is now the default (Return) and Remove is marked destructive (Nico, 2026-12-19). AppKit gives a button named Cancel the Escape key unless it is added first, and here it is first, so `RemoveExtensionQuestion.ask` catches Escape with a local key monitor while the alert runs. Tests went red on the old alert; a mutant without the monitor went red too. Return end to end is tested through the key equivalent only: AppKit sends key equivalents to an active app, and a test must not take the focus.
+- `docs/announcement.json`: `maxVersion` 1.5.41 and the Invite a Friend text Nico approved on 2026-12-19, in the release commit. Both served live.
+- A qa-reviewer pass on the release diff found no code defect. It asked for CI on the release commit (green on 15 and 26, run 50467371307) and a truer CHANGELOG line (done). Its other notes: the Edit Space sheet with two or more other spaces puts the question's sheet over the editor's, checked by hand only on macOS 27; the share text says "install", while a Mac becomes a founder at its first launch; `testTypedEscapeCancels` puts a real alert on screen during a test run.
+
+### Still open from 1.5.41
+
+- Increase Contrast on the delete-space sheet, by hand.
+- Edit Space > Delete with two or more other spaces on macOS 15 or 26.
+
 ## Released: 1.5.40 on 2026-12-12, a message for everyone and pages that cannot draw
 
 Build 53, tag `v1.5.40` on `8a8581e`. DMG 14,068,708 bytes, sha256 `a5773d7e…9f2d`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Built with `hdiutil`, since Nico was at the Mac. Appcast `e0c79e3`, served by both feeds. Cask `418ec05` here, `b61279f` in the tap. No What's New sheet and no schema change.
