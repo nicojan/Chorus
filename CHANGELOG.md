@@ -7,7 +7,7 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 ### Fixed
 
-- If you had two or more other spaces, the question Chorus asks before it deletes a space left out two buttons: Delete Services Too and Cancel. macOS shows only the first few buttons of such a question and drops the rest. Chorus now shows every choice.
+- If you had two or more other spaces, the question Chorus asks before it deletes a space left out two buttons: Delete Services Too and Cancel. macOS shows only the first few buttons of such a question and drops the rest. Chorus now shows every choice, with Delete Services Too in red.
 
 ## [1.5.40] - 2026-12-12
 

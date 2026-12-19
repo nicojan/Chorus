@@ -127,11 +127,18 @@ struct SpaceDeletionPrompt: Equatable, Identifiable {
 /// The button for one answer.
 private struct SpaceDeletionChoiceButton: View {
     let choice: SpaceDeletionChoice
+    /// Colors a delete red. A dialog colors its own buttons; a bordered button
+    /// in a sheet does not, so the sheet asks. The words still say what it does.
+    var colorsDelete = false
     let action: () -> Void
 
     var body: some View {
         Button(role: role, action: action) {
-            label.frame(maxWidth: .infinity)
+            if colorsDelete, role == .destructive {
+                label.foregroundStyle(.red).frame(maxWidth: .infinity)
+            } else {
+                label.frame(maxWidth: .infinity)
+            }
         }
     }
 
@@ -253,7 +260,7 @@ private struct SpaceDeletionSheet: View {
     private func buttons(for choices: [SpaceDeletionChoice]) -> some View {
         VStack(spacing: 8) {
             ForEach(choices, id: \.self) { choice in
-                SpaceDeletionChoiceButton(choice: choice) { pick(choice) }
+                SpaceDeletionChoiceButton(choice: choice, colorsDelete: true) { pick(choice) }
             }
         }
     }
