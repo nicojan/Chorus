@@ -18,8 +18,8 @@ enum WhatsNew {
             Item(
                 id: "no-spaces",
                 systemImage: "square.stack.3d.up.slash",
-                title: "No spaces needed",
-                detail: "You can delete every space and keep only the services you see everywhere. Deleting a space now also asks where its services go.",
+                title: String(localized: "No spaces needed"),
+                detail: String(localized: "You can delete every space and keep only the services you see everywhere. Deleting a space now also asks where its services go."),
                 action: nil,
                 actionTitle: ""
             ),
@@ -28,24 +28,24 @@ enum WhatsNew {
             Item(
                 id: "web-extensions",
                 systemImage: "puzzlepiece.extension",
-                title: "Web extensions",
-                detail: "Add one in Settings > Extensions: a Safari extension from one of your Mac apps, or a Chrome or Firefox build from a file. Its button sits at the end of the toolbar. Needs macOS 15.4 or later.",
+                title: String(localized: "Web extensions"),
+                detail: String(localized: "Add one in Settings > Extensions: a Safari extension from one of your Mac apps, or a Chrome or Firefox build from a file. Its button sits at the end of the toolbar. Needs macOS 15.4 or later."),
                 action: nil,
                 actionTitle: ""
             ),
             Item(
                 id: "browser-identity",
                 systemImage: "safari",
-                title: "Choose the browser a service sees",
-                detail: "In Edit Service, pick Safari, iPhone or a user agent you type. Some sites turn away browsers they don't know.",
+                title: String(localized: "Choose the browser a service sees"),
+                detail: String(localized: "In Edit Service, pick Safari, iPhone or a user agent you type. Some sites turn away browsers they don't know."),
                 action: .editSelectedService,
-                actionTitle: "Edit Service"
+                actionTitle: String(localized: "Edit Service")
             ),
             Item(
                 id: "idle-lock",
                 systemImage: "lock",
-                title: "Lock when you step away",
-                detail: "Settings > Privacy can lock Chorus after 1 to 60 minutes with no keyboard or mouse use. It needs the app lock to be on.",
+                title: String(localized: "Lock when you step away"),
+                detail: String(localized: "Settings > Privacy can lock Chorus after 1 to 60 minutes with no keyboard or mouse use. It needs the app lock to be on."),
                 action: nil,
                 actionTitle: ""
             ),
@@ -54,8 +54,8 @@ enum WhatsNew {
             Item(
                 id: "global-placement",
                 systemImage: "arrow.up.and.down.square",
-                title: "Move the services shown in every space",
-                detail: "Drag their box by its edge to the bottom of the rail or to either end of the bar, or right-click the edge and choose Move Global Services. Settings has the same choice under Appearance.",
+                title: String(localized: "Move the services shown in every space"),
+                detail: String(localized: "Drag their box by its edge to the bottom of the rail or to either end of the bar, or right-click the edge and choose Move Global Services. Settings has the same choice under Appearance."),
                 action: nil,
                 actionTitle: ""
             ),
@@ -64,8 +64,8 @@ enum WhatsNew {
             Item(
                 id: "service-groups",
                 systemImage: "square.dashed",
-                title: "Service groups",
-                detail: "Drag a service onto another and hold it still for a moment, or right-click it and choose Group with. The two sit together in a box. Drag the box by its edge to move them as one, and right-click the edge to name it.",
+                title: String(localized: "Service groups"),
+                detail: String(localized: "Drag a service onto another and hold it still for a moment, or right-click it and choose Group with. The two sit together in a box. Drag the box by its edge to move them as one, and right-click the edge to name it."),
                 action: nil,
                 actionTitle: ""
             ),
@@ -74,24 +74,24 @@ enum WhatsNew {
             Item(
                 id: "global-services",
                 systemImage: "square.stack.3d.up",
-                title: "Services in every space",
-                detail: "Right-click a service and choose Show in Every Space. It stays at the top of the rail wherever you are, with one sign-in and one badge.",
+                title: String(localized: "Services in every space"),
+                detail: String(localized: "Right-click a service and choose Show in Every Space. It stays at the top of the rail wherever you are, with one sign-in and one badge."),
                 action: nil,
                 actionTitle: ""
             ),
             Item(
                 id: "dividers",
                 systemImage: "minus",
-                title: "Dividers",
-                detail: "Right-click a service and choose Add Divider to draw a line after it. Drag a divider to move it, or drag it off the rail to remove it.",
+                title: String(localized: "Dividers"),
+                detail: String(localized: "Right-click a service and choose Add Divider to draw a line after it. Drag a divider to move it, or drag it off the rail to remove it."),
                 action: nil,
                 actionTitle: ""
             ),
             Item(
                 id: "shared-sign-in",
                 systemImage: "person.2",
-                title: "One sign-in per space",
-                detail: "Services you add to a space now share its sign-in, so signing in to Google once covers Gmail and Calendar there. The services you had keep their own sign-ins, so nobody is signed out. To keep a second account apart, choose its own sign-in when you add it.",
+                title: String(localized: "One sign-in per space"),
+                detail: String(localized: "Services you add to a space now share its sign-in, so signing in to Google once covers Gmail and Calendar there. The services you had keep their own sign-ins, so nobody is signed out. To keep a second account apart, choose its own sign-in when you add it."),
                 action: nil,
                 actionTitle: ""
             ),
@@ -100,8 +100,8 @@ enum WhatsNew {
             Item(
                 id: "service-tabs",
                 systemImage: "square.on.square",
-                title: "Pages open as tabs",
-                detail: "When a service opens one of its own pages in a new window, such as a design in Canva, the page now opens as a tab inside the service. Press ⌘W to close it.",
+                title: String(localized: "Pages open as tabs"),
+                detail: String(localized: "When a service opens one of its own pages in a new window, such as a design in Canva, the page now opens as a tab inside the service. Press ⌘W to close it."),
                 action: nil,
                 actionTitle: ""
             ),
@@ -110,18 +110,18 @@ enum WhatsNew {
             Item(
                 id: "mac-apps",
                 systemImage: "macwindow",
-                title: "Mac apps in the rail",
-                detail: "Add an app with no web version, such as LINE. Chorus opens it over the page area and shows its unread count.",
+                title: String(localized: "Mac apps in the rail"),
+                detail: String(localized: "Add an app with no web version, such as LINE. Chorus opens it over the page area and shows its unread count."),
                 action: .addMacApp,
-                actionTitle: "Show Me"
+                actionTitle: String(localized: "Show Me")
             ),
             Item(
                 id: "layouts",
                 systemImage: "rectangle.split.3x1",
-                title: "Four layouts",
-                detail: "Keep the rail on the left, move your services to a bar along the top, or mix the two. They're in Settings, under General.",
+                title: String(localized: "Four layouts"),
+                detail: String(localized: "Keep the rail on the left, move your services to a bar along the top, or mix the two. They're in Settings, under General."),
                 action: .showLayouts,
-                actionTitle: "Show Layouts"
+                actionTitle: String(localized: "Show Layouts")
             ),
         ],
     ]

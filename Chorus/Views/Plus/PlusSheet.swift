@@ -59,7 +59,7 @@ struct PlusSheet: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(feature.map { "\($0.title) is part of Chorus Plus" } ?? "Chorus Plus")
                     .font(.headline)
-                Text(feature?.summary ?? "A few extra features, each with a free trial. Everything else in Chorus stays free.")
+                Text(feature?.summary ?? String(localized: "A few extra features, each with a free trial. Everything else in Chorus stays free."))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -86,9 +86,9 @@ struct PlusSheet: View {
     }
 
     private func trialEndedText(_ feature: PremiumFeature) -> String {
-        guard let start = appState.plus.trialStart(feature) else { return "Your trial has ended." }
+        guard let start = appState.plus.trialStart(feature) else { return String(localized: "Your trial has ended.") }
         let end = start.addingTimeInterval(TrialLedger.length).formatted(date: .abbreviated, time: .omitted)
-        return "Your trial ended on \(end). What you set up during it is still here."
+        return String(localized: "Your trial ended on \(end). What you set up during it is still here.")
     }
 
     private func buyRow(_ feature: PremiumFeature?) -> some View {
@@ -102,8 +102,8 @@ struct PlusSheet: View {
     }
 
     private func continueTitle(_ request: PlusRequest?) -> String {
-        guard let feature = request?.feature, appState.plusPendingAction != nil else { return "Close" }
-        return appState.plus.isEntitled(feature) ? "Continue" : "Not Now"
+        guard let feature = request?.feature, appState.plusPendingAction != nil else { return String(localized: "Close") }
+        return appState.plus.isEntitled(feature) ? String(localized: "Continue") : String(localized: "Not Now")
     }
 }
 

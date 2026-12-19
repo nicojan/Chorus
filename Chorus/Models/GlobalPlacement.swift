@@ -29,14 +29,14 @@ enum GlobalSpot: Hashable, CaseIterable, Sendable {
     /// The picker label.
     nonisolated var title: String {
         switch self {
-        case .spaceStripTop: "Above the spaces"
-        case .spaceStripBottom: "Below the spaces"
-        case .servicesBarLeft: "Left end of the services bar"
-        case .servicesBarRight: "Right end of the services bar"
-        case .railTop: "Top of the rail"
-        case .railBottom: "Bottom of the rail"
-        case .barLeft: "Left end of the bar"
-        case .barRight: "Right end of the bar"
+        case .spaceStripTop: String(localized: "Above the spaces")
+        case .spaceStripBottom: String(localized: "Below the spaces")
+        case .servicesBarLeft: String(localized: "Left end of the services bar")
+        case .servicesBarRight: String(localized: "Right end of the services bar")
+        case .railTop: String(localized: "Top of the rail")
+        case .railBottom: String(localized: "Bottom of the rail")
+        case .barLeft: String(localized: "Left end of the bar")
+        case .barRight: String(localized: "Right end of the bar")
         }
     }
 

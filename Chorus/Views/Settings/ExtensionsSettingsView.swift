@@ -109,7 +109,7 @@ struct ExtensionsSettingsView: View {
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = [.folder, .zip] + ["crx", "xpi"].compactMap { UTType(filenameExtension: $0) }
-        panel.message = "Choose an extension folder, or a .zip, .crx or .xpi file."
+        panel.message = String(localized: "Choose an extension folder, or a .zip, .crx or .xpi file.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         isWorking = true
         Task {
@@ -147,15 +147,15 @@ struct ExtensionsSettingsView: View {
 
     private func remove(_ record: WebExtensionRecord) {
         let alert = NSAlert()
-        alert.messageText = "Remove \(record.name)?"
-        alert.informativeText = "Chorus deletes the extension's settings and anything it stored."
-        alert.addButton(withTitle: "Remove")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = String(localized: "Remove \(record.name)?")
+        alert.informativeText = String(localized: "Chorus deletes the extension's settings and anything it stored.")
+        alert.addButton(withTitle: String(localized: "Remove"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         Task {
             let dataRemoved = await manager.remove(record.id)
             if !dataRemoved {
-                errorMessage = "Chorus removed \(record.name), but couldn't reach the settings it stored, because its files are missing or damaged. They stay on this Mac."
+                errorMessage = String(localized: "Chorus removed \(record.name), but couldn't reach the settings it stored, because its files are missing or damaged. They stay on this Mac.")
             }
         }
     }
@@ -258,10 +258,10 @@ private struct ExtensionRow: View {
     private var status: String {
         let source: String
         switch record.source {
-        case .appExtension: source = "Safari extension"
-        case .package: source = "Added from a file"
+        case .appExtension: source = String(localized: "Safari extension")
+        case .package: source = String(localized: "Added from a file")
         }
-        let version = details?.version.map { "Version \($0) · " } ?? ""
+        let version = details?.version.map { String(localized: "Version \($0)") + " · " } ?? ""
         return ExtensionRowText.status(failure: manager.failures[record.id], isEnabled: record.isEnabled, isHeld: isHeld, details: version + source)
     }
 
@@ -282,16 +282,16 @@ private struct ExtensionRow: View {
 /// its switch on, since it runs once Plus covers extensions, but says it is
 /// not running.
 enum ExtensionRowText {
-    static let held = "Not running without Chorus Plus"
+    static let held = String(localized: "Not running without Chorus Plus")
 
     static func status(failure: String?, isEnabled: Bool, isHeld: Bool, details: String) -> String {
         if let failure { return failure }
-        guard isEnabled else { return "Off" }
+        guard isEnabled else { return String(localized: "Off") }
         return isHeld ? held : details
     }
 
     static func switchValue(isEnabled: Bool, isHeld: Bool) -> String {
-        guard isEnabled else { return "Off" }
-        return isHeld ? "On, not running without Chorus Plus" : "On"
+        guard isEnabled else { return String(localized: "Off") }
+        return isHeld ? String(localized: "On, not running without Chorus Plus") : String(localized: "On")
     }
 }
