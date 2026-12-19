@@ -95,7 +95,7 @@ struct ExtensionsSettingsView: View {
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = [.folder, .zip] + ["crx", "xpi"].compactMap { UTType(filenameExtension: $0) }
-        panel.message = "Choose an extension folder, or a .zip, .crx or .xpi file."
+        panel.message = String(localized: "Choose an extension folder, or a .zip, .crx or .xpi file.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         isWorking = true
         Task {
@@ -136,7 +136,7 @@ struct ExtensionsSettingsView: View {
         Task {
             let dataRemoved = await manager.remove(record.id)
             if !dataRemoved {
-                errorMessage = "Chorus removed \(record.name), but couldn't reach the settings it stored, because its files are missing or damaged. They stay on this Mac."
+                errorMessage = String(localized: "Chorus removed \(record.name), but couldn't reach the settings it stored, because its files are missing or damaged. They stay on this Mac.")
             }
         }
     }
@@ -151,13 +151,13 @@ struct RemoveExtensionQuestion {
     let alert = NSAlert()
 
     init(name: String) {
-        alert.messageText = "Remove \(name)?"
-        alert.informativeText = "Chorus deletes the extension's settings and anything it stored."
+        alert.messageText = String(localized: "Remove \(name)?")
+        alert.informativeText = String(localized: "Chorus deletes the extension's settings and anything it stored.")
         // The first button added is the rightmost. AppKit gives a button
         // named Cancel the Escape key, so it is made the default by hand, and
         // Escape is caught while the question is up.
-        alert.addButton(withTitle: "Cancel").keyEquivalent = "\r"
-        let remove = alert.addButton(withTitle: "Remove")
+        alert.addButton(withTitle: String(localized: "Cancel")).keyEquivalent = "\r"
+        let remove = alert.addButton(withTitle: String(localized: "Remove"))
         remove.hasDestructiveAction = true
     }
 
@@ -262,13 +262,13 @@ private struct ExtensionRow: View {
 
     private var status: String {
         if let failure = manager.failures[record.id] { return failure }
-        guard record.isEnabled else { return "Off" }
+        guard record.isEnabled else { return String(localized: "Off") }
         let source: String
         switch record.source {
-        case .appExtension: source = "Safari extension"
-        case .package: source = "Added from a file"
+        case .appExtension: source = String(localized: "Safari extension")
+        case .package: source = String(localized: "Added from a file")
         }
-        let version = details?.version.map { "Version \($0) · " } ?? ""
+        let version = details?.version.map { String(localized: "Version \($0)") + " · " } ?? ""
         return version + source
     }
 

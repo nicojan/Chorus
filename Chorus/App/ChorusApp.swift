@@ -247,7 +247,7 @@ struct ChorusApp: App {
         centred.alignment = .center
 
         let credits = NSMutableAttributedString(
-            string: "One window for the services you keep open all day.\n\n",
+            string: String(localized: "One window for the services you keep open all day.\n\n"),
             attributes: [
                 .font: NSFont.systemFont(ofSize: 11),
                 .foregroundColor: NSColor.secondaryLabelColor,
@@ -256,7 +256,7 @@ struct ChorusApp: App {
         )
         credits.append(
             NSAttributedString(
-                string: "Buy me a coffee",
+                string: String(localized: "Buy me a coffee"),
                 attributes: [
                     .font: NSFont.systemFont(ofSize: 11),
                     .foregroundColor: NSColor.linkColor,

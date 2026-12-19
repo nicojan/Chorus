@@ -425,7 +425,7 @@ private struct SpaceButton: View {
             }
         }
         .buttonStyle(.plain)
-        .help(isMuted ? "\(space.name) (muted)" : space.name)
+        .help(isMuted ? String(localized: "\(space.name) (muted)") : space.name)
         .onHover { hovering in
             isHovering = hovering
         }
@@ -504,10 +504,10 @@ private struct SpaceButton: View {
     private var accessibilityLabelText: String {
         var parts = [space.name]
         if badgeCount > 0 {
-            parts.append(badgeCount == 1 ? "1 unread" : "\(badgeCount) unread")
+            parts.append(badgeCount == 1 ? String(localized: "1 unread") : String(localized: "\(badgeCount) unread"))
         }
-        if isMuted { parts.append("muted") }
-        return parts.joined(separator: ", ")
+        if isMuted { parts.append(String(localized: "muted")) }
+        return LocalizedText.details(parts)
     }
 
     private var fillStyle: AnyShapeStyle {

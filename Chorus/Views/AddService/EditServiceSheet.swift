@@ -181,7 +181,7 @@ struct EditServiceSheet: View {
 
             if hibernationPolicy == .after && !service.isNotificationCritical {
                 Stepper(value: $hibernateAfterMinutes, in: 1...120) {
-                    Text("Idle for \(hibernateAfterMinutes) minute\(hibernateAfterMinutes == 1 ? "" : "s")")
+                    Text(hibernateAfterMinutes == 1 ? "Idle for 1 minute" : "Idle for \(hibernateAfterMinutes) minutes")
                 }
                 .accessibilityLabel("Hibernate after \(hibernateAfterMinutes) minutes idle")
             }
@@ -279,15 +279,15 @@ struct EditServiceSheet: View {
             .map { space in
                 SignInOption(
                     store: ServiceAdding.sharedStore(forSpace: space.id),
-                    title: "Shared in \(space.name)",
-                    phrase: "the sign-in \(space.name) shares"
+                    title: String(localized: "Shared in \(space.name)"),
+                    phrase: String(localized: "the sign-in \(space.name) shares")
                 )
             }
         if service.isGlobalEffective || service.dataStoreIdentifier == ServiceAdding.globalStore {
             options.append(SignInOption(
                 store: ServiceAdding.globalStore,
-                title: "Shared by every-space services",
-                phrase: "the sign-in every-space services share"
+                title: String(localized: "Shared by every-space services"),
+                phrase: String(localized: "the sign-in every-space services share")
             ))
         }
         return options
@@ -305,10 +305,10 @@ struct EditServiceSheet: View {
         let storeOptions = byStore
             .map { store, members -> SignInOption in
                 let names = AppState.listed(members.map(\.label).sorted())
-                return SignInOption(store: store, title: "Same as \(names)", phrase: "\(names)'s sign-in")
+                return SignInOption(store: store, title: String(localized: "Same as \(names)"), phrase: String(localized: "\(names)'s sign-in"))
             }
             .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-        let own = SignInOption(store: nil, title: "Its own", phrase: "a new sign-in of its own, signed out")
+        let own = SignInOption(store: nil, title: String(localized: "Its own"), phrase: String(localized: "a new sign-in of its own, signed out"))
         return [own] + shared + storeOptions
     }
 
@@ -345,29 +345,32 @@ struct EditServiceSheet: View {
     private var signInNote: String? {
         let partners = currentPartners.map(\.label)
         let partnerNames = AppState.listed(partners)
-        let keep = partners.count == 1 ? "keeps" : "keep"
         let current = service.dataStoreIdentifier
         guard signInTarget != initialSignInTarget else {
-            if !partners.isEmpty { return "Shares its sign-in with \(partnerNames)." }
+            if !partners.isEmpty { return String(localized: "Shares its sign-in with \(partnerNames).") }
             if let option = sharedOptions.first(where: { $0.store == current }) {
-                return "Uses \(option.phrase). Services added there join it."
+                return String(localized: "Uses \(option.phrase). Services added there join it.")
             }
             return nil
         }
-        let phrase = signInOptions.first { $0.store == signInTarget }?.phrase ?? "another sign-in"
+        let phrase = signInOptions.first { $0.store == signInTarget }?.phrase ?? String(localized: "another sign-in")
         if partners.isEmpty {
-            return "Saving deletes this service's saved sign-in on this Mac and moves it to \(phrase)."
+            return String(localized: "Saving deletes this service's saved sign-in on this Mac and moves it to \(phrase).")
         }
-        return "Saving moves this service to \(phrase). \(partnerNames) \(keep) the current one."
+        return partners.count == 1
+            ? String(localized: "Saving moves this service to \(phrase). \(partnerNames) keeps the current one.")
+            : String(localized: "Saving moves this service to \(phrase). \(partnerNames) keep the current one.")
     }
 
     private var clearSessionMessage: String {
         let partners = currentPartners.map(\.label)
         guard !partners.isEmpty else {
-            return "This clears this service's cookies and storage on this Mac. You'll need to sign in again."
+            return String(localized: "This clears this service's cookies and storage on this Mac. You'll need to sign in again.")
         }
-        let everyone = partners.count == 1 ? "both" : "all of them"
-        return "This clears the cookies and storage this service shares with \(AppState.listed(partners)), so \(everyone) sign out on this Mac."
+        let names = AppState.listed(partners)
+        return partners.count == 1
+            ? String(localized: "This clears the cookies and storage this service shares with \(names), so both sign out on this Mac.")
+            : String(localized: "This clears the cookies and storage this service shares with \(names), so all of them sign out on this Mac.")
     }
 
     private func loadFields() {
@@ -485,7 +488,7 @@ struct EditServiceSheet: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            CodeTextEditor(text: $customJS, label: "Custom JavaScript")
+            CodeTextEditor(text: $customJS, label: String(localized: "Custom JavaScript"))
                 .frame(height: 120)
                 .overlay(
                     RoundedRectangle(cornerRadius: ChorusRadius.control)
@@ -505,7 +508,7 @@ struct EditServiceSheet: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            CodeTextEditor(text: $customCSS, label: "Custom CSS")
+            CodeTextEditor(text: $customCSS, label: String(localized: "Custom CSS"))
                 .frame(height: 120)
                 .overlay(
                     RoundedRectangle(cornerRadius: ChorusRadius.control)
@@ -622,7 +625,7 @@ struct EditServiceSheet: View {
                     dismiss()
                 } else {
                     // The other changes are saved by now; only the sign-in failed.
-                    errorMessage = "Chorus couldn't change the sign-in. Your other changes are saved."
+                    errorMessage = String(localized: "Chorus couldn't change the sign-in. Your other changes are saved.")
                 }
             }
         }
@@ -633,7 +636,7 @@ struct EditServiceSheet: View {
     private func saveNativeAppEdits() {
         let trimmedLabel = label.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedLabel.isEmpty else {
-            errorMessage = "Label can't be empty"
+            errorMessage = String(localized: "Label can't be empty")
             return
         }
         service.label = trimmedLabel

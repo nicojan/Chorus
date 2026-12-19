@@ -40,7 +40,7 @@ struct AccessibilityAlerts: ViewModifier {
 
     private static func launchMessage(_ names: [String]) -> String {
         names.count == 1
-            ? "\(names[0]) needs it to show its unread count and stay in place."
-            : "\(names.formatted(.list(type: .and))) need it to show unread counts and stay in place."
+            ? String(localized: "\(names[0]) needs it to show its unread count and stay in place.")
+            : String(localized: "\(names.formatted(.list(type: .and))) need it to show unread counts and stay in place.")
     }
 }

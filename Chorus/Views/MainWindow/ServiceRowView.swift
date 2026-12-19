@@ -134,7 +134,7 @@ struct ServiceRowView: View {
             needsAttention: needsAttention
         )
         let parts = [label, spaceName, group?.spoken].compactMap { $0 }
-        return parts.joined(separator: ", ")
+        return LocalizedText.details(parts)
     }
 
     /// The two forms cross-fade when the rail changes between them.

@@ -50,7 +50,7 @@ struct SpaceDeletionDialog: ViewModifier {
             if appState.deleteSpace(pending.spaceID) {
                 onDeleted?()
             } else {
-                failure = "Chorus couldn't delete \(pending.name), so it is still there."
+                failure = String(localized: "Chorus couldn't delete \(pending.name), so it is still there.")
             }
             return
         }
@@ -59,8 +59,8 @@ struct SpaceDeletionDialog: ViewModifier {
             return
         }
         failure = stoppedAt.isEmpty
-            ? "\(pending.name) is still there, with its services."
-            : "Chorus couldn't move \(stoppedAt), so \(pending.name) is still there. Services that moved before it stay where they went."
+            ? String(localized: "\(pending.name) is still there, with its services.")
+            : String(localized: "Chorus couldn't move \(stoppedAt), so \(pending.name) is still there. Services that moved before it stay where they went.")
     }
 
     private struct Pending {
@@ -182,7 +182,7 @@ struct SpaceDeletionQuestion: ViewModifier {
     func body(content: Content) -> some View {
         content
             .confirmationDialog(
-                "Delete \(prompt?.spaceName ?? "space")?",
+                "Delete \(prompt?.spaceName ?? String(localized: "space"))?",
                 isPresented: Binding(get: { prompt != nil && fitsDialog }, set: { if !$0 { cancel() } }),
                 titleVisibility: .visible,
                 presenting: prompt

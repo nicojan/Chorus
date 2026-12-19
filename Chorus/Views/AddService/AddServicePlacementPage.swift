@@ -92,26 +92,26 @@ struct AddServicePlacementPage: View {
     private var signInNote: String {
         // With no space, the service goes in the global group, named as the
         // rail and the menu bar name it.
-        let place = spaceName.map { showInEverySpace ? "every space" : $0 } ?? "Global"
+        let place = spaceName.map { showInEverySpace ? String(localized: "every space") : $0 } ?? String(localized: "Global")
         if keepSeparate {
             if let sameSite {
-                return "It starts signed out, apart from \(sameSite), so it can use another account."
+                return String(localized: "It starts signed out, apart from \(sameSite), so it can use another account.")
             }
-            return "It starts signed out and keeps its own cookies, for a second account of a site."
+            return String(localized: "It starts signed out and keeps its own cookies, for a second account of a site.")
         }
         if let sameSite {
             return isChat
-                ? "\(sameSite) already uses this sign-in. Two copies of a chat service on one sign-in compete for it, so this one needs its own."
-                : "\(sameSite) already uses this sign-in, so this one would open the same account."
+                ? String(localized: "\(sameSite) already uses this sign-in. Two copies of a chat service on one sign-in compete for it, so this one needs its own.")
+                : String(localized: "\(sameSite) already uses this sign-in, so this one would open the same account.")
         }
         if sharers.isEmpty {
-            return "It starts signed out. Services you add to \(place) after it share its sign-in."
+            return String(localized: "It starts signed out. Services you add to \(place) after it share its sign-in.")
         }
-        return "It shares a sign-in with \(AppState.listed(sharers)), so signing in to one signs in the others."
+        return String(localized: "It shares a sign-in with \(AppState.listed(sharers)), so signing in to one signs in the others.")
     }
 
     @ViewBuilder
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.subheadline)

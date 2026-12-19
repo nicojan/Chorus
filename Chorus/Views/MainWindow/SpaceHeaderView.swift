@@ -4,13 +4,13 @@ import SwiftUI
 /// can be pinned by a test, the same way `ServiceAccessibility` is.
 enum SpaceHeader {
     static func label(spaceName: String?, badgeCount: Int, isMuted: Bool) -> String {
-        guard let spaceName, !spaceName.isEmpty else { return "No space" }
+        guard let spaceName, !spaceName.isEmpty else { return String(localized: "No space") }
         var parts = [spaceName]
         if badgeCount > 0 {
-            parts.append(badgeCount == 1 ? "1 unread" : "\(badgeCount) unread")
+            parts.append(badgeCount == 1 ? String(localized: "1 unread") : String(localized: "\(badgeCount) unread"))
         }
-        if isMuted { parts.append("muted") }
-        return parts.joined(separator: ", ")
+        if isMuted { parts.append(String(localized: "muted")) }
+        return LocalizedText.details(parts)
     }
 }
 
@@ -149,7 +149,7 @@ struct SpaceHeaderView: View {
     }
 
     private var displayName: String {
-        guard let spaceName, !spaceName.isEmpty else { return "No space" }
+        guard let spaceName, !spaceName.isEmpty else { return String(localized: "No space") }
         return spaceName
     }
 

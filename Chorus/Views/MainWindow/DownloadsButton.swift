@@ -189,9 +189,9 @@ private struct DownloadRow: View {
             Spacer(minLength: 0)
 
             if item.isRunning {
-                iconButton("xmark.circle.fill", label: "Cancel download") { center.cancel(item.id) }
+                iconButton("xmark.circle.fill", label: String(localized: "Cancel download")) { center.cancel(item.id) }
             } else if item.state == .finished {
-                iconButton("magnifyingglass.circle.fill", label: "Show in Finder") { center.reveal(item.id) }
+                iconButton("magnifyingglass.circle.fill", label: String(localized: "Show in Finder")) { center.reveal(item.id) }
             }
         }
         .padding(.horizontal, 12)
@@ -212,13 +212,13 @@ private struct DownloadRow: View {
         let outcome: String
         switch item.state {
         case .running:
-            outcome = item.fraction.map { "\(Int(($0 * 100).rounded()))%" } ?? "Downloading"
+            outcome = item.fraction.map { String(localized: "\(Int(($0 * 100).rounded()))%") } ?? String(localized: "Downloading")
         case .finished:
-            outcome = "Done"
+            outcome = String(localized: "Done")
         case .failed(let message):
-            outcome = "Failed: \(message)"
+            outcome = String(localized: "Failed: \(message)")
         case .cancelled:
-            outcome = "Cancelled"
+            outcome = String(localized: "Cancelled")
         }
         guard let serviceName = item.serviceName else { return outcome }
         return "\(serviceName) · \(outcome)"

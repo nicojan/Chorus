@@ -43,9 +43,9 @@ extension ServiceHealth {
     var spokenDescription: String {
         switch self {
         case .live: return ""
-        case .loading: return "loading"
-        case .failed: return "failed to load"
-        case .signedOut: return "signed out"
+        case .loading: return String(localized: "loading")
+        case .failed: return String(localized: "failed to load")
+        case .signedOut: return String(localized: "signed out")
         }
     }
 }

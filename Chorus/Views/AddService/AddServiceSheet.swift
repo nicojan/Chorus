@@ -29,6 +29,14 @@ struct AddServiceSheet: View {
         case catalog = "Browse"
         case custom = "Custom URL"
         case macApp = "Mac App"
+
+        var title: String {
+            switch self {
+            case .catalog: return String(localized: "Browse")
+            case .custom: return String(localized: "Custom URL")
+            case .macApp: return String(localized: "Mac App")
+            }
+        }
     }
 
     enum CustomServiceInputValidation: Equatable {
@@ -62,7 +70,7 @@ struct AddServiceSheet: View {
     private var pickingPage: some View {
         Picker("", selection: $selectedTab) {
             ForEach(AddServiceTab.allCases, id: \.self) { tab in
-                Text(tab.rawValue).tag(tab)
+                Text(tab.title).tag(tab)
             }
         }
         .pickerStyle(.segmented)
@@ -117,7 +125,7 @@ struct AddServiceSheet: View {
     private var spaceName: String? {
         guard let id = spaceID else { return nil }
         let spaces = (try? modelContext.fetch(FetchDescriptor<Space>(predicate: #Predicate { $0.id == id }))) ?? []
-        return spaces.first?.name ?? "this space"
+        return spaces.first?.name ?? String(localized: "this space")
     }
 
     /// Calm, non-blocking heads-up that passkey sign-in won't work in-app yet.
@@ -230,13 +238,13 @@ struct AddServiceSheet: View {
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "Add"
+        panel.prompt = String(localized: "Add")
         guard panel.runModal() == .OK, let appURL = panel.url,
               let bundleID = Bundle(url: appURL)?.bundleIdentifier
         else { return }
         // Docking Chorus would move and hide its own window. Any build counts.
         guard !NativeApp.isChorus(bundleID: bundleID) else {
-            macAppError = "Chorus can't hold itself in a tab."
+            macAppError = String(localized: "Chorus can't hold itself in a tab.")
             return
         }
         request(.macApp(appURL: appURL, bundleID: bundleID))
@@ -381,11 +389,11 @@ struct AddServiceSheet: View {
             // The space went while the sheet was open. Take the unsaved
             // service back out, or the next save would keep it with no place.
             modelContext.rollback()
-            addError = "Chorus couldn't add it: the space is gone."
+            addError = String(localized: "Chorus couldn't add it: the space is gone.")
             return false
         }
         guard modelContext.saveOrRollBack("add service") else {
-            addError = "Chorus couldn't save the new service."
+            addError = String(localized: "Chorus couldn't save the new service.")
             return false
         }
 
@@ -421,7 +429,7 @@ struct AddServiceSheet: View {
     ) -> CustomServiceInputValidation {
         let label = rawLabel.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !label.isEmpty else {
-            return .invalid("Label can't be empty")
+            return .invalid(String(localized: "Label can't be empty"))
         }
 
         let trimmedURL = rawURL.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -429,18 +437,18 @@ struct AddServiceSheet: View {
               let scheme = components.scheme?.lowercased(),
               ["http", "https"].contains(scheme)
         else {
-            return .invalid("URL must start with https:// or http://")
+            return .invalid(String(localized: "URL must start with https:// or http://"))
         }
 
         guard let host = components.host, !host.isEmpty else {
-            return .invalid("URL must include a host")
+            return .invalid(String(localized: "URL must include a host"))
         }
 
         var normalizedComponents = components
         normalizedComponents.scheme = scheme
 
         guard let url = normalizedComponents.url else {
-            return .invalid("That doesn't look like a valid URL")
+            return .invalid(String(localized: "That doesn't look like a valid URL"))
         }
 
         return .valid(label: label, url: url.absoluteString)

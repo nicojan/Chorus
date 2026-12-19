@@ -1,0 +1,6316 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@  %@" : {
+      "shouldTranslate" : false
+    },
+    "%@ %@" : {
+      "shouldTranslate" : false
+    },
+    "%@ (muted)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（已靜音）"
+          }
+        }
+      }
+    },
+    "%@ already uses this sign-in, so this one would open the same account." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已使用這個登入資料，所以這個服務會打開同一個帳號。"
+          }
+        }
+      }
+    },
+    "%@ already uses this sign-in. Two copies of a chat service on one sign-in compete for it, so this one needs its own." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已使用這個登入資料。同一個聊天服務的兩份副本共用登入資料會互相搶用，所以這個服務需要自己的登入資料。"
+          }
+        }
+      }
+    },
+    "%@ are in no other space. Move them to Global or another space to keep their sign-ins, or delete them with this space. Services that are also in other spaces stay there." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不在其他空間裡。將它們移到「全域」或其他空間即可保留登入狀態，或隨這個空間一起刪除。同時也在其他空間的服務會留在原處。"
+          }
+        }
+      }
+    },
+    "%@ are in no other space. Move them to Global to keep their sign-ins, or delete them with this space. Services that are also in other spaces stay there." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不在其他空間裡。將它們移到「全域」即可保留登入狀態，或隨這個空間一起刪除。同時也在其他空間的服務會留在原處。"
+          }
+        }
+      }
+    },
+    "%@ in %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%2$@」中的 %1$@"
+          }
+        }
+      }
+    },
+    "%@ is in no other space. Move it to Global or another space to keep its sign-in, or delete it with this space. Services that are also in other spaces stay there." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不在其他空間裡。將它移到「全域」或其他空間即可保留登入狀態，或隨這個空間一起刪除。同時也在其他空間的服務會留在原處。"
+          }
+        }
+      }
+    },
+    "%@ is in no other space. Move it to Global to keep its sign-in, or delete it with this space. Services that are also in other spaces stay there." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不在其他空間裡。將它移到「全域」即可保留登入狀態，或隨這個空間一起刪除。同時也在其他空間的服務會留在原處。"
+          }
+        }
+      }
+    },
+    "%@ is still there, with its services." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」和其中的服務都還在。"
+          }
+        }
+      }
+    },
+    "%@ keep their sign-ins, so their cookies come with them." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 會保留各自的登入資料，Cookie 也會一起移動。"
+          }
+        }
+      }
+    },
+    "%@ keeps its sign-in, so its cookies come with it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 會保留登入資料，Cookie 也會一起移動。"
+          }
+        }
+      }
+    },
+    "%@ move together." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 會一起移動。"
+          }
+        }
+      }
+    },
+    "%@ need it to show unread counts and stay in place." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 需要這項權限才能顯示未讀數並固定視窗位置。"
+          }
+        }
+      }
+    },
+    "%@ needs it to show its unread count and stay in place." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 需要這項權限才能顯示未讀數並固定視窗位置。"
+          }
+        }
+      }
+    },
+    "%@ open the same apps from there." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 會從那裡打開同樣的 App。"
+          }
+        }
+      }
+    },
+    "%@ opens in its own window." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 會在自己的視窗中打開。"
+          }
+        }
+      }
+    },
+    "%@ opens the same app from there." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 會從那裡打開同一個 App。"
+          }
+        }
+      }
+    },
+    "%@ shows you as away when its window isn't focused. Turn this on to stay active even while you work in other apps. You can change it later in the service's settings. It may hold back some of its notifications while Chorus is in the background." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "視窗不在最前面時，%@ 會將你顯示為離開。開啟此選項後，即使你在使用其他 App，狀態仍會保持上線。你之後可以在服務的設定中更改。Chorus 在背景執行時，這個服務可能會少送一些通知。"
+          }
+        }
+      }
+    },
+    "%@ stay where they are and still use the same cookies." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 會留在原處，並繼續使用同一組 Cookie。"
+          }
+        }
+      }
+    },
+    "%@ stays where it is and still uses the same cookies." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 會留在原處，並繼續使用同一組 Cookie。"
+          }
+        }
+      }
+    },
+    "%@ wants more access" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」想取得更多權限"
+          }
+        }
+      }
+    },
+    "%@ wants to use your %@. Change this anytime in the service's settings." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 想使用你的%2$@。你隨時可以在服務的設定中更改。"
+          }
+        }
+      }
+    },
+    "%@ — damaged" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（已損壞）"
+          }
+        }
+      }
+    },
+    "%@'s sign-in" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」的登入資料"
+          }
+        }
+      }
+    },
+    "%@, empty" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，空白"
+          }
+        }
+      }
+    },
+    "%@, opened by %@, wants to use your %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 %2$@ 打開的 %1$@ 想使用你的%3$@。"
+          }
+        }
+      }
+    },
+    "%@. Right-click to add a divider." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@。按右鍵可加入分隔線。"
+          }
+        }
+      }
+    },
+    "%lld" : {
+      "shouldTranslate" : false
+    },
+    "%lld minutes" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 分鐘"
+          }
+        }
+      }
+    },
+    "%lld services" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個服務"
+          }
+        }
+      }
+    },
+    "%lld spaces" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個空間"
+          }
+        }
+      }
+    },
+    "%lld unread" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 則未讀"
+          }
+        }
+      }
+    },
+    "%lld%%" : {
+      "shouldTranslate" : false
+    },
+    "1 hour" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 小時"
+          }
+        }
+      }
+    },
+    "1 minute" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 分鐘"
+          }
+        }
+      }
+    },
+    "1 service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 個服務"
+          }
+        }
+      }
+    },
+    "1 space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 個空間"
+          }
+        }
+      }
+    },
+    "1 unread" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 則未讀"
+          }
+        }
+      }
+    },
+    "10 minutes" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 分鐘"
+          }
+        }
+      }
+    },
+    "15 minutes" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 分鐘"
+          }
+        }
+      }
+    },
+    "30 minutes" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 分鐘"
+          }
+        }
+      }
+    },
+    "5 minutes" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 分鐘"
+          }
+        }
+      }
+    },
+    "99+" : {
+      "shouldTranslate" : false
+    },
+    "999+" : {
+      "shouldTranslate" : false
+    },
+    "A file can be a .zip, .crx or .xpi, or a folder with a manifest.json in it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案可以是 .zip、.crx 或 .xpi，也可以是內含 manifest.json 的檔案夾。"
+          }
+        }
+      }
+    },
+    "A link to a site no service covers opens here instead of in your browser. A link to a site one of your services covers still switches to it. You can change this for each service when you edit it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連到沒有任何服務涵蓋的網站時，連結會在這裡打開，而不是在瀏覽器中。連到你的服務所涵蓋的網站時，仍會切換到該服務。編輯服務時可以個別更改。"
+          }
+        }
+      }
+    },
+    "A newer version of Chorus made this file. Update Chorus, then try again." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個檔案是由較新版本的 Chorus 製作的。請更新 Chorus，然後再試一次。"
+          }
+        }
+      }
+    },
+    "About" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於"
+          }
+        }
+      }
+    },
+    "About Chorus" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於 Chorus"
+          }
+        }
+      }
+    },
+    "Above the spaces" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空間上方"
+          }
+        }
+      }
+    },
+    "Accept cookie banners automatically" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動接受 Cookie 橫幅"
+          }
+        }
+      }
+    },
+    "Accessibility" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輔助使用"
+          }
+        }
+      }
+    },
+    "Activities" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活動"
+          }
+        }
+      }
+    },
+    "Actual Size" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "實際大小"
+          }
+        }
+      }
+    },
+    "Ad and tracker blocking uses the HaGezi DNS blocklist. Annoyance hiding uses Fanboy's Annoyance List from EasyList." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "廣告與追蹤器阻擋使用 HaGezi DNS 封鎖清單。隱藏干擾內容使用 EasyList 的 Fanboy's Annoyance List。"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入"
+          }
+        }
+      }
+    },
+    "Add %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入 %@"
+          }
+        }
+      }
+    },
+    "Add %@ in %@?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要將 %1$@加入 %2$@嗎？"
+          }
+        }
+      }
+    },
+    "Add %@?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要加入 %@ 嗎？"
+          }
+        }
+      }
+    },
+    "Add Divider" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入分隔線"
+          }
+        }
+      }
+    },
+    "Add Divider After" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在後方加入分隔線"
+          }
+        }
+      }
+    },
+    "Add Divider Below" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在下方加入分隔線"
+          }
+        }
+      }
+    },
+    "Add Extension" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入延伸功能"
+          }
+        }
+      }
+    },
+    "Add Safari Extension…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入 Safari 延伸功能⋯"
+          }
+        }
+      }
+    },
+    "Add Service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入服務"
+          }
+        }
+      }
+    },
+    "Add Service..." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入服務⋯"
+          }
+        }
+      }
+    },
+    "Add Service…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入服務⋯"
+          }
+        }
+      }
+    },
+    "Add Space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入空間"
+          }
+        }
+      }
+    },
+    "Add Space…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入空間⋯"
+          }
+        }
+      }
+    },
+    "Add a Mac app" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入 Mac App"
+          }
+        }
+      }
+    },
+    "Add a service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入服務"
+          }
+        }
+      }
+    },
+    "Add an app that has no web version. Chorus can't show its window inside a tab, so clicking it opens the app, and its unread count appears in the sidebar." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入沒有網頁版的 App。Chorus 無法在標籤頁中顯示它的視窗，所以按一下會打開該 App，未讀數則顯示在側邊欄。"
+          }
+        }
+      }
+    },
+    "Add an app with no web version, such as LINE. Chorus opens it over the page area and shows its unread count." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入 LINE 這類沒有網頁版的 App。Chorus 會將它的視窗打開在頁面區域的位置，並顯示未讀數。"
+          }
+        }
+      }
+    },
+    "Add divider" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入分隔線"
+          }
+        }
+      }
+    },
+    "Add from a Folder or File…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從檔案夾或檔案加入⋯"
+          }
+        }
+      }
+    },
+    "Add one in Settings > Extensions: a Safari extension from one of your Mac apps, or a Chrome or Firefox build from a file. Its button sits at the end of the toolbar. Needs macOS 15.4 or later." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前往「設定」>「延伸功能」加入：可以是 Mac App 附帶的 Safari 延伸功能，或 Chrome、Firefox 版本的檔案。按鈕會顯示在工具列最後面。需要 macOS 15.4 或以上版本。"
+          }
+        }
+      }
+    },
+    "Add service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入服務"
+          }
+        }
+      }
+    },
+    "Add service by" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入服務的方式"
+          }
+        }
+      }
+    },
+    "Add service. Right-click to add a divider." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入服務。按右鍵可加入分隔線。"
+          }
+        }
+      }
+    },
+    "Add space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入空間"
+          }
+        }
+      }
+    },
+    "Add space. Right-click to add a divider." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入空間。按右鍵可加入分隔線。"
+          }
+        }
+      }
+    },
+    "Added" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加入"
+          }
+        }
+      }
+    },
+    "Added %@ and %lld new spaces." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加入 %1$@和 %2$lld 個新空間。"
+          }
+        }
+      }
+    },
+    "Added %@ and 1 new space." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加入 %@和 1 個新空間。"
+          }
+        }
+      }
+    },
+    "Added %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加入 %@。"
+          }
+        }
+      }
+    },
+    "Added from a file" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從檔案加入"
+          }
+        }
+      }
+    },
+    "Address" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網址"
+          }
+        }
+      }
+    },
+    "After" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閒置時間"
+          }
+        }
+      }
+    },
+    "After a set idle time" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閒置一段時間後"
+          }
+        }
+      }
+    },
+    "All services on the left" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有服務都在左側"
+          }
+        }
+      }
+    },
+    "Allow" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許"
+          }
+        }
+      }
+    },
+    "Allow %@ to use your %@?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要允許 %1$@ 使用你的%2$@嗎？"
+          }
+        }
+      }
+    },
+    "Allow Accessibility" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許輔助使用"
+          }
+        }
+      }
+    },
+    "Allow Accessibility?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要允許輔助使用嗎？"
+          }
+        }
+      }
+    },
+    "Allow notifications" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許通知"
+          }
+        }
+      }
+    },
+    "Always Appear Active" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一律顯示為上線"
+          }
+        }
+      }
+    },
+    "Always Dark" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一律深色"
+          }
+        }
+      }
+    },
+    "Always Light" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一律淺色"
+          }
+        }
+      }
+    },
+    "Always appear active" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一律顯示為上線"
+          }
+        }
+      }
+    },
+    "Always appear active in %@?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要在 %@ 中一律顯示為上線嗎？"
+          }
+        }
+      }
+    },
+    "An app with no web version, like LINE, can sit here with the rest." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LINE 這類沒有網頁版的 App 也能和其他服務放在一起。"
+          }
+        }
+      }
+    },
+    "An extension that needs its Mac app can't reach it from Chorus: macOS lets only Safari do that. Where an extension comes in a Chrome version that works alone, such as Bitwarden's, add that one." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要搭配 Mac App 的延伸功能無法從 Chorus 連到該 App，因為 macOS 只允許 Safari 這麼做。如果延伸功能有可獨立運作的 Chrome 版本（例如 Bitwarden），請加入那個版本。"
+          }
+        }
+      }
+    },
+    "Animals & Nature" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動物與自然"
+          }
+        }
+      }
+    },
+    "App" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        }
+      }
+    },
+    "App Lock" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 鎖定"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外觀"
+          }
+        }
+      }
+    },
+    "Applies to every service. Zoom a single service with ⌘- / ⌘+ to override this." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "套用到所有服務。使用 ⌘- / ⌘+ 縮放單一服務即可覆蓋這項設定。"
+          }
+        }
+      }
+    },
+    "Ask" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詢問"
+          }
+        }
+      }
+    },
+    "Ask Google for icons Chorus can't find" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到圖像時向 Google 查詢"
+          }
+        }
+      }
+    },
+    "Ask the first time this service wants your camera and remember the choice, always allow, or always deny." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這個服務第一次要使用相機時詢問並記住選擇，或一律允許、一律拒絕。"
+          }
+        }
+      }
+    },
+    "Ask the first time this service wants your microphone and remember the choice, always allow, or always deny." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這個服務第一次要使用麥克風時詢問並記住選擇，或一律允許、一律拒絕。"
+          }
+        }
+      }
+    },
+    "Automatically check for updates" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動檢查更新項目"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回"
+          }
+        }
+      }
+    },
+    "Backup from an earlier restore" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先前回復時的備份"
+          }
+        }
+      }
+    },
+    "Backup from before %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新到 %@ 之前的備份"
+          }
+        }
+      }
+    },
+    "Backup from before a repair" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修復前的備份"
+          }
+        }
+      }
+    },
+    "Backup from before an update" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新前的備份"
+          }
+        }
+      }
+    },
+    "Badge" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標記"
+          }
+        }
+      }
+    },
+    "Badge count" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未讀標記"
+          }
+        }
+      }
+    },
+    "Badge count for %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的未讀標記"
+          }
+        }
+      }
+    },
+    "Banners show only the service name and \"New notification\"." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "橫幅只顯示服務名稱和「新通知」。"
+          }
+        }
+      }
+    },
+    "Bar along the top" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頂端橫列"
+          }
+        }
+      }
+    },
+    "Below the spaces" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空間下方"
+          }
+        }
+      }
+    },
+    "Block ads and trackers" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "阻擋廣告和追蹤器"
+          }
+        }
+      }
+    },
+    "Blocks known ad and tracking domains across your services. It won't remove ads a site serves from its own domain, so YouTube and Facebook ads still get through." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在所有服務中阻擋已知的廣告和追蹤網域。網站從自己的網域提供的廣告無法移除，所以 YouTube 和 Facebook 的廣告仍會出現。"
+          }
+        }
+      }
+    },
+    "Both" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩者"
+          }
+        }
+      }
+    },
+    "Bottom of the rail" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "側邊欄底部"
+          }
+        }
+      }
+    },
+    "Browse" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "瀏覽"
+          }
+        }
+      }
+    },
+    "Browser" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "瀏覽器"
+          }
+        }
+      }
+    },
+    "Browser identity" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "瀏覽器身分"
+          }
+        }
+      }
+    },
+    "Built with" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用"
+          }
+        }
+      }
+    },
+    "Buy me a coffee" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請我喝杯咖啡"
+          }
+        }
+      }
+    },
+    "Camera" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機"
+          }
+        }
+      }
+    },
+    "Camera & Microphone" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機與麥克風"
+          }
+        }
+      }
+    },
+    "Camera & microphone" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機與麥克風"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "Cancel download" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消下載"
+          }
+        }
+      }
+    },
+    "Cancelled" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已取消"
+          }
+        }
+      }
+    },
+    "Change Icon..." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改圖像⋯"
+          }
+        }
+      }
+    },
+    "Chat apps stay loaded so their messages reach you the instant they arrive. This setting won't hibernate this one." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聊天 App 會保持載入，讓訊息一到就能通知你。這項設定不會讓這個服務休眠。"
+          }
+        }
+      }
+    },
+    "Check for Updates…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢查更新項目⋯"
+          }
+        }
+      }
+    },
+    "Choose App…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇 App⋯"
+          }
+        }
+      }
+    },
+    "Choose an extension folder, or a .zip, .crx or .xpi file." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇延伸功能的檔案夾，或 .zip、.crx、.xpi 檔案。"
+          }
+        }
+      }
+    },
+    "Choose an icon for %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為 %@ 選擇圖像"
+          }
+        }
+      }
+    },
+    "Choose the browser a service sees" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇服務看到的瀏覽器"
+          }
+        }
+      }
+    },
+    "Chorus" : {
+      "shouldTranslate" : false
+    },
+    "Chorus can't find %@ on this Mac." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 在這部 Mac 上找不到 %@。"
+          }
+        }
+      }
+    },
+    "Chorus can't find this app on this Mac (%@)." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 在這部 Mac 上找不到這個 App（%@）。"
+          }
+        }
+      }
+    },
+    "Chorus can't hold itself in a tab." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法把自己放進標籤頁。"
+          }
+        }
+      }
+    },
+    "Chorus could not restart itself. Quit and open it again to put this backup back." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法自行重新啟動。請結束後再打開，以放回這個備份。"
+          }
+        }
+      }
+    },
+    "Chorus couldn't add it: the space is gone." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法加入：該空間已不存在。"
+          }
+        }
+      }
+    },
+    "Chorus couldn't add the extension" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法加入這個延伸功能"
+          }
+        }
+      }
+    },
+    "Chorus couldn't add this setup" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法加入這個設定檔的內容"
+          }
+        }
+      }
+    },
+    "Chorus couldn't change the sign-in. Your other changes are saved." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法更改登入資料。其他更動已儲存。"
+          }
+        }
+      }
+    },
+    "Chorus couldn't delete %@, so it is still there." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法刪除「%@」，所以它還在。"
+          }
+        }
+      }
+    },
+    "Chorus couldn't move %@, so %@ is still there. Services that moved before it stay where they went." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法移動 %1$@，所以「%2$@」還在。在它之前已移動的服務會留在新位置。"
+          }
+        }
+      }
+    },
+    "Chorus couldn't read this file" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法讀取這個檔案"
+          }
+        }
+      }
+    },
+    "Chorus couldn't save the new service." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法儲存新服務。"
+          }
+        }
+      }
+    },
+    "Chorus couldn't save your setup" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法儲存設定檔"
+          }
+        }
+      }
+    },
+    "Chorus couldn't start this extension." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法啟動這個延伸功能。"
+          }
+        }
+      }
+    },
+    "Chorus deletes the extension's settings and anything it stored." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 會刪除這個延伸功能的設定和它儲存的所有資料。"
+          }
+        }
+      }
+    },
+    "Chorus does not know what this service is, so it cannot keep it loaded the way it does a chat app from its list. While this one sleeps its notifications do not arrive, only its unread count. Pick Never if you need to hear from it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 不知道這是什麼服務，所以無法像清單中的聊天 App 那樣讓它保持載入。它休眠時不會送出通知，只會更新未讀數。如果你需要收到它的通知，請選擇「永不」。"
+          }
+        }
+      }
+    },
+    "Chorus doesn't recognize this as a setup file." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個檔案不是 Chorus 能辨識的設定檔。"
+          }
+        }
+      }
+    },
+    "Chorus fetches each service's icon from that service's own site. When a site serves none, this asks Google for one, which tells Google the hostname — including a private or self-hosted one. Off by default; services without an icon show their initial instead." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 會從每個服務自己的網站取得圖像。網站沒有提供時，這個選項會向 Google 查詢，Google 因此會知道主機名稱，包括私人或自行架設的主機。預設為關閉；沒有圖像的服務會顯示名稱的第一個字。"
+          }
+        }
+      }
+    },
+    "Chorus frees a service's memory and CPU while it runs in the background. The one you're viewing always stays loaded. \"Never\" also keeps calls and notifications working in the background, at the cost of more memory." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務在背景執行時，Chorus 會釋放它的記憶體和 CPU。你正在看的服務一律保持載入。選擇「永不」可讓通話和通知在背景繼續運作，但會使用更多記憶體。"
+          }
+        }
+      }
+    },
+    "Chorus has a backup with more of your spaces and services than it can see now." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 有一個備份，其中的空間和服務比目前看到的更多。"
+          }
+        }
+      }
+    },
+    "Chorus is locked" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 已鎖定"
+          }
+        }
+      }
+    },
+    "Chorus keeps a copy of your data before each update. Pick the one you want and Chorus will restart to put it back. Your current data is set aside first, so nothing is thrown away." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 在每次更新前都會保留一份資料。選擇你要的那一份，Chorus 會重新啟動並放回去。目前的資料會先另外保存，不會丟失任何內容。"
+          }
+        }
+      }
+    },
+    "Chorus keeps a copy of your spaces and services before each update." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 在每次更新前都會保留一份你的空間和服務。"
+          }
+        }
+      }
+    },
+    "Chorus looks in the Applications folders for apps that come with a Safari extension." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 會在「應用程式」檔案夾中尋找附帶 Safari 延伸功能的 App。"
+          }
+        }
+      }
+    },
+    "Chorus recovered your data from an automatic backup taken %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 已從 %@ 的自動備份回復你的資料。"
+          }
+        }
+      }
+    },
+    "Chorus recovered your data from an automatic backup." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 已從自動備份回復你的資料。"
+          }
+        }
+      }
+    },
+    "Chorus removed %@, but couldn't reach the settings it stored, because its files are missing or damaged. They stay on this Mac." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 已移除 %@，但它的檔案遺失或損壞，所以無法清除它儲存的設定。這些設定仍留在這部 Mac 上。"
+          }
+        }
+      }
+    },
+    "Chorus uses it to show %@'s unread count and keep its window in place. It never reads what's in your apps." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 用這項權限來顯示 %@ 的未讀數並固定它的視窗位置。Chorus 絕不會讀取你的 App 內容。"
+          }
+        }
+      }
+    },
+    "Chorus window" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 視窗"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
+          }
+        }
+      }
+    },
+    "Clear search" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除搜尋"
+          }
+        }
+      }
+    },
+    "Clear session (log out)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除登入資料（登出）"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
+        }
+      }
+    },
+    "Close %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉 %@"
+          }
+        }
+      }
+    },
+    "Close (Esc)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉（Esc）"
+          }
+        }
+      }
+    },
+    "Close Tab" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉標籤頁"
+          }
+        }
+      }
+    },
+    "Close find bar" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉尋找列"
+          }
+        }
+      }
+    },
+    "Comes with %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨 %@ 提供"
+          }
+        }
+      }
+    },
+    "Content Blocking" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "內容阻擋"
+          }
+        }
+      }
+    },
+    "Content blocking" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "內容阻擋"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續"
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷貝"
+          }
+        }
+      }
+    },
+    "Copy Link" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝連結"
+          }
+        }
+      }
+    },
+    "Couldn't delete the space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法刪除空間"
+          }
+        }
+      }
+    },
+    "Create" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建立"
+          }
+        }
+      }
+    },
+    "Current" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前"
+          }
+        }
+      }
+    },
+    "Custom" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂"
+          }
+        }
+      }
+    },
+    "Custom CSS" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂 CSS"
+          }
+        }
+      }
+    },
+    "Custom JavaScript" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂 JavaScript"
+          }
+        }
+      }
+    },
+    "Custom URL" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂網址"
+          }
+        }
+      }
+    },
+    "Custom user agent" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂使用者代理字串"
+          }
+        }
+      }
+    },
+    "Dark Reader (MIT)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark Reader（MIT）"
+          }
+        }
+      }
+    },
+    "Dark theme" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深色主題"
+          }
+        }
+      }
+    },
+    "Dark theme for this service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個服務的深色主題"
+          }
+        }
+      }
+    },
+    "Data" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料"
+          }
+        }
+      }
+    },
+    "Default Safari" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設 Safari"
+          }
+        }
+      }
+    },
+    "Default zoom" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設縮放"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除"
+          }
+        }
+      }
+    },
+    "Delete %@?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要刪除 %@ 嗎？"
+          }
+        }
+      }
+    },
+    "Delete Services Too" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一併刪除服務"
+          }
+        }
+      }
+    },
+    "Delete Space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除空間"
+          }
+        }
+      }
+    },
+    "Delete service entirely" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完全刪除服務"
+          }
+        }
+      }
+    },
+    "Deny" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拒絕"
+          }
+        }
+      }
+    },
+    "Dismiss" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
+        }
+      }
+    },
+    "Divider" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分隔線"
+          }
+        }
+      }
+    },
+    "Dividers" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分隔線"
+          }
+        }
+      }
+    },
+    "Do Not Disturb" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "勿擾模式"
+          }
+        }
+      }
+    },
+    "Do Not Disturb on a schedule" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "定時開啟勿擾模式"
+          }
+        }
+      }
+    },
+    "Dock & Menu Bar" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock 和選單列"
+          }
+        }
+      }
+    },
+    "Dock only" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅 Dock"
+          }
+        }
+      }
+    },
+    "Don't Allow" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不允許"
+          }
+        }
+      }
+    },
+    "Don't Ask Again" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不再詢問"
+          }
+        }
+      }
+    },
+    "Don't Show Again" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不再顯示"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        }
+      }
+    },
+    "Downloading" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下載"
+          }
+        }
+      }
+    },
+    "Downloads" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載項目"
+          }
+        }
+      }
+    },
+    "Downloads, in progress" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載項目，進行中"
+          }
+        }
+      }
+    },
+    "Drag a service onto another and hold it still for a moment, or right-click it and choose Group with. The two sit together in a box. Drag the box by its edge to move them as one, and right-click the edge to name it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將一個服務拖到另一個上面並停住片刻，或按右鍵並選擇「組成群組」。兩者會放進同一個方框。拖移方框邊緣可以一起移動，在邊緣按右鍵可以命名。"
+          }
+        }
+      }
+    },
+    "Drag into the list" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖進列表"
+          }
+        }
+      }
+    },
+    "Drag left to hide names" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向左拖移可隱藏名稱"
+          }
+        }
+      }
+    },
+    "Drag right to show names" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向右拖移可顯示名稱"
+          }
+        }
+      }
+    },
+    "Drag their box by its edge to the bottom of the rail or to either end of the bar, or right-click the edge and choose Move Global Services. Settings has the same choice under Appearance." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖移方框邊緣，將它移到側邊欄底部或橫列的任一端，或在邊緣按右鍵並選擇「移動全域服務」。「設定」的「外觀」中也有同樣的選項。"
+          }
+        }
+      }
+    },
+    "Drag to move. Drag off the rail to remove." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖移可移動。拖出側邊欄可移除。"
+          }
+        }
+      }
+    },
+    "Drag to resize. Pull it far to the left for icons only." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖移可調整大小。拉到最左邊只顯示圖像。"
+          }
+        }
+      }
+    },
+    "Drag to the right to show names." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向右拖移可顯示名稱。"
+          }
+        }
+      }
+    },
+    "Each keeps its sign-in, so its cookies come with it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它們會保留各自的登入資料，Cookie 也會一起移動。"
+          }
+        }
+      }
+    },
+    "Each opens the same app from there." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它們會從那裡打開同樣的 App。"
+          }
+        }
+      }
+    },
+    "EasyList / Fanboy Annoyance List" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EasyList / Fanboy Annoyance List"
+          }
+        }
+      }
+    },
+    "Edit Service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯服務"
+          }
+        }
+      }
+    },
+    "Edit Service…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯服務⋯"
+          }
+        }
+      }
+    },
+    "Edit Space..." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯空間⋯"
+          }
+        }
+      }
+    },
+    "Edit Space…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯空間⋯"
+          }
+        }
+      }
+    },
+    "Edit service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯服務"
+          }
+        }
+      }
+    },
+    "Edit space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯空間"
+          }
+        }
+      }
+    },
+    "Empty" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空白"
+          }
+        }
+      }
+    },
+    "Enter Password" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入密碼"
+          }
+        }
+      }
+    },
+    "Error: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "錯誤：%@"
+          }
+        }
+      }
+    },
+    "Export…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸出⋯"
+          }
+        }
+      }
+    },
+    "Extension Settings…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "延伸功能設定⋯"
+          }
+        }
+      }
+    },
+    "Extensions" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "延伸功能"
+          }
+        }
+      }
+    },
+    "Extensions need macOS 15.4" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "延伸功能需要 macOS 15.4"
+          }
+        }
+      }
+    },
+    "Extensions need macOS 15.4 or later." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "延伸功能需要 macOS 15.4 或以上版本。"
+          }
+        }
+      }
+    },
+    "Failed: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失敗：%@"
+          }
+        }
+      }
+    },
+    "Find in page" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在頁面中尋找"
+          }
+        }
+      }
+    },
+    "Find..." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尋找⋯"
+          }
+        }
+      }
+    },
+    "Flags" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旗幟"
+          }
+        }
+      }
+    },
+    "Follow System" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟隨系統"
+          }
+        }
+      }
+    },
+    "Follow global setting" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 App 設定"
+          }
+        }
+      }
+    },
+    "Follow global setting (Chorus window)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 App 設定（Chorus 視窗）"
+          }
+        }
+      }
+    },
+    "Follow global setting (browser)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 App 設定（瀏覽器）"
+          }
+        }
+      }
+    },
+    "Food & Drink" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食物與飲料"
+          }
+        }
+      }
+    },
+    "Forward" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前進"
+          }
+        }
+      }
+    },
+    "Forward this service's alerts to macOS Notification Center." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將這個服務的提示轉送到 macOS 通知中心。"
+          }
+        }
+      }
+    },
+    "Four layouts" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "四種佈局"
+          }
+        }
+      }
+    },
+    "Frees the memory and CPU of a service you haven't opened in a while, releasing its process until you return. Chat apps (Slack, Teams, WhatsApp, and the like) stay live so their notifications still arrive the instant a message lands, even when many services are open. A hibernated service still refreshes its unread badge every few minutes, though that count only climbs until you open it again. Mark any service \"Keep Loaded\" to exempt it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "釋放你一段時間沒打開的服務所用的記憶體和 CPU，直到你回來為止。聊天 App（Slack、Teams、WhatsApp 等）會保持運作，即使打開了許多服務，訊息一到仍會立即通知。休眠的服務仍會每隔幾分鐘更新未讀標記，但在你再次打開之前，這個數字只會增加。若要排除某個服務，請在「編輯服務」中將「休眠」設為「永不（保持載入）」。"
+          }
+        }
+      }
+    },
+    "From" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從"
+          }
+        }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一般"
+          }
+        }
+      }
+    },
+    "GitHub Repository" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 儲存庫"
+          }
+        }
+      }
+    },
+    "Glass lets the desktop show through behind the rail and the bars, and Clear lets more of it through than Regular. Pages stay solid. So does the whole window while Reduce Transparency is on." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "玻璃效果讓桌面從側邊欄和橫列後方透出來，「透明」比「一般」透得更多。頁面保持不透明。「減少透明度」開啟時，整個視窗也保持不透明。"
+          }
+        }
+      }
+    },
+    "Global" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全域"
+          }
+        }
+      }
+    },
+    "Global services" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全域服務"
+          }
+        }
+      }
+    },
+    "Group with" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "組成群組"
+          }
+        }
+      }
+    },
+    "Group with %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和 %@ 組成群組"
+          }
+        }
+      }
+    },
+    "Group: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "群組：%@"
+          }
+        }
+      }
+    },
+    "HaGezi blocklists (GPL-3.0)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HaGezi 封鎖清單（GPL-3.0）"
+          }
+        }
+      }
+    },
+    "Hibernate" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休眠"
+          }
+        }
+      }
+    },
+    "Hibernate after %lld minutes idle" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閒置 %lld 分鐘後休眠"
+          }
+        }
+      }
+    },
+    "Hibernate idle background services" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓閒置的背景服務休眠"
+          }
+        }
+      }
+    },
+    "Hide annoyances" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏干擾內容"
+          }
+        }
+      }
+    },
+    "Hide message text in notifications" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏通知中的訊息文字"
+          }
+        }
+      }
+    },
+    "Hides cookie notices, newsletter pop-ups, floating share bars, and similar clutter. It's more aggressive than ad blocking and can occasionally hide something you wanted, so it's off by default." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏 Cookie 通知、電子報彈出視窗、浮動分享列等雜亂內容。它比阻擋廣告更積極，偶爾可能會隱藏你想看的內容，所以預設為關閉。"
+          }
+        }
+      }
+    },
+    "Home" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首頁"
+          }
+        }
+      }
+    },
+    "Idle for %lld minutes" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閒置 %lld 分鐘"
+          }
+        }
+      }
+    },
+    "Idle for 1 minute" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閒置 1 分鐘"
+          }
+        }
+      }
+    },
+    "If you already have a space with one of these names, its new services go into yours. Nothing you have now is removed." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你已有同名的空間，新服務會加到你的空間裡。你現有的內容不會被移除。"
+          }
+        }
+      }
+    },
+    "Import…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入⋯"
+          }
+        }
+      }
+    },
+    "In %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「%@」中"
+          }
+        }
+      }
+    },
+    "In Edit Service, pick Safari, iPhone or a user agent you type. Some sites turn away browsers they don't know." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「編輯服務」中選擇 Safari、iPhone 或自行輸入的使用者代理字串。有些網站會拒絕不認識的瀏覽器。"
+          }
+        }
+      }
+    },
+    "In every space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在每個空間"
+          }
+        }
+      }
+    },
+    "Injected into the page. Leave blank to use the built-in default." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "會注入到頁面中。留空則使用內建的預設值。"
+          }
+        }
+      }
+    },
+    "It also asks to talk to its Mac app. macOS lets only Safari do that, so the parts that need the app won't work in Chorus." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它也要求和自己的 Mac App 溝通。macOS 只允許 Safari 這麼做，所以需要該 App 的部分無法在 Chorus 中運作。"
+          }
+        }
+      }
+    },
+    "It asks to:" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它要求："
+          }
+        }
+      }
+    },
+    "It has no services." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它沒有服務。"
+          }
+        }
+      }
+    },
+    "It leaves the spaces it is in now." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它會離開目前所在的空間。"
+          }
+        }
+      }
+    },
+    "It shares a sign-in with %@, so signing in to one signs in the others." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它和 %@ 共用登入資料，所以登入其中一個就會登入其他服務。"
+          }
+        }
+      }
+    },
+    "It starts signed out and keeps its own cookies, for a second account of a site." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它一開始是登出狀態，並保留自己的 Cookie，適合同一網站的第二個帳號。"
+          }
+        }
+      }
+    },
+    "It starts signed out, apart from %@, so it can use another account." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它一開始是登出狀態，和 %@ 分開，所以可以使用另一個帳號。"
+          }
+        }
+      }
+    },
+    "It starts signed out. Services you add to %@ after it share its sign-in." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它一開始是登出狀態。之後加到「%@」的服務會共用它的登入資料。"
+          }
+        }
+      }
+    },
+    "It still shares them with %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它仍會和 %@ 共用 Cookie。"
+          }
+        }
+      }
+    },
+    "It will be able to:" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它將可以："
+          }
+        }
+      }
+    },
+    "Its own" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "獨立使用"
+          }
+        }
+      }
+    },
+    "Its services are in other spaces too, so they stay there." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其中的服務也在其他空間裡，所以會留在那裡。"
+          }
+        }
+      }
+    },
+    "Jump to any service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳到任何服務"
+          }
+        }
+      }
+    },
+    "Jump to service..." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳到服務⋯"
+          }
+        }
+      }
+    },
+    "Keep the rail on the left, move your services to a bar along the top, or mix the two. They're in Settings, under General." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "側邊欄可以留在左側，服務也可以移到頂端橫列，或兩者混用。到「設定」的「一般」中選擇。"
+          }
+        }
+      }
+    },
+    "Keeps this service from showing you as away or idle while Chorus is in the background, so your status stays active even when you work in other apps. Useful for Microsoft Teams. May hold back some of this service's notifications, since it now thinks you're looking at it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓這個服務在 Chorus 位於背景時不會將你顯示為離開或閒置，即使你在使用其他 App，狀態仍會保持上線。適合 Microsoft Teams。服務會以為你正在看它，所以可能會少送一些通知。"
+          }
+        }
+      }
+    },
+    "Label" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名稱"
+          }
+        }
+      }
+    },
+    "Label can't be empty" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名稱不能空白"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍後"
+          }
+        }
+      }
+    },
+    "Layout" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "佈局"
+          }
+        }
+      }
+    },
+    "Leave blank to use the default Safari." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留空則使用預設 Safari。"
+          }
+        }
+      }
+    },
+    "Left end of the bar" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "橫列左端"
+          }
+        }
+      }
+    },
+    "Left end of the services bar" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務列左端"
+          }
+        }
+      }
+    },
+    "Link copied" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷貝連結"
+          }
+        }
+      }
+    },
+    "Loading service…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在載入服務⋯"
+          }
+        }
+      }
+    },
+    "Lock Now" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即鎖定"
+          }
+        }
+      }
+    },
+    "Lock after no activity" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閒置多久後鎖定"
+          }
+        }
+      }
+    },
+    "Lock on launch" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟動時鎖定"
+          }
+        }
+      }
+    },
+    "Lock when the Mac sleeps or the screen locks" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 進入睡眠或螢幕鎖定時鎖定"
+          }
+        }
+      }
+    },
+    "Lock when you step away" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離開時鎖定"
+          }
+        }
+      }
+    },
+    "Log Out" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登出"
+          }
+        }
+      }
+    },
+    "Log out of %@?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要登出 %@ 嗎？"
+          }
+        }
+      }
+    },
+    "MIT License" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIT 授權條款"
+          }
+        }
+      }
+    },
+    "Mac App" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac App"
+          }
+        }
+      }
+    },
+    "Mac apps in the rail" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "側邊欄中的 Mac App"
+          }
+        }
+      }
+    },
+    "Mac apps: %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac App：%@。"
+          }
+        }
+      }
+    },
+    "Menu bar only" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅選單列"
+          }
+        }
+      }
+    },
+    "Microphone" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麥克風"
+          }
+        }
+      }
+    },
+    "More Emoji" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多表情符號"
+          }
+        }
+      }
+    },
+    "More Emoji..." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多表情符號⋯"
+          }
+        }
+      }
+    },
+    "More for %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的更多選項"
+          }
+        }
+      }
+    },
+    "Move" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動"
+          }
+        }
+      }
+    },
+    "Move %@ to %@?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要將 %1$@ 移到「%2$@」嗎？"
+          }
+        }
+      }
+    },
+    "Move Global Services" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動全域服務"
+          }
+        }
+      }
+    },
+    "Move Group to" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將群組移到"
+          }
+        }
+      }
+    },
+    "Move down" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下移"
+          }
+        }
+      }
+    },
+    "Move group to %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將群組移到「%@」"
+          }
+        }
+      }
+    },
+    "Move the services shown in every space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動顯示在每個空間的服務"
+          }
+        }
+      }
+    },
+    "Move these services to %@?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要將這些服務移到「%@」嗎？"
+          }
+        }
+      }
+    },
+    "Move to %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到「%@」"
+          }
+        }
+      }
+    },
+    "Move to Global" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到「全域」"
+          }
+        }
+      }
+    },
+    "Move to Space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到空間"
+          }
+        }
+      }
+    },
+    "Move up" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上移"
+          }
+        }
+      }
+    },
+    "Move your setup" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉移你的空間和服務"
+          }
+        }
+      }
+    },
+    "Mute All Microphones" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將所有麥克風靜音"
+          }
+        }
+      }
+    },
+    "Mute Notifications" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將通知靜音"
+          }
+        }
+      }
+    },
+    "My Service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的服務"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名稱"
+          }
+        }
+      }
+    },
+    "Name Group" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "命名群組"
+          }
+        }
+      }
+    },
+    "Name Group…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "命名群組⋯"
+          }
+        }
+      }
+    },
+    "Name group" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "命名群組"
+          }
+        }
+      }
+    },
+    "Navigation" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "導覽"
+          }
+        }
+      }
+    },
+    "Never" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永不"
+          }
+        }
+      }
+    },
+    "Never (keep loaded)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永不（保持載入）"
+          }
+        }
+      }
+    },
+    "New Space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增空間"
+          }
+        }
+      }
+    },
+    "New Space…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增空間⋯"
+          }
+        }
+      }
+    },
+    "New Tab" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新標籤頁"
+          }
+        }
+      }
+    },
+    "New in Chorus %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus %@ 的新功能"
+          }
+        }
+      }
+    },
+    "New space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增空間"
+          }
+        }
+      }
+    },
+    "New space. Right-click to add a divider." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增空間。按右鍵可加入分隔線。"
+          }
+        }
+      }
+    },
+    "Next (Return)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一個（Return）"
+          }
+        }
+      }
+    },
+    "Next Service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一個服務"
+          }
+        }
+      }
+    },
+    "Next Space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一個空間"
+          }
+        }
+      }
+    },
+    "Next match" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一個符合項目"
+          }
+        }
+      }
+    },
+    "Nico Jan" : {
+      "shouldTranslate" : false
+    },
+    "No emoji found" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到表情符號"
+          }
+        }
+      }
+    },
+    "No extensions yet." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有延伸功能。"
+          }
+        }
+      }
+    },
+    "No matches" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有符合的項目"
+          }
+        }
+      }
+    },
+    "No matching services" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有符合的服務"
+          }
+        }
+      }
+    },
+    "No name" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有名稱"
+          }
+        }
+      }
+    },
+    "No services" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有服務"
+          }
+        }
+      }
+    },
+    "No services added yet." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有加入服務。"
+          }
+        }
+      }
+    },
+    "No services in this space yet" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個空間還沒有服務"
+          }
+        }
+      }
+    },
+    "No services yet" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有服務"
+          }
+        }
+      }
+    },
+    "No space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有空間"
+          }
+        }
+      }
+    },
+    "No spaces needed" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不需要空間"
+          }
+        }
+      }
+    },
+    "None found" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到任何項目"
+          }
+        }
+      }
+    },
+    "Not Now" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在不要"
+          }
+        }
+      }
+    },
+    "Not now" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在不要"
+          }
+        }
+      }
+    },
+    "Notifications" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
+        }
+      }
+    },
+    "Notifications for %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的通知"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
+          }
+        }
+      }
+    },
+    "Objects" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物件"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
+        }
+      }
+    },
+    "Offline" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離線"
+          }
+        }
+      }
+    },
+    "On" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟"
+          }
+        }
+      }
+    },
+    "On applies a dark theme to this service while the app is dark. Off never does." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「開啟」會在 App 為深色時為這個服務套用深色主題。「關閉」則一律不套用。"
+          }
+        }
+      }
+    },
+    "One sign-in per space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個空間共用一份登入資料"
+          }
+        }
+      }
+    },
+    "One window for the services you keep open all day.\n\n" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把整天開著的服務放進同一個視窗。\n\n"
+          }
+        }
+      }
+    },
+    "Open" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開"
+          }
+        }
+      }
+    },
+    "Open %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 %@"
+          }
+        }
+      }
+    },
+    "Open %@ in %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「%2$@」中打開 %1$@"
+          }
+        }
+      }
+    },
+    "Open at login" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入時打開"
+          }
+        }
+      }
+    },
+    "Open each one to sign in." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逐一打開以登入。"
+          }
+        }
+      }
+    },
+    "Open in Browser" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在瀏覽器中打開"
+          }
+        }
+      }
+    },
+    "Open outside links in" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部連結打開於"
+          }
+        }
+      }
+    },
+    "Open outside links in a Chorus window" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Chorus 視窗中打開外部連結"
+          }
+        }
+      }
+    },
+    "Opens the system character palette" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開系統的字元檢視器"
+          }
+        }
+      }
+    },
+    "Pages open as tabs" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頁面以標籤頁打開"
+          }
+        }
+      }
+    },
+    "Pages open now get extensions when Chorus restarts." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前打開的頁面會在 Chorus 重新啟動後取得延伸功能。"
+          }
+        }
+      }
+    },
+    "Passkey sign-in isn’t available yet. Log in with your password and two-factor code instead." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前還不能使用通行密鑰登入。請改用密碼和雙重認證碼登入。"
+          }
+        }
+      }
+    },
+    "Passkeys aren't available for sign-in here. Apple doesn't let apps like Chorus use them, so sign in with your password or another method." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這裡無法使用通行密鑰登入。Apple 不允許 Chorus 這類 App 使用，請改用密碼或其他方式登入。"
+          }
+        }
+      }
+    },
+    "Pause Audio" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫停音訊"
+          }
+        }
+      }
+    },
+    "Per-Service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個別服務"
+          }
+        }
+      }
+    },
+    "Per-service dark theming uses Dark Reader." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個別服務的深色主題使用 Dark Reader。"
+          }
+        }
+      }
+    },
+    "Performance" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "效能"
+          }
+        }
+      }
+    },
+    "Pick a service from the sidebar to get started" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從側邊欄選擇服務即可開始"
+          }
+        }
+      }
+    },
+    "Press ⌘K and type part of its name." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按 ⌘K 並輸入名稱的一部分。"
+          }
+        }
+      }
+    },
+    "Previous (Shift+Return)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一個（Shift+Return）"
+          }
+        }
+      }
+    },
+    "Previous Service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一個服務"
+          }
+        }
+      }
+    },
+    "Previous Space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一個空間"
+          }
+        }
+      }
+    },
+    "Previous match" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一個符合項目"
+          }
+        }
+      }
+    },
+    "Privacy" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私權"
+          }
+        }
+      }
+    },
+    "Put your services in a bar along the top, or list every space down the left." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將服務放在頂端橫列，或在左側列出每個空間。"
+          }
+        }
+      }
+    },
+    "Quick Switcher" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速切換"
+          }
+        }
+      }
+    },
+    "Quiet Hours" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安靜時段"
+          }
+        }
+      }
+    },
+    "Quit Chorus" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束 Chorus"
+          }
+        }
+      }
+    },
+    "Rail on the left" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左側邊欄"
+          }
+        }
+      }
+    },
+    "Recent" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近使用"
+          }
+        }
+      }
+    },
+    "Regular" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一般"
+          }
+        }
+      }
+    },
+    "Reload" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新載入"
+          }
+        }
+      }
+    },
+    "Reload page" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新載入頁面"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
+          }
+        }
+      }
+    },
+    "Remove %@?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除 %@ 嗎？"
+          }
+        }
+      }
+    },
+    "Remove Divider" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除分隔線"
+          }
+        }
+      }
+    },
+    "Remove divider" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除分隔線"
+          }
+        }
+      }
+    },
+    "Remove from Group" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從群組中移除"
+          }
+        }
+      }
+    },
+    "Remove from group" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從群組中移除"
+          }
+        }
+      }
+    },
+    "Remove from this space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從這個空間移除"
+          }
+        }
+      }
+    },
+    "Remove…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除⋯"
+          }
+        }
+      }
+    },
+    "Require Touch ID or password" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要 Touch ID 或密碼"
+          }
+        }
+      }
+    },
+    "Reset Icon" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置圖像"
+          }
+        }
+      }
+    },
+    "Reset to default" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置為預設值"
+          }
+        }
+      }
+    },
+    "Restart Chorus" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新啟動 Chorus"
+          }
+        }
+      }
+    },
+    "Restore and Restart" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復並重新啟動"
+          }
+        }
+      }
+    },
+    "Restore from a backup" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從備份回復"
+          }
+        }
+      }
+    },
+    "Restore from a backup…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從備份回復⋯"
+          }
+        }
+      }
+    },
+    "Restore your spaces and services" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復你的空間和服務"
+          }
+        }
+      }
+    },
+    "Reveal in Finder" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Finder 中顯示"
+          }
+        }
+      }
+    },
+    "Review backups…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢視備份⋯"
+          }
+        }
+      }
+    },
+    "Right end of the bar" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "橫列右端"
+          }
+        }
+      }
+    },
+    "Right end of the services bar" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務列右端"
+          }
+        }
+      }
+    },
+    "Right-click a service and choose Add Divider to draw a line after it. Drag a divider to move it, or drag it off the rail to remove it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在服務上按右鍵並選擇「在下方加入分隔線」（頂端橫列中為「在後方加入分隔線」），即可在它後方畫一條線。拖移分隔線可以移動，拖出側邊欄可以移除。"
+          }
+        }
+      }
+    },
+    "Right-click a service and choose Show in Every Space. It stays at the top of the rail wherever you are, with one sign-in and one badge." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在服務上按右鍵並選擇「在每個空間顯示」。無論你在哪個空間，它都會留在側邊欄頂端，只需登入一次，也只有一個未讀標記。"
+          }
+        }
+      }
+    },
+    "Right-click a service to mute it, or choose Edit Service to hide its badge or change its theme." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在服務上按右鍵可將它靜音，或選擇「編輯服務」來隱藏未讀標記或更改主題。"
+          }
+        }
+      }
+    },
+    "Runs in this service's page, with your signed-in session. Paste only code you trust. Exported setups leave it out. Saving reloads the page." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這個服務的頁面中以你的登入身分執行。請只貼上你信任的程式碼。輸出的設定檔不會包含這段程式碼。儲存後會重新載入頁面。"
+          }
+        }
+      }
+    },
+    "Safari Extensions on This Mac" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部 Mac 上的 Safari 延伸功能"
+          }
+        }
+      }
+    },
+    "Safari extension" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari 延伸功能"
+          }
+        }
+      }
+    },
+    "Same as %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和 %@ 相同"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存"
+          }
+        }
+      }
+    },
+    "Save your spaces and services to a file, or add them from one. The file holds each service's address and settings, but no sign-ins, so you sign in again after an import." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將空間和服務儲存為檔案，或從檔案加入。檔案包含每個服務的網址和設定，但不含登入資料，所以輸入後需要重新登入。"
+          }
+        }
+      }
+    },
+    "Saving deletes this service's saved sign-in on this Mac and moves it to %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存後會刪除這個服務在這部 Mac 上的登入資料，並改用%@。"
+          }
+        }
+      }
+    },
+    "Saving moves this service to %@. %@ keep the current one." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存後，這個服務會改用%1$@。%2$@ 會保留目前的登入資料。"
+          }
+        }
+      }
+    },
+    "Saving moves this service to %@. %@ keeps the current one." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存後，這個服務會改用%1$@。%2$@ 會保留目前的登入資料。"
+          }
+        }
+      }
+    },
+    "Screen sharing is handled by macOS and isn't controlled here." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "螢幕共享由 macOS 處理，不在這裡控制。"
+          }
+        }
+      }
+    },
+    "Search emoji..." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋表情符號⋯"
+          }
+        }
+      }
+    },
+    "Search services..." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋服務⋯"
+          }
+        }
+      }
+    },
+    "Selected emoji: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已選取的表情符號：%@"
+          }
+        }
+      }
+    },
+    "Service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務"
+          }
+        }
+      }
+    },
+    "Service Icons" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務圖像"
+          }
+        }
+      }
+    },
+    "Service address" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務網址"
+          }
+        }
+      }
+    },
+    "Service groups" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務群組"
+          }
+        }
+      }
+    },
+    "Service name" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務名稱"
+          }
+        }
+      }
+    },
+    "Services in every space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個空間都有的服務"
+          }
+        }
+      }
+    },
+    "Services on the same sign-in share cookies and storage, so signing in to one signs in the others. A service added to a space goes on that space's shared sign-in unless it is kept separate." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用同一個登入資料的服務會共用 Cookie 和網站資料，所以登入其中一個就會登入其他服務。加到空間的服務會使用該空間的共用登入資料，除非設為「獨立使用」。"
+          }
+        }
+      }
+    },
+    "Services you add to a space now share its sign-in, so signing in to Google once covers Gmail and Calendar there. The services you had keep their own sign-ins, so nobody is signed out. To keep a second account apart, choose its own sign-in when you add it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在，加到同一空間的服務會共用登入資料，所以登入一次 Google，該空間的 Gmail 和日曆都能使用。原有的服務保留自己的登入資料，不會有服務被登出。若要分開使用第二個帳號，請在加入服務時選擇「獨立使用」。"
+          }
+        }
+      }
+    },
+    "Set your current data file aside and start with a new, empty one" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將目前的資料檔案另外保存，並從新的空白檔案開始"
+          }
+        }
+      }
+    },
+    "Settings > Privacy can lock Chorus after 1 to 60 minutes with no keyboard or mouse use. It needs the app lock to be on." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「設定」>「隱私權」可以讓 Chorus 在鍵盤和滑鼠 1 到 60 分鐘沒有動作後鎖定。需要先開啟 App 鎖定。"
+          }
+        }
+      }
+    },
+    "Settings for each service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個服務的設定"
+          }
+        }
+      }
+    },
+    "Settings…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定⋯"
+          }
+        }
+      }
+    },
+    "Share this page" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享這個頁面"
+          }
+        }
+      }
+    },
+    "Shared" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共用"
+          }
+        }
+      }
+    },
+    "Shared by every-space services" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由全域服務共用"
+          }
+        }
+      }
+    },
+    "Shared in %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「%@」中共用"
+          }
+        }
+      }
+    },
+    "Shares its sign-in with %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和 %@ 共用登入資料。"
+          }
+        }
+      }
+    },
+    "Share…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享⋯"
+          }
+        }
+      }
+    },
+    "Show %@ in every space?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要在每個空間顯示 %@ 嗎？"
+          }
+        }
+      }
+    },
+    "Show Chorus" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示 Chorus"
+          }
+        }
+      }
+    },
+    "Show Chorus Window" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示 Chorus 視窗"
+          }
+        }
+      }
+    },
+    "Show Chorus in" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 顯示於"
+          }
+        }
+      }
+    },
+    "Show Layouts" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示佈局"
+          }
+        }
+      }
+    },
+    "Show License Files in Finder" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Finder 中顯示授權檔案"
+          }
+        }
+      }
+    },
+    "Show Me" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帶我去看"
+          }
+        }
+      }
+    },
+    "Show Next Tab" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示下一個標籤頁"
+          }
+        }
+      }
+    },
+    "Show Previous Tab" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示上一個標籤頁"
+          }
+        }
+      }
+    },
+    "Show badge count on Dock icon" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dock 圖像上顯示未讀標記"
+          }
+        }
+      }
+    },
+    "Show in Every Space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在每個空間顯示"
+          }
+        }
+      }
+    },
+    "Show in Finder" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Finder 中顯示"
+          }
+        }
+      }
+    },
+    "Show it" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示位置"
+          }
+        }
+      }
+    },
+    "Show service names in the rail" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在側邊欄顯示服務名稱"
+          }
+        }
+      }
+    },
+    "Show space names in the strip" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在空間列顯示空間名稱"
+          }
+        }
+      }
+    },
+    "Show this service's unread count on its icon and in the Dock." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在圖像和 Dock 上顯示這個服務的未讀數。"
+          }
+        }
+      }
+    },
+    "Shows the unread count and keeps the window in place." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示未讀數並固定視窗位置。"
+          }
+        }
+      }
+    },
+    "Sign-in" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入資料"
+          }
+        }
+      }
+    },
+    "Signs you out by clearing this service's cookies and storage. Its place in your spaces is kept." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除這個服務的 Cookie 和網站資料，並將你登出。它在空間中的位置會保留。"
+          }
+        }
+      }
+    },
+    "Silences all badge counts and notification banners." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉所有未讀標記和通知橫幅。"
+          }
+        }
+      }
+    },
+    "Silences badges and notification banners during these hours." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這段時間關閉未讀標記和通知橫幅。"
+          }
+        }
+      }
+    },
+    "Sites: %@, and %lld more." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網站：%1$@，以及另外 %2$lld 個。"
+          }
+        }
+      }
+    },
+    "Sites: %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網站：%@。"
+          }
+        }
+      }
+    },
+    "Smileys & People" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表情與人物"
+          }
+        }
+      }
+    },
+    "Some of these services bring their own CSS. It runs inside those sites while you're signed in, and it can hide or change what a page shows, such as a warning or a phone number. Add this only if you trust whoever made the file." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其中有些服務帶有自己的 CSS。它會在你登入時於這些網站中執行，可能會隱藏或更改頁面內容，例如警告或電話號碼。請只在信任檔案製作者時加入。"
+          }
+        }
+      }
+    },
+    "Space and services" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空間和服務"
+          }
+        }
+      }
+    },
+    "Space name" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空間名稱"
+          }
+        }
+      }
+    },
+    "Spaces" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空間"
+          }
+        }
+      }
+    },
+    "Spaces on the left, services on top" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空間在左側，服務在頂端"
+          }
+        }
+      }
+    },
+    "Start Fresh and Restart" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從空白開始並重新啟動"
+          }
+        }
+      }
+    },
+    "Start fresh…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從空白開始⋯"
+          }
+        }
+      }
+    },
+    "Start with a new, empty Chorus?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要從全新空白的 Chorus 開始嗎？"
+          }
+        }
+      }
+    },
+    "Startup" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟動"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
+        }
+      }
+    },
+    "Stop loading" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止載入"
+          }
+        }
+      }
+    },
+    "Switch space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換空間"
+          }
+        }
+      }
+    },
+    "Switch to Service %lld" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換到服務 %lld"
+          }
+        }
+      }
+    },
+    "Switch to this service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換到這個服務"
+          }
+        }
+      }
+    },
+    "Symbols" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "符號"
+          }
+        }
+      }
+    },
+    "That doesn't look like a valid URL" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這看起來不像有效的網址"
+          }
+        }
+      }
+    },
+    "The browser this service says it is. iPhone loads its mobile web layout. Takes effect when you save." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個服務對網站表明的瀏覽器身分。iPhone 會載入行動版網頁。儲存後生效。"
+          }
+        }
+      }
+    },
+    "The daily check tells the update server your IP address and which version you run, and it is counted there. Turn it off and Chorus asks only when you press the button." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日檢查會讓更新伺服器得知你的 IP 位址和使用的版本，並在伺服器上計數。關閉後，Chorus 只會在你按下按鈕時檢查。"
+          }
+        }
+      }
+    },
+    "The default for new services. \"Ask\" prompts the first time a service wants your camera or microphone and remembers the answer. Set a single service's own rule in its Edit sheet. Mute every live microphone at once with ⇧⌘M." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新服務的預設值。「詢問」會在服務第一次要使用相機或麥克風時提示，並記住你的回答。個別服務的規則可在「編輯服務」中設定。按 ⇧⌘M 可將所有使用中的麥克風一次靜音。"
+          }
+        }
+      }
+    },
+    "The file is too large to be a Chorus setup." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案太大，不可能是 Chorus 設定檔。"
+          }
+        }
+      }
+    },
+    "The master switch for this service. Off silences its banners and badge." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個服務的總開關。關閉後不會有橫幅和未讀標記。"
+          }
+        }
+      }
+    },
+    "The same, for the strip of spaces down the left. Off, it is a narrow column of emoji." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左側的空間列也一樣。關閉時，它是只顯示表情符號的窄欄。"
+          }
+        }
+      }
+    },
+    "The setup file is damaged: %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定檔已損壞：%@。"
+          }
+        }
+      }
+    },
+    "Then turn it on." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "然後將它開啟。"
+          }
+        }
+      }
+    },
+    "Third-Party Notices" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第三方聲明"
+          }
+        }
+      }
+    },
+    "This accepts consent pop-ups for you. That includes advertising and tracking cookies, so turn it off to answer each site's banner yourself." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會替你接受同意彈出視窗，包括廣告和追蹤 Cookie。若想自行回應每個網站的橫幅，請將它關閉。"
+          }
+        }
+      }
+    },
+    "This clears the cookies and storage this service shares with %@, so all of them sign out on this Mac." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會清除這個服務和 %@ 共用的 Cookie 與網站資料，所以它們在這部 Mac 上都會登出。"
+          }
+        }
+      }
+    },
+    "This clears the cookies and storage this service shares with %@, so both sign out on this Mac." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會清除這個服務和 %@ 共用的 Cookie 與網站資料，所以兩者在這部 Mac 上都會登出。"
+          }
+        }
+      }
+    },
+    "This clears this service's cookies and storage on this Mac. You'll need to sign in again." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會清除這個服務在這部 Mac 上的 Cookie 和網站資料。你需要重新登入。"
+          }
+        }
+      }
+    },
+    "This will permanently remove the service and all its data." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會永久移除這個服務和它的所有資料。"
+          }
+        }
+      }
+    },
+    "This will permanently remove the service. Its sign-in stays, since %@ still use it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會永久移除這個服務。登入資料會保留，因為 %@ 仍在使用。"
+          }
+        }
+      }
+    },
+    "This will permanently remove the service. Its sign-in stays, since %@ still uses it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會永久移除這個服務。登入資料會保留，因為 %@ 仍在使用。"
+          }
+        }
+      }
+    },
+    "To" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到"
+          }
+        }
+      }
+    },
+    "Top of the rail" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "側邊欄頂端"
+          }
+        }
+      }
+    },
+    "Travel & Places" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旅行與地點"
+          }
+        }
+      }
+    },
+    "Try It" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試試看"
+          }
+        }
+      }
+    },
+    "Try a different search term or add a custom URL" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試試其他搜尋詞，或加入自訂網址"
+          }
+        }
+      }
+    },
+    "Try another layout" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試試其他佈局"
+          }
+        }
+      }
+    },
+    "Turn Off Do Not Disturb" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉勿擾模式"
+          }
+        }
+      }
+    },
+    "Turn this off and a service is its icon alone, in a rail narrow enough to leave the page more room. The name stays in the tooltip." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉後，服務只顯示圖像，側邊欄會變窄，讓頁面有更多空間。名稱仍會顯示在工具提示中。"
+          }
+        }
+      }
+    },
+    "Turning a service off silences its banners and badge — mute is the master switch." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉服務會停用它的橫幅和未讀標記；靜音是總開關。"
+          }
+        }
+      }
+    },
+    "URL" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網址"
+          }
+        }
+      }
+    },
+    "URL must include a host" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網址必須包含主機名稱"
+          }
+        }
+      }
+    },
+    "URL must start with https:// or http://" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網址必須以 https:// 或 http:// 開頭"
+          }
+        }
+      }
+    },
+    "Ungroup" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消群組"
+          }
+        }
+      }
+    },
+    "Ungrouped" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未分組"
+          }
+        }
+      }
+    },
+    "Unlock" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖"
+          }
+        }
+      }
+    },
+    "Unlock Chorus" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖 Chorus"
+          }
+        }
+      }
+    },
+    "Unlock Chorus to change its settings." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖 Chorus 以更改設定。"
+          }
+        }
+      }
+    },
+    "Update macOS to use web extensions in Chorus." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新 macOS 即可在 Chorus 中使用網頁延伸功能。"
+          }
+        }
+      }
+    },
+    "Use the picker below to change" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用下方的選擇器更改"
+          }
+        }
+      }
+    },
+    "User agent" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用者代理字串"
+          }
+        }
+      }
+    },
+    "Uses %@. Services added there join it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用%@。加到那裡的服務會共用它。"
+          }
+        }
+      }
+    },
+    "Uses Touch ID, with your login password as a fallback. Lock immediately from the File menu (⇧⌘L)." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Touch ID，並以你的登入密碼作為備用方式。可從「檔案」選單立即鎖定（⇧⌘L）。"
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 %@"
+          }
+        }
+      }
+    },
+    "Version %@ (%@)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 %1$@（%2$@）"
+          }
+        }
+      }
+    },
+    "Warning: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "警告：%@"
+          }
+        }
+      }
+    },
+    "Web Content" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網頁內容"
+          }
+        }
+      }
+    },
+    "Web content" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網頁內容"
+          }
+        }
+      }
+    },
+    "Web extensions" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網頁延伸功能"
+          }
+        }
+      }
+    },
+    "WebKit reported %lld problems" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebKit 回報了 %lld 個問題"
+          }
+        }
+      }
+    },
+    "WebKit reported 1 problem" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebKit 回報了 1 個問題"
+          }
+        }
+      }
+    },
+    "When I switch to another service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換到其他服務時"
+          }
+        }
+      }
+    },
+    "When a service opens one of its own pages in a new window, such as a design in Canva, the page now opens as a tab inside the service. Press ⌘W to close it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當服務在新視窗中打開自己的頁面（例如 Canva 的設計）時，頁面現在會在服務中以標籤頁打開。按 ⌘W 即可關閉。"
+          }
+        }
+      }
+    },
+    "Where a link opens when it points somewhere no Chorus service covers. A link that another service covers still switches to that service." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當連結指向沒有任何 Chorus 服務涵蓋的網站時，要在哪裡打開。其他服務涵蓋的連結仍會切換到該服務。"
+          }
+        }
+      }
+    },
+    "Where it goes" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放在哪裡"
+          }
+        }
+      }
+    },
+    "Window glass" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "視窗玻璃效果"
+          }
+        }
+      }
+    },
+    "Work, Personal, etc." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作、個人等"
+          }
+        }
+      }
+    },
+    "You can delete every space and keep only the services you see everywhere. Deleting a space now also asks where its services go." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以刪除所有空間，只保留在任何地方都看得到的服務。刪除空間時，現在也會詢問其中的服務要移到哪裡。"
+          }
+        }
+      }
+    },
+    "You're offline. Services won't load new content until your connection returns." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你目前離線。恢復連線之前，服務不會載入新內容。"
+          }
+        }
+      }
+    },
+    "Your current data file is kept as a backup and stays listed under Review backups, so you can put it back later. Chorus restarts to do this." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前的資料檔案會保留為備份，並列在「檢視備份」中，之後可以放回。Chorus 會重新啟動以完成這項操作。"
+          }
+        }
+      }
+    },
+    "Your data before you restored a backup" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復備份前的資料"
+          }
+        }
+      }
+    },
+    "Your data before you started fresh" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從空白開始前的資料"
+          }
+        }
+      }
+    },
+    "Your data now" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前的資料"
+          }
+        }
+      }
+    },
+    "Your saved data couldn't be loaded, so Chorus is running with temporary storage — changes won't be saved. Chorus keeps automatic backups from before each update; your data folder (with those backups) is at: %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法載入你儲存的資料，所以 Chorus 正使用暫存空間執行，更動不會儲存。Chorus 在每次更新前都會自動備份；你的資料檔案夾（內含這些備份）位於：%@"
+          }
+        }
+      }
+    },
+    "Zoom In" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放大"
+          }
+        }
+      }
+    },
+    "Zoom Out" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縮小"
+          }
+        }
+      }
+    },
+    "a group has a name longer than Chorus allows" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有群組的名稱超過 Chorus 允許的長度"
+          }
+        }
+      }
+    },
+    "a group has fewer than two services" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有群組的服務少於兩個"
+          }
+        }
+      }
+    },
+    "a group lists a global service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有群組列出了全域服務"
+          }
+        }
+      }
+    },
+    "a group lists a service that isn't in its space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有群組列出了不在其空間中的服務"
+          }
+        }
+      }
+    },
+    "a group lists a service that isn't in the file" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有群組列出了檔案中沒有的服務"
+          }
+        }
+      }
+    },
+    "a new sign-in of its own, signed out" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的獨立登入資料（一開始是登出狀態）"
+          }
+        }
+      }
+    },
+    "a service has a name or address longer than Chorus allows" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有服務的名稱或網址超過 Chorus 允許的長度"
+          }
+        }
+      }
+    },
+    "a service has an address that isn't a web page" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有服務的網址不是網頁"
+          }
+        }
+      }
+    },
+    "a service icon is too large" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有服務圖像太大"
+          }
+        }
+      }
+    },
+    "a service is Chorus itself" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有服務是 Chorus 本身"
+          }
+        }
+      }
+    },
+    "a service is in more than one group" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有服務屬於多個群組"
+          }
+        }
+      }
+    },
+    "a service is in more than one shared sign-in" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有服務屬於多個共用登入資料"
+          }
+        }
+      }
+    },
+    "a service's CSS is too large" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有服務的 CSS 太大"
+          }
+        }
+      }
+    },
+    "a shared sign-in names a service that isn't in the file" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有共用登入資料列出了檔案中沒有的服務"
+          }
+        }
+      }
+    },
+    "a space has a name longer than Chorus allows" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有空間的名稱超過 Chorus 允許的長度"
+          }
+        }
+      }
+    },
+    "a space lists a service that isn't in the file" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有空間列出了檔案中沒有的服務"
+          }
+        }
+      }
+    },
+    "another sign-in" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一個登入資料"
+          }
+        }
+      }
+    },
+    "by" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "製作 ·"
+          }
+        }
+      }
+    },
+    "camera" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機"
+          }
+        }
+      }
+    },
+    "camera and microphone" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機和麥克風"
+          }
+        }
+      }
+    },
+    "camera in use" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機使用中"
+          }
+        }
+      }
+    },
+    "camera or microphone" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機或麥克風"
+          }
+        }
+      }
+    },
+    "can't be read" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取"
+          }
+        }
+      }
+    },
+    "date unknown" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期不明"
+          }
+        }
+      }
+    },
+    "details.separator" : {
+      "comment" : "Between facts about one thing, read by VoiceOver: 'Gmail, 3 unread, muted'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : ", "
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "，"
+          }
+        }
+      }
+    },
+    "every space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全域"
+          }
+        }
+      }
+    },
+    "failed to load" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "載入失敗"
+          }
+        }
+      }
+    },
+    "glass.clear" : {
+      "comment" : "A window glass style: clearer than Regular",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Clear"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透明"
+          }
+        }
+      }
+    },
+    "hibernated" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休眠中"
+          }
+        }
+      }
+    },
+    "https://example.com" : {
+      "shouldTranslate" : false
+    },
+    "iPhone (mobile layout)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone（行動版佈局）"
+          }
+        }
+      }
+    },
+    "in %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「%@」中"
+          }
+        }
+      }
+    },
+    "in a group with %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和 %@ 在同一群組"
+          }
+        }
+      }
+    },
+    "list.last" : {
+      "comment" : "Joins the last name to a list: 'A, B' and 'C'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ and %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 和 %2$@"
+          }
+        }
+      }
+    },
+    "list.separator" : {
+      "comment" : "Between names in a list",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : ", "
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "、"
+          }
+        }
+      }
+    },
+    "loading" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在載入"
+          }
+        }
+      }
+    },
+    "macOS" : {
+      "shouldTranslate" : false
+    },
+    "macOS notification banners" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 通知橫幅"
+          }
+        }
+      }
+    },
+    "macOS notifications for %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的 macOS 通知"
+          }
+        }
+      }
+    },
+    "match found" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找到符合項目"
+          }
+        }
+      }
+    },
+    "microphone" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麥克風"
+          }
+        }
+      }
+    },
+    "microphone in use" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麥克風使用中"
+          }
+        }
+      }
+    },
+    "microphone muted" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麥克風已靜音"
+          }
+        }
+      }
+    },
+    "muted" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已靜音"
+          }
+        }
+      }
+    },
+    "new since you last looked" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次查看後有新內容"
+          }
+        }
+      }
+    },
+    "no match" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有符合項目"
+          }
+        }
+      }
+    },
+    "playing audio" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在播放音訊"
+          }
+        }
+      }
+    },
+    "sentence.join" : {
+      "comment" : "Two whole sentences, one after the other",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@"
+          }
+        }
+      }
+    },
+    "service" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務"
+          }
+        }
+      }
+    },
+    "signed out" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已登出"
+          }
+        }
+      }
+    },
+    "space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空間"
+          }
+        }
+      }
+    },
+    "the global list names a service that isn't in the file" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全域列表列出了檔案中沒有的服務"
+          }
+        }
+      }
+    },
+    "the sign-in %@ shares" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」共用的登入資料"
+          }
+        }
+      }
+    },
+    "the sign-in every-space services share" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全域服務共用的登入資料"
+          }
+        }
+      }
+    },
+    "this space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個空間"
+          }
+        }
+      }
+    },
+    "too many services" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務太多"
+          }
+        }
+      }
+    },
+    "too many spaces" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空間太多"
+          }
+        }
+      }
+    },
+    "🌐  Global" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🌐  全域"
+          }
+        }
+      }
+    },
+    "🌐 Global" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🌐 全域"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

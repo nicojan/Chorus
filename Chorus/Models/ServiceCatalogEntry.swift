@@ -20,4 +20,15 @@ struct ServiceCatalogEntry: Codable, Identifiable, Hashable {
     /// doesn't make the user look away. Optional so entries without the key still
     /// decode (nil → not presence-sensitive).
     let presenceSensitive: Bool?
+
+    /// The category and the description in the language in use. They come from
+    /// ServiceCatalog.json, so the compiler never sees them: their translations
+    /// are in their own table, ServiceCatalog.xcstrings, keyed by the English.
+    /// `category` itself stays English, since code compares it.
+    var localizedCategory: String { Self.localized(category) }
+    var localizedDescription: String { Self.localized(description) }
+
+    static func localized(_ text: String) -> String {
+        Bundle.main.localizedString(forKey: text, value: text, table: "ServiceCatalog")
+    }
 }

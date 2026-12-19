@@ -260,7 +260,7 @@ struct UnifiedRailView: View {
                 .coveredWhenLocked()
         }
         .confirmationDialog(
-            "Delete \(confirmingDelete?.label ?? "service")?",
+            "Delete \(confirmingDelete?.label ?? String(localized: "service"))?",
             isPresented: Binding(
                 get: { confirmingDelete != nil },
                 set: { if !$0 { confirmingDelete = nil } }
@@ -450,7 +450,7 @@ struct UnifiedRailView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(space.isMutedEffective ? "\(space.name) (muted)" : space.name)
+        .help(space.isMutedEffective ? String(localized: "\(space.name) (muted)") : space.name)
         .accessibilityLabel(space.name)
         .accessibilityAddTraits(selected ? .isSelected : [])
         // Spaces reorder live as a heading is dragged over the others; a
@@ -596,20 +596,20 @@ struct UnifiedRailView: View {
     private var allServicesAddButtons: some View {
         VStack(spacing: 2) {
             allServicesAddButton(
-                title: "Add service",
+                title: String(localized: "Add service"),
                 systemImage: "plus",
                 disabled: false,
-                menuTitle: "Add Service…",
+                menuTitle: String(localized: "Add Service…"),
                 dividerScope: selectedSpaceID.map { .space($0) }
             ) {
                 showingAddService = true
             }
             .featureTip(.addMacApp, arrowEdge: .trailing, isEnabled: true, appState: appState)
             allServicesAddButton(
-                title: "Add space",
+                title: String(localized: "Add space"),
                 systemImage: "folder.badge.plus",
                 disabled: false,
-                menuTitle: "Add Space…",
+                menuTitle: String(localized: "Add Space…"),
                 dividerScope: .spaces
             ) {
                 showingAddSpace = true
@@ -1282,7 +1282,7 @@ struct UnifiedRailView: View {
             health: health,
             focused: focused && focusVisibility.isVisible,
             showsName: namesShown,
-            spaceName: showsAllSpaces ? "Global" : nil,
+            spaceName: showsAllSpaces ? String(localized: "Global") : nil,
             selectionAction: {
                 NativeAppDocker.reselect(service, wasSelected: isSel)
                 selectedServiceID = service.id
@@ -1726,10 +1726,12 @@ struct UnifiedRailView: View {
         guard let service = confirmingDelete else { return "" }
         let partners = appState.signInPartners(of: service.id).map(\.label)
         guard !partners.isEmpty else {
-            return "This will permanently remove the service and all its data."
+            return String(localized: "This will permanently remove the service and all its data.")
         }
-        let use = partners.count == 1 ? "uses" : "use"
-        return "This will permanently remove the service. Its sign-in stays, since \(AppState.listed(partners)) still \(use) it."
+        let names = AppState.listed(partners)
+        return partners.count == 1
+            ? String(localized: "This will permanently remove the service. Its sign-in stays, since \(names) still uses it.")
+            : String(localized: "This will permanently remove the service. Its sign-in stays, since \(names) still use it.")
     }
 
     // MARK: - Mutations
@@ -1865,7 +1867,7 @@ struct UnifiedRailView: View {
         panel.allowedContentTypes = [.png, .jpeg, .icns]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.message = "Choose an icon for \(service.label)"
+        panel.message = String(localized: "Choose an icon for \(service.label)")
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {

@@ -362,14 +362,14 @@ struct WebContentView: View {
             if hasGlobalServices {
                 emptyStateContent(
                     icon: "rectangle.stack",
-                    message: "Pick a service from the sidebar to get started",
+                    message: String(localized: "Pick a service from the sidebar to get started"),
                     actionTitle: nil
                 )
             } else {
                 emptyStateContent(
                     icon: "plus.rectangle.on.rectangle",
-                    message: "No services yet",
-                    actionTitle: "Add Service"
+                    message: String(localized: "No services yet"),
+                    actionTitle: String(localized: "Add Service")
                 ) {
                     appState.showAddService = true
                 }
@@ -377,14 +377,14 @@ struct WebContentView: View {
         } else if selectedSpaceHasServices {
             emptyStateContent(
                 icon: "rectangle.stack",
-                message: "Pick a service from the sidebar to get started",
+                message: String(localized: "Pick a service from the sidebar to get started"),
                 actionTitle: nil
             )
         } else {
             emptyStateContent(
                 icon: "plus.rectangle.on.rectangle",
-                message: "No services in this space yet",
-                actionTitle: "Add Service"
+                message: String(localized: "No services in this space yet"),
+                actionTitle: String(localized: "Add Service")
             ) {
                 appState.showAddService = true
             }
