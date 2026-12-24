@@ -132,7 +132,7 @@ final class PageIconTests: XCTestCase {
         var asks = 0
         let finder = PageIconFetcher(context: setup.context, lateLinkDelay: .zero) { _ in asks += 1; return icon }
 
-        for address in ["https://sso.example.com/", "https://portal.example.com/oauth2/start"] {
+        for address in ["https://sso.example.com/", "https://portal.example.com/oauth2/start", "https://fs.example.com/adfs/ls/?SAMLRequest=abc"] {
             await finder.pageFinished(for: setup.id, page: try await opened(uberHead, at: address))
         }
         XCTAssertEqual(asks, 0)
@@ -145,7 +145,7 @@ final class PageIconTests: XCTestCase {
     func testThePageIsNotHeldWhileTheIconLoads() async throws {
         let setup = try Setup(url: "https://m.uber.com")
         var web: WKWebView? = try await page(uberHead, at: "https://m.uber.com/go/home")
-        weak let held = web
+        weak var held = web
         var heldDuringFetch = true
         let finder = PageIconFetcher(context: setup.context) { _ in
             web = nil
@@ -157,6 +157,14 @@ final class PageIconTests: XCTestCase {
         await finder.pageFinished(for: setup.id) { web }
 
         XCTAssertFalse(heldDuringFetch)
+    }
+
+    func testWWWIsTheServicesOwnHost() async throws {
+        let setup = try Setup(url: "https://example.com")
+        let icon = try png(64)
+        let finder = PageIconFetcher(context: setup.context) { _ in icon }
+        await finder.pageFinished(for: setup.id, page: try await opened(uberHead, at: "https://www.example.com/login"))
+        XCTAssertEqual(try setup.service().fetchedIconData, icon)
     }
 
     func testAServiceDeletedOrMovedMeanwhileIsLeftAlone() async throws {
@@ -215,16 +223,16 @@ final class PageIconTests: XCTestCase {
         await finder.pageFinished(for: setup.id) { web }
         XCTAssertEqual(try setup.service().fetchedIconData, old, "a good icon stays until its refresh is due")
 
-        await finder.plainRequestFailed(for: setup.id) { nil }
-        XCTAssertEqual(try setup.service().fetchedIconData, old, "no page open: it waits for the next load")
+        finder.siteRefused(setup.id)
+        let sister = try await page(uberHead, at: "https://eats.uber.com/")
+        await finder.pageFinished(for: setup.id) { sister }
+        XCTAssertEqual(try setup.service().fetchedIconData, old, "a sister site must not replace a good icon")
         await finder.pageFinished(for: setup.id) { web }
         XCTAssertEqual(try setup.service().fetchedIconData, new)
 
         try setup.service().fetchedIconData = old
         await finder.pageFinished(for: setup.id) { web }
         XCTAssertEqual(try setup.service().fetchedIconData, old, "once is enough")
-        await finder.plainRequestFailed(for: setup.id) { web }
-        XCTAssertEqual(try setup.service().fetchedIconData, new, "a page already open is asked at once")
     }
 
     func testAnIconYouChoseIsNeverReplaced() async throws {
@@ -234,7 +242,8 @@ final class PageIconTests: XCTestCase {
         var asks = 0
         let finder = PageIconFetcher(context: setup.context) { _ in asks += 1; return chosen }
         let web = try await page(uberHead, at: "https://m.uber.com/go/home")
-        await finder.plainRequestFailed(for: setup.id) { web }
+        finder.siteRefused(setup.id)
+        await finder.pageFinished(for: setup.id) { web }
         XCTAssertEqual(asks, 0)
         XCTAssertEqual(try setup.service().customIconData, chosen)
     }

@@ -42,14 +42,13 @@ final class PageIconFetcher {
         self.fetch = fetch
     }
 
-    /// Call when a plain request for a service's icon brought nothing. Its page
-    /// is asked now if it is open, and otherwise when it next loads.
-    func plainRequestFailed(for serviceID: UUID, page: @MainActor () -> WKWebView?) async {
+    /// Call when a site refused the plain request for a service's icon. The
+    /// page may then replace even a good icon, once, when it next finishes
+    /// loading. For a page already open, call `pageFinished` as well.
+    func siteRefused(_ serviceID: UUID) {
         due.insert(serviceID)
         asked[serviceID] = nil
         tries[serviceID] = nil
-        guard page() != nil else { return }
-        await pageFinished(for: serviceID, page: page)
     }
 
     /// Call when a service's own page has finished loading. `page` gives the
@@ -64,11 +63,14 @@ final class PageIconFetcher {
         guard let serviceHost = URL(string: address)?.host, running.insert(serviceID).inserted else { return }
         defer { running.remove(serviceID) }
 
-        var links = await iconLinks(in: page, serviceHost: serviceHost)
+        // A good icon gives way only to the service's own host, or the page of
+        // a sister site open in it (crm. for mail.) could take its place.
+        let ownHostOnly = IconThumbnail.width(of: service.fetchedIconData) >= ServiceInstance.smallestGoodIcon
+        var links = await iconLinks(in: page, serviceHost: serviceHost, ownHostOnly: ownHostOnly)
         if links.isEmpty {
             // Some pages add their icon from a script after they load.
             try? await Task.sleep(for: lateLinkDelay)
-            links = await iconLinks(in: page, serviceHost: serviceHost)
+            links = await iconLinks(in: page, serviceHost: serviceHost, ownHostOnly: ownHostOnly)
         }
         let new = links.filter { !asked[serviceID, default: []].contains($0.url) }
         guard !new.isEmpty else { return }
@@ -94,13 +96,14 @@ final class PageIconFetcher {
 
     /// The icons the page names, best first. None when the page is another
     /// site's or a sign-in page, whose icon is not the service's.
-    private func iconLinks(in page: @MainActor () -> WKWebView?, serviceHost: String) async -> [FaviconFetcher.IconLink] {
+    private func iconLinks(in page: @MainActor () -> WKWebView?, serviceHost: String, ownHostOnly: Bool) async -> [FaviconFetcher.IconLink] {
         guard let answer = await read(page()), let data = answer.data(using: .utf8),
               let found = try? JSONDecoder().decode(Found.self, from: data),
               // The address comes from the same reading as the links, since the
               // page may have moved on since it finished.
               let url = URL(string: found.page), let host = url.host,
-              WebViewCoordinator.belongsToService(host, serviceHost: serviceHost),
+              Self.isSameHost(host, serviceHost)
+                || (!ownHostOnly && WebViewCoordinator.belongsToService(host, serviceHost: serviceHost)),
               !Self.isSignIn(url, serviceHost: serviceHost)
         else { return [] }
 
@@ -118,8 +121,25 @@ final class PageIconFetcher {
     }
 
     private func read(_ webView: WKWebView?) async -> String? {
-        guard let webView else { return nil }
-        return try? await PageScript.evaluate(Self.linksJS, in: webView) as? String
+        // A page that has stopped answering never ends the wait, so end it here.
+        let answer = Task { [weak webView] () -> String? in
+            guard let webView else { return nil }
+            return try? await PageScript.evaluate(Self.linksJS, in: webView) as? String
+        }
+        let limit = Task {
+            try await Task.sleep(for: .seconds(10))
+            answer.cancel()
+        }
+        defer { limit.cancel() }
+        return await answer.value
+    }
+
+    private static func isSameHost(_ a: String, _ b: String) -> Bool {
+        func bare(_ host: String) -> String {
+            let host = host.lowercased()
+            return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+        }
+        return bare(a) == bare(b)
     }
 
     private static let signInLabels: Set<String> = [
@@ -130,7 +150,7 @@ final class PageIconFetcher {
     /// (sso.example.com for intranet.example.com). On the service's own host
     /// any page will do.
     private static func isSignIn(_ url: URL, serviceHost: String) -> Bool {
-        guard let host = url.host?.lowercased(), host != serviceHost.lowercased() else { return false }
+        guard let host = url.host?.lowercased(), !isSameHost(host, serviceHost) else { return false }
         return WebViewCoordinator.isAuthHost(host)
             || WebViewCoordinator.looksLikeSignIn(url)
             || signInLabels.contains(String(host.prefix { $0 != "." }))
@@ -145,7 +165,7 @@ final class PageIconFetcher {
     /// Reads at most 50 web links of a sane length, however much a page holds.
     private static let linksJS = """
         JSON.stringify({
-            page: location.origin + location.pathname,
+            page: location.href.slice(0, 4000),
             links: [...document.querySelectorAll('link[rel*="icon" i][href]')]
                 .filter(link => /^https?:/.test(link.href) && link.href.length < 2000).slice(0, 50)
                 .map(link => ({
