@@ -1932,8 +1932,7 @@ struct UnifiedRailView: View {
                 guard let data = await FaviconFetcher.shared.fetchFavicon(for: serviceURL) else { return }
                 let descriptor = FetchDescriptor<ServiceInstance>(predicate: #Predicate { $0.id == serviceID })
                 guard let current = try? modelContext.fetch(descriptor).first else { return }
-                current.fetchedIconData = data
-                current.faviconFetchedAt = Date()
+                current.storeFetchedIcon(data)
                 save("cache fetched icon")
             }
         }

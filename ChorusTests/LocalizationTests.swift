@@ -32,6 +32,18 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(Bundle.preferredLocalizations(from: Bundle.main.localizations, forPreferences: ["fr"]), ["en"])
     }
 
+    /// Simplified Chinese has no translation, and gets English rather than
+    /// Traditional characters.
+    func testSimplifiedChineseGetsEnglish() {
+        for language in ["zh-Hans", "zh-Hans-CN", "zh-CN", "zh-Hans-SG"] {
+            XCTAssertEqual(
+                Bundle.preferredLocalizations(from: Bundle.main.localizations, forPreferences: [language]),
+                ["en"],
+                language
+            )
+        }
+    }
+
     func testEnglishJoins() {
         XCTAssertEqual(LocalizedText.list([]), "")
         XCTAssertEqual(LocalizedText.list(["A"]), "A")

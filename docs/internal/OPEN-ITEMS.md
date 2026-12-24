@@ -71,6 +71,7 @@ The app and the engine have `zh-Hant` translations in Taiwan terms (`feat/zh-han
 - Left in English: the developer message (its file has no language field), the first space names Personal and Work (Chorus compares them to tell a new store from a real one), emoji search words, the README and the release notes.
 - To check: Gmail's badge script reads the English "Inbox ... unread" label. With Gmail in Chinese it falls back to counting the unread rows on screen, and only while the inbox is open, so the badge may be low or old. Found by reading `ServiceCatalog.json`, not seen live. Tried 2026-12-17: both Gmail services in the Debug data are signed out, so there was no inbox to read. A likely fix that needs no English: find the sidebar link by its address (`a[href$="#inbox"]` inside `[role=navigation]`) and read the number in its label. Before building it, check in a signed-in Gmail set to Chinese that exactly one such link carries the count; Gmail's logo also links to `#inbox`. LinkedIn Messaging, the only other service with a badge script, uses a CSS class and no English text.
 
+- 2026-12-24: with #55, #57, #79 and #80 on main, main was merged into `feat/chorus-plus`, which now holds Plus and the catalog in Chinese (895 strings, 788 app tests). `integrate/plus-catalog-zh-hant` has the same files and has done its job.
 - 2026-12-19: `integrate/plus-zh-hant` merged into `feat/chorus-plus`, then main (`ea524f8`); 826 strings translated, CI green on 15 and 26 (run 50469727465). `feat/chorus-plus` then merged into `integrate/plus-catalog-zh-hant` (`a23980e`), and the extension names fixed there (`d82f69a`): `ExtensionManager.displayName(of:)`, the running extension's own name or else the saved one, now names it in the row, its More menu, the Remove question and its error, and the Update sheet (Nico's rule of 2026-12-19). 894 strings translated. `integrate/plus-zh-hant` is spent.
 
 ## Open: what to watch for in the #62 and #55/#57 by-hand checks (code read 2026-12-19)
@@ -126,7 +127,7 @@ Build 55, tag `v1.5.42` on `d4d0578`. DMG 14,211,153 bytes, sha256 `e62f6e10…c
 
 ### Still open from 1.5.42
 
-All three small ones are done in PR #79: CI's Release step looks for both `zh-Hant.lproj` folders, the two extension errors are whole translated sentences, and `LocalizationTests` pins that Simplified Chinese gets English. It also translates and rewords an archive error the catalog had left in English.
+All three small ones are done in PR #79 (merged 2026-12-24, `6f979c6`): CI's Release step looks for both `zh-Hant.lproj` folders, the two extension errors are whole translated sentences, and `LocalizationTests` pins that Simplified Chinese gets English. It also translates and rewords an archive error the catalog had left in English.
 
 ### New issues on GitHub
 
@@ -137,7 +138,7 @@ All three small ones are done in PR #79: CI's Release step looks for both `zh-Ha
 
 Nico said to wait and add the icon fix. In it: #74, #75, the extension catalog (#55, #57, with #76 to #78), #79 and #80. **It is not a small release any more: the catalog is on main, and nobody has run its by-hand check.** Before releasing: merge #81, run the Proton Pass and Raindrop check above, raise `maxVersion` in `docs/announcement.json`, and ask Nico whether the catalog should ship free before Plus. Everyone who has Chorus by then keeps it for free.
 
-- PR #80 `fix/icon-from-page`: a service Nico added for Uber kept its letter. Uber answers Chorus's request for an icon with 403, 404 or 406 on nearly every address; the page itself loads and names icons anyone can fetch. `PageIconFetcher` reads them after the page loads. It takes them only for a service with no icon or one under 32 px, never from another site or a sign-in page. Tried live, signed out: m.uber.com 150 px, ubereats.com 32 px, the auth.uber.com sign-in page 16 px (that page is now skipped, so riders.uber.com gets its icon after sign-in). Which address Nico used is not known.
+- PR #80 (`77ab72f`): a service Nico added for Uber kept its letter. Uber answers Chorus's request for an icon with 403, 404 or 406 on nearly every address; the page itself loads and names icons anyone can fetch. `PageIconFetcher` reads them after the page loads. It takes them only for a service with no icon or one under 32 px, never from another site or a sign-in page. Tried live, signed out: m.uber.com 150 px, ubereats.com 32 px, the auth.uber.com sign-in page 16 px (that page is now skipped, so riders.uber.com gets its icon after sign-in). Which address Nico used is not known.
 - Same PR: icons were refreshed only at launch. Chorus now also looks once a day for icons over a week old; when a site refuses, its page may replace the icon. An icon the user chose is never replaced.
 - App Store icons for services: considered 2026-12-24 and not built. A lookup tells Apple which services someone runs, a web address does not map to one app, and the site's touch icon is usually the same art.
 

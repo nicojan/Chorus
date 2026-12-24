@@ -244,7 +244,7 @@ public struct WebExtensionLibrary: Sendable {
     static func unpackedSize(ofZip zip: URL) throws -> Int {
         let output = try run("/usr/bin/zipinfo", ["-t", zip.path])
         guard let match = output.firstMatch(of: /(\d+) bytes uncompressed/), let bytes = Int(match.1) else {
-            throw ImportError.extractionFailed(String(localized: "Chorus couldn't read the archive's contents list.", bundle: .module))
+            throw ImportError.extractionFailed(String(localized: "Its list of contents can't be read.", bundle: .module))
         }
         return bytes
     }

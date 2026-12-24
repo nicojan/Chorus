@@ -3,12 +3,16 @@ import WebKit
 
 /// Errors the tab and window adapters hand back to an extension.
 enum WebExtensionAdapterError: LocalizedError {
-    case unsupported(String)
+    case cannotCloseService
+    case cannotCloseWindow
+    case popupUnavailable
     case pageGone
 
     var errorDescription: String? {
         switch self {
-        case .unsupported(let what): return String(localized: "Chorus does not support \(what).", bundle: .module)
+        case .cannotCloseService: return String(localized: "An extension can't close a service in Chorus.", bundle: .module)
+        case .cannotCloseWindow: return String(localized: "An extension can't close the Chorus window.", bundle: .module)
+        case .popupUnavailable: return String(localized: "Chorus does not support this popup.", bundle: .module)
         case .pageGone: return String(localized: "The page is no longer open.", bundle: .module)
         }
     }
@@ -94,7 +98,7 @@ final class WebExtensionTab: NSObject, WKWebExtensionTab {
     }
 
     func close(for context: WKWebExtensionContext, completionHandler: @escaping (Error?) -> Void) {
-        completionHandler(WebExtensionAdapterError.unsupported("closing a service from an extension"))
+        completionHandler(WebExtensionAdapterError.cannotCloseService)
     }
 }
 
@@ -131,7 +135,7 @@ final class WebExtensionWindow: NSObject, WKWebExtensionWindow {
     }
 
     func close(for context: WKWebExtensionContext, completionHandler: @escaping (Error?) -> Void) {
-        completionHandler(WebExtensionAdapterError.unsupported("closing the Chorus window from an extension"))
+        completionHandler(WebExtensionAdapterError.cannotCloseWindow)
     }
 
     /// The window holding the service pages: the one the active page is in.
