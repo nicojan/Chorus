@@ -96,11 +96,13 @@ final class ExtensionManager {
         do {
             try await host.load(record, library: library)
             failures = failures.filter { $0.key != record.id }
-            // Turned off or removed while it loaded.
-            if records.first(where: { $0.id == record.id })?.isEnabled != true {
+            // Turned off while it loaded. Not removed: `remove` ends the start
+            // itself, and may be running the extension now to reach its data.
+            if records.first(where: { $0.id == record.id })?.isEnabled == false {
                 host.unload(record.id)
             }
         } catch {
+            guard records.contains(where: { $0.id == record.id }) else { return }
             failures = failures.merging([record.id: Self.describe(error)]) { $1 }
             AppLogger.extensions.error("Could not start \(record.name, privacy: .public): \(error.localizedDescription, privacy: .public)")
         }

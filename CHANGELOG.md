@@ -5,6 +5,11 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Fixed
+
+- If you removed an extension within a few seconds of adding it or turning it on, Chorus could say it couldn't reach the settings it stored, and left them on your Mac. Chorus now deletes them.
+- An extension you turned off and on again while it was starting could stay switched on without running. It now starts.
+
 ### Added
 
 - You can now use Chorus in Traditional Chinese: menus, settings, alerts, tips and the service list. It follows your Mac's language. To set it for Chorus alone, open System Settings > General > Language & Region and add Chorus under Applications. The pages inside Chorus keep the language each site picks.

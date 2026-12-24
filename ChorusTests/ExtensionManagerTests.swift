@@ -64,6 +64,86 @@ final class ExtensionManagerTests: XCTestCase {
         XCTAssertTrue(makeManager().records.isEmpty)
     }
 
+    // MARK: - Changes while an extension starts
+
+    /// An extension whose background keeps something in storage, so a removal
+    /// has something to delete.
+    private func makeStoringExtension() throws -> URL {
+        let folder = root.appending(path: "ext-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("""
+        {"manifest_version": 3, "name": "Probe", "version": "2.1", "permissions": ["storage"],
+         "background": {"service_worker": "bg.js"}, "action": {}}
+        """.utf8).write(to: folder.appending(path: "manifest.json"))
+        try Data("chrome.storage.local.set({token: 'secret'});".utf8).write(to: folder.appending(path: "bg.js"))
+        return folder
+    }
+
+    /// Starts an add and returns once WebKit has the extension, with its
+    /// background still starting.
+    @available(macOS 15.4, *)
+    private func beginAdding(to manager: ExtensionManager, host: WebExtensionHost) async throws -> (id: UUID, adding: Task<Void, Never>) {
+        let source = try await manager.importPackage(at: makeStoringExtension())
+        let summary = try await manager.inspect(source)
+        let adding = Task { @MainActor in _ = await manager.add(source, summary: summary) }
+        let deadline = Date().addingTimeInterval(5)
+        while host.contexts.isEmpty, Date() < deadline { await Task.yield() }
+        return (try XCTUnwrap(manager.records.first).id, adding)
+    }
+
+    /// Removed while its background starts. The start still counted as under
+    /// way, so the load that reaches the stored data was turned down, and the
+    /// data stayed on disk with an alert saying so.
+    func testRemovedWhileItsBackgroundStarts() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let manager = makeManager()
+        let host = try XCTUnwrap(manager.host)
+        let (id, adding) = try await beginAdding(to: manager, host: host)
+
+        let dataRemoved = await manager.remove(id)
+        await adding.value
+
+        XCTAssertTrue(dataRemoved, "the stored data was reached")
+        XCTAssertFalse(manager.isRunning(id))
+        XCTAssertTrue(manager.records.isEmpty)
+        XCTAssertTrue(manager.failures.isEmpty, "\(manager.failures)")
+    }
+
+    /// Off and on again while it starts. The second start was turned down as
+    /// already under way, and the first had been called off, so the switch
+    /// read on with nothing running.
+    func testOffAndOnAgainWhileItStartsLeavesItRunning() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let manager = makeManager()
+        let host = try XCTUnwrap(manager.host)
+        let (id, adding) = try await beginAdding(to: manager, host: host)
+
+        await manager.setEnabled(id, false)
+        await manager.setEnabled(id, true)
+        await adding.value
+
+        XCTAssertTrue(manager.isRunning(id))
+        await manager.remove(id)
+    }
+
+    /// And off for good: whichever start finishes last, it stays off.
+    func testOffOnOffWhileItStartsLeavesItOff() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let manager = makeManager()
+        let host = try XCTUnwrap(manager.host)
+        let (id, adding) = try await beginAdding(to: manager, host: host)
+
+        await manager.setEnabled(id, false)
+        let again = Task { @MainActor in await manager.setEnabled(id, true) }
+        await Task.yield()
+        await manager.setEnabled(id, false)
+        await again.value
+        await adding.value
+
+        XCTAssertFalse(manager.isRunning(id))
+        await manager.remove(id)
+    }
+
     func testDiscardDropsAPackageNobodyAdded() async throws {
         let manager = makeManager()
         let source = try await manager.importPackage(at: makeExtensionFolder())
