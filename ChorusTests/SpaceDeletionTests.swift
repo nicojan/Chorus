@@ -252,9 +252,13 @@ private final class QuestionOnScreen {
         window.orderFrontRegardless()
         Self.setAccessibilityInUse(true)
         model.prompt = SpaceDeletionPrompt(id: UUID(), spaceName: "Work", message: "Gmail is in no other space.", choices: choices)
-        // Stops early once every button is there; a missing one waits it out
-        // and fails in the test that looks for it.
-        for _ in 0..<50 where buttons().count < choices.count + 1 { try await Task.sleep(for: .milliseconds(100)) }
+        // Stops early once every button is there with its own title; a missing
+        // one waits it out and fails in the test that looks for it. AppKit can
+        // show a button as "OK" for a moment before its title is set (macOS 26
+        // on CI, 2026-12-24).
+        for _ in 0..<50 where buttons().count < choices.count + 1 || buttons().contains(where: { $0.label == "OK" }) {
+            try await Task.sleep(for: .milliseconds(100))
+        }
         _ = try XCTUnwrap(window.attachedSheet, "the question never came up")
     }
 
