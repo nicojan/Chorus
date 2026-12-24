@@ -50,6 +50,9 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     /// turning the extension off or removing it.
     @ObservationIgnored private var loading: Set<UUID> = []
     @ObservationIgnored private var cancelledLoads: Set<UUID> = []
+    /// How many times an id was turned off or removed. A load that waits
+    /// before it starts gives up if this changed meanwhile.
+    @ObservationIgnored private var callOffs: [UUID: Int] = [:]
     /// Calls waiting for a load of an id to end; see `waitForLoadToEnd`.
     @ObservationIgnored private var loadEndWaits: [UUID: [CheckedContinuation<Void, Never>]] = [:]
     /// Loads waiting for an extension's background to start.
@@ -343,10 +346,10 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         requireBackground: Bool = false,
         isNewlyAdded: Bool = false
     ) async throws -> Bool {
-        // Before anything else, so the wait holds nothing: a second load, a
-        // turn-off or a removal during it acts as if no load were running,
-        // and this one then reads the package as it is and runs the guards.
-        // Only a load that starts the background waits.
+        let callOff = callOffs[record.id]
+        // Before anything else, so the wait holds nothing: a second load or a
+        // removal during it acts as if no load were running. Only a load that
+        // starts the background waits.
         if grantingAccess { await waitForFailedWorkerRelease(record.id) }
         // A load called off by a turn-off still counts as loading until it
         // returns. Turned down for that, an extension switched off and on
@@ -354,6 +357,10 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         while cancelledLoads.contains(record.id), loading.contains(record.id) {
             await waitForLoadToEnd(record.id)
         }
+        // Turned off or removed during a wait. An app's own extension keeps
+        // its files, so it would run again with all its access. A turn-on
+        // after that brings a load of its own.
+        guard callOffs[record.id] == callOff else { return false }
         guard contexts[record.id] == nil, !loading.contains(record.id) else { return false }
         loading.insert(record.id)
         cancelledLoads.remove(record.id)
@@ -508,6 +515,7 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     }
 
     public func unload(_ id: UUID) {
+        callOff(id)
         if loading.contains(id) { cancelledLoads.insert(id) }
         endBackgroundWait(id)
         guard let context = contexts.removeValue(forKey: id) else { return }
@@ -526,6 +534,11 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         actionRevision += 1
     }
 
+    /// Makes every load of `id` that still waits to start give up.
+    private func callOff(_ id: UUID) {
+        callOffs = callOffs.merging([id: 1], uniquingKeysWith: +)
+    }
+
     /// Deletes what an extension stored, for a removal: what it kept through
     /// the storage APIs (settings, a cached vault), and its pages' own site
     /// data (IndexedDB, local storage) under its fixed origin. An extension
@@ -534,6 +547,7 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     /// storage-API data could not be reached, because the extension's files
     /// are gone or damaged.
     public func removeStoredData(for record: WebExtensionRecord, library: WebExtensionLibrary) async -> Bool {
+        callOff(record.id)
         while loading.contains(record.id) {
             unload(record.id)
             await waitForLoadToEnd(record.id)

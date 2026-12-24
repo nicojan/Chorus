@@ -252,7 +252,7 @@ final class ExtensionManager {
         // The current record: the trial may have moved it to the new folder,
         // or dropped the update. When the trial left the new version running,
         // this load does nothing. Turned off or removed during the trial: the
-        // trial used up the cancellation, so stop rather than load the old one.
+        // host called the trial off, so stop rather than load the old one.
         guard let current = record(id), current.isEnabled else { return }
         if host.isWaitingForWorkerRelease(id) { releasePages(for: [id]) }
         do {
