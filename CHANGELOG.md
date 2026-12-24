@@ -11,6 +11,7 @@ All notable changes to Chorus are documented here. Format loosely follows
 - If you removed an extension within a few seconds of adding it or turning it on, Chorus could say it couldn't reach the settings it stored, and left them on your Mac. Chorus now deletes them.
 - An extension you turned off and on again while it was starting could stay switched on without running. It now starts.
 - A service whose site refuses Chorus's request for its icon, such as Uber, showed a letter. Chorus now uses the icon the page names once it loads.
+- Chorus refreshed service icons only when it started. It now also looks once a day for icons more than a week old. It never replaces an icon you chose yourself.
 
 ## [1.5.42] - 2026-12-24
 

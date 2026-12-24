@@ -9,7 +9,7 @@ actor FaviconFetcher {
     /// host can be a private one (a self-hosted Mattermost, an internal mail
     /// server) typed into "Add service". Every other source in this file is
     /// fetched from the service's own host, so this is the one third party in
-    /// the path. `AppState` pushes the preference in on load and on change.
+    /// the path, bar the icons a page itself names on another host. `AppState` pushes the preference in on load and on change.
     private var googleFallbackEnabled = false
 
     func setGoogleFallbackEnabled(_ enabled: Bool) {
@@ -98,24 +98,37 @@ actor FaviconFetcher {
         return nil
     }
 
-    /// The first icon that loads, in the order given. For links read from a
-    /// page the service has already loaded (see `PageIconFetcher`).
+    /// The icon to keep of those a loaded page names (see `PageIconFetcher`).
     func fetchIcon(from links: [IconLink]) async -> Data? {
-        for link in links {
-            guard let url = URL(string: link.url), Self.isFetchableIconURL(url) else { continue }
-            if let data = await fetchURL(link.url)?.data, let icon = storable(data) { return icon }
+        await Self.bestIcon(of: links) { link in
+            guard let url = URL(string: link.url), Self.isFetchableIconURL(url),
+                  let data = await self.fetchURL(link.url)?.data
+            else { return nil }
+            return await self.storable(data)
         }
-        return nil
     }
 
-    /// The size a link's `rel` and `sizes` promise, or nil when it is not an
-    /// icon link. A touch icon with no size counts as 180, the size sites draw
-    /// it at, so it goes before a favicon that may be 16.
-    nonisolated static func iconSize(rel: String, sizes: String?) -> Int? {
+    /// The first icon that loads and is large enough, in the order given, or
+    /// else the largest that loads.
+    nonisolated static func bestIcon(of links: [IconLink], load: @Sendable (IconLink) async -> Data?) async -> Data? {
+        var best: Data?
+        for link in links {
+            guard let icon = await load(link) else { continue }
+            if IconThumbnail.width(of: icon) >= ServiceInstance.smallestGoodIcon { return icon }
+            if IconThumbnail.width(of: icon) > IconThumbnail.width(of: best) { best = icon }
+        }
+        return best
+    }
+
+    /// The size a link promises, or nil when it is not an icon link. An SVG is
+    /// sharp at any size, so it goes first. A touch icon with no size counts as
+    /// 180, the size sites draw it at, so it goes before a favicon that may be 16.
+    nonisolated static func iconSize(rel: String, sizes: String, url: URL) -> Int? {
         let tokens = Set(rel.lowercased().split(whereSeparator: \.isWhitespace).map(String.init))
         let isTouchIcon = tokens.contains("apple-touch-icon") || tokens.contains("apple-touch-icon-precomposed")
         guard isTouchIcon || tokens.contains("icon") else { return nil }
-        let declared = sizes.map(largestIconSize) ?? 0
+        if sizes.lowercased().contains("any") || url.pathExtension.lowercased() == "svg" { return .max }
+        let declared = largestIconSize(from: sizes)
         return declared == 0 && isTouchIcon ? 180 : declared
     }
 
