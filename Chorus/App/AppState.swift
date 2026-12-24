@@ -1322,6 +1322,9 @@ final class AppState {
                 }
             }
         }
+        networkMonitor.onRouteChange = { [weak self] in
+            self?.webViewPool.retryFailedConnections()
+        }
     }
 
     /// Suspends all polling subsystems. Used for both system sleep and loss of
