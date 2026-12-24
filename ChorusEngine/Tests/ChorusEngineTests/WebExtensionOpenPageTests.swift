@@ -110,13 +110,9 @@ final class WebExtensionOpenPageTests: XCTestCase {
         let reloaded = try await answerAfterReload(page)
         print("OPEN-PAGE-PROBE on screen \(onScreen), after reload: \(reloaded ?? "nil")")
         XCTAssertEqual(pong(reloaded), 1, "the page reaches the background", line: line)
-        // On macOS 27.2 WebKit's own fill-in sends no tabs.onCreated, and the
-        // host's announcement sends one. More would be a double announcement.
-        if #available(macOS 27, *) {
-            XCTAssertEqual(field("created", reloaded), onScreen ? 0 : 1, "tabs.onCreated heard", line: line)
-        } else {
-            XCTAssertLessThanOrEqual(field("created", reloaded) ?? 0, 1, "one page, at most one tabs.onCreated", line: line)
-        }
+        // More than one would be a double announcement. With no tab on screen,
+        // macOS 27.2 delivers one and 27.3 none (2026-12-24).
+        XCTAssertLessThanOrEqual(try XCTUnwrap(field("created", reloaded), line: line), 1, "tabs.onCreated heard", line: line)
         host.pageClosed(page)
         host.unload(record.id)
     }
