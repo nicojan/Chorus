@@ -3955,15 +3955,18 @@ final class AppState {
             var refused: [UUID] = []
             for entry in fetchEntries {
                 let data = await FaviconFetcher.shared.fetchFavicon(for: entry.url)
+                // No answer at all says nothing about the icon: the Mac may have
+                // just woken, with no network yet. Leave it for the next try.
+                if data == nil, await !FaviconFetcher.shared.siteAnswers(entry.url) { continue }
                 // Re-fetch the model — it may have been deleted while we were awaiting
                 let entryID = entry.id
                 let descriptor = FetchDescriptor<ServiceInstance>(predicate: #Predicate { $0.id == entryID })
                 guard let service = try? context.fetch(descriptor).first else { continue }
 
                 if let data { service.storeFetchedIcon(data) } else { refused.append(entryID) }
-                // Stamp on every attempt, success or failure, so a service whose
-                // favicon can't be fetched backs off instead of retrying every
-                // launch (a nil icon with a recent timestamp is "recently tried").
+                // Stamp a refusal too, so a service whose site gives no icon
+                // backs off instead of being asked at every launch (a nil icon
+                // with a recent timestamp is "recently tried").
                 service.faviconFetchedAt = Date()
             }
             do {
@@ -3975,8 +3978,9 @@ final class AppState {
             }
             // A site that refuses Chorus's request may still name an icon in
             // its page. Without this, such an icon would never be refreshed.
-            for id in refused {
-                await pageIcons.plainRequestFailed(for: id) { pool?.liveWebView(for: id) }
+            refused.forEach(pageIcons.siteRefused)
+            for id in refused where pool?.liveWebView(for: id) != nil {
+                await pageIcons.pageFinished(for: id) { pool?.liveWebView(for: id) }
             }
         }
     }

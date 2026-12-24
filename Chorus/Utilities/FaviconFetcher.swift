@@ -98,6 +98,15 @@ actor FaviconFetcher {
         return nil
     }
 
+    /// Whether the site answers at all, whatever it says. Tells a site that
+    /// refuses to give its icon from a Mac that is offline.
+    func siteAnswers(_ urlString: String) async -> Bool {
+        guard let url = URL(string: urlString) else { return false }
+        let request = URLRequest(url: url, timeoutInterval: 10)
+        guard let (_, response) = try? await Self.session.bytes(for: request, delegate: Self.redirectGuard) else { return false }
+        return response is HTTPURLResponse
+    }
+
     /// The icon to keep of those a loaded page names (see `PageIconFetcher`).
     func fetchIcon(from links: [IconLink]) async -> Data? {
         await Self.bestIcon(of: links) { link in
@@ -277,6 +286,14 @@ actor FaviconFetcher {
     /// guard only ever sees the first URL. Stateless, so one shared instance.
     private static let redirectGuard = FaviconRedirectGuard()
 
+    /// A request's own timeout counts only silence, so a host that sends a byte
+    /// now and then could hold a fetch open for good. This one ends in 30 s.
+    private static let session: URLSession = {
+        let configuration = URLSessionConfiguration.default
+        configuration.timeoutIntervalForResource = 30
+        return URLSession(configuration: configuration)
+    }()
+
     /// A fetched body together with the URL it was finally served from, which
     /// differs from the requested one whenever a redirect was followed. The
     /// caller needs the final URL to resolve a document's relative icon hrefs.
@@ -293,7 +310,7 @@ actor FaviconFetcher {
             // Stream so we can stop at the cap instead of buffering an unbounded
             // response all at once (memory DoS via an oversized favicon/HTML body).
             // The per-task delegate re-checks each redirect target (SSRF guard).
-            let (bytes, response) = try await URLSession.shared.bytes(for: request, delegate: Self.redirectGuard)
+            let (bytes, response) = try await Self.session.bytes(for: request, delegate: Self.redirectGuard)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
                 return nil
             }
