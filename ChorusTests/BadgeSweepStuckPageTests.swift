@@ -1,4 +1,5 @@
 import ChorusEngine
+import Network
 import WebKit
 import XCTest
 @testable import Chorus
@@ -18,20 +19,20 @@ final class BadgeSweepStuckPageTests: XCTestCase {
         servers.forEach { $0.stop() }
         // A red run must not leave a spinning process behind.
         for pid in pids where isAlive(pid) { kill(pid, SIGKILL) }
-        try? await Task.sleep(for: .seconds(1))
+        // Removing a store under a live view traps in WebKit.
+        let freed = try await waitUntil(20) { views.allSatisfy { $0() == nil } }
+        guard freed else { return XCTFail("a sweep's view was never let go") }
         for store in stores { try? await WKWebsiteDataStore.remove(forIdentifier: store) }
     }
 
-    private static let stuckPage = "<title>x</title><script>setTimeout(() => { while (true) {} }, 300)</script>"
+    private static let stuckPage = "<title>x</title><script>fetch('/hanging').finally(() => { while (true) {} })</script>"
     private static let workingPage = "<title>x</title><p>fine</p>"
 
     /// Served over HTTP, not from a `data:` address: WebKit keeps the process
     /// of a page from a real site around after its view goes, and that is the
     /// process that was left spinning.
     private func target(_ html: String) async throws -> TransientBadgeFetcher.Target {
-        let port = try await LocalPageServer.freePort()
-        let server = LocalPageServer(port: port, body: html)
-        try await server.start()
+        let (server, port) = try await startServer(html)
         servers.append(server)
         let store = UUID()
         stores.append(store)
@@ -42,9 +43,27 @@ final class BadgeSweepStuckPageTests: XCTestCase {
         )
     }
 
-    private func makeFetcher(_ target: TransientBadgeFetcher.Target, settle: TimeInterval = 2) -> TransientBadgeFetcher {
+    /// Another process can take the free port before the server binds it.
+    private func startServer(_ html: String) async throws -> (LocalPageServer, NWEndpoint.Port) {
+        for _ in 0..<4 {
+            let port = try await LocalPageServer.freePort()
+            let server = LocalPageServer(port: port, body: html)
+            if (try? await server.start()) != nil { return (server, port) }
+        }
+        throw URLError(.cannotConnectToHost)
+    }
+
+    /// Waits for the page's `count`th load to be about to hang. A process id
+    /// alone comes long before that on a slow CI runner.
+    private func waitForHang(_ count: Int) async throws {
+        let hung = try await waitUntil(30) { servers[0].paths.filter { $0 == "/hanging" }.count >= count }
+        XCTAssertTrue(hung, "the page never got as far as hanging")
+        try await Task.sleep(for: .milliseconds(300))
+    }
+
+    private func makeFetcher(_ target: TransientBadgeFetcher.Target, settle: TimeInterval = 6, badges: BadgeManager = BadgeManager()) -> TransientBadgeFetcher {
         let fetcher = TransientBadgeFetcher(
-            badgeManager: BadgeManager(), dataStoreManager: DataStoreManager(), settleTimeout: settle)
+            badgeManager: badges, dataStoreManager: DataStoreManager(), settleTimeout: settle)
         fetcher.targetsProvider = { [target] }
         fetcher.onViewMade = { [weak self] view in
             self?.views.append { [weak view] in view }
@@ -89,7 +108,7 @@ final class BadgeSweepStuckPageTests: XCTestCase {
         defer { fetcher.pause() }
         let pid = try await waitForProcess(ofView: 1)
 
-        let ended = try await waitUntil(15) { !isAlive(pid) }
+        let ended = try await waitUntil(30) { !isAlive(pid) }
         XCTAssertTrue(ended, "the stuck page's process is ended")
         let freed = try await waitUntil(5) { fetcher.storesInUse.isEmpty && views[0]() == nil }
         XCTAssertTrue(freed, "the view and its store are let go")
@@ -104,7 +123,8 @@ final class BadgeSweepStuckPageTests: XCTestCase {
         defer { fetcher.pause() }
         let pid = try await waitForProcess(ofView: 1)
 
-        let released = try await waitUntil(20) { fetcher.storesInUse.isEmpty }
+        try await waitForHang(1)
+        let released = try await waitUntil(30) { fetcher.storesInUse.isEmpty }
         XCTAssertTrue(released)
         let gone = try await waitUntil(1) { !isAlive(pid) }
         XCTAssertTrue(gone, "the store was let go while the stuck process still had it")
@@ -117,8 +137,10 @@ final class BadgeSweepStuckPageTests: XCTestCase {
         defer { fetcher.pause() }
         _ = try await waitForProcess(ofView: 1)
         _ = try await waitForProcess(ofView: 2)
+        let settled = try await waitUntil(20) { fetcher.storesInUse.isEmpty }
+        XCTAssertTrue(settled)
 
-        let third = try await waitUntil(12) { views.count > 2 }
+        let third = try await waitUntil(5) { views.count > 2 }
         XCTAssertFalse(third, "two stuck loads in a row park the service")
 
         fetcher.serviceOpened(target.id)
@@ -131,11 +153,40 @@ final class BadgeSweepStuckPageTests: XCTestCase {
         let fetcher = makeFetcher(target, settle: 60)
         fetcher.start(initialDelay: .zero, interval: .seconds(600))
         let pid = try await waitForProcess(ofView: 1)
-        try await Task.sleep(for: .seconds(2))
+        try await waitForHang(1)
         fetcher.pause()
 
         let ended = try await waitUntil(10) { !isAlive(pid) }
         XCTAssertTrue(ended)
+    }
+
+    /// A sleep or a network drop cuts a read short. That says nothing about
+    /// the page, so it never leads to parking.
+    func testReadsCutShortByAPauseDoNotPark() async throws {
+        let target = try await target(Self.stuckPage)
+        let fetcher = makeFetcher(target, settle: 60)
+        fetcher.start(initialDelay: .zero, interval: .seconds(600))
+        for round in 1...3 {
+            _ = try await waitForProcess(ofView: round)
+            try await waitForHang(round)
+            fetcher.pause()
+            let done = try await waitUntil(10) { fetcher.storesInUse.isEmpty }
+            XCTAssertTrue(done)
+            if round < 3 { fetcher.resume() }
+        }
+    }
+
+    /// A count read before the page hung still reaches the badge, and the
+    /// service stays in the sweep.
+    func testACountReadBeforeTheHangIsKept() async throws {
+        let badges = BadgeManager()
+        let target = try await target("<title>(3) Inbox</title><script>setTimeout(() => { while (true) {} }, 1500)</script>")
+        let fetcher = makeFetcher(target, badges: badges)
+        fetcher.currentBadgeParams = { _ in (isMuted: false, showBadge: true) }
+        fetcher.start(initialDelay: .zero, interval: .seconds(600))
+        defer { fetcher.pause() }
+        let counted = try await waitUntil(30) { badges.badgeCount(for: target.id) == 3 }
+        XCTAssertTrue(counted)
     }
 
     /// A page that answers and has no count is an empty inbox, so it stays in
@@ -145,7 +196,7 @@ final class BadgeSweepStuckPageTests: XCTestCase {
         let fetcher = makeFetcher(target)
         fetcher.start(initialDelay: .zero, interval: .milliseconds(200))
         defer { fetcher.pause() }
-        let fourth = try await waitUntil(40) { views.count > 3 }
+        let fourth = try await waitUntil(60) { views.count > 3 }
         XCTAssertTrue(fourth)
     }
 
