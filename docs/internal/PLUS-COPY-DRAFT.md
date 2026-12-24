@@ -34,7 +34,7 @@ Four features cost money:
 - Services that show in every space
 - Mac apps in the rail
 
-Each one is US$3, or US$10 buys all four and any I add later. You pay once; there is no subscription. Spaces, groups, the user-agent picker, custom CSS, dark mode, blocking and the rest stay free.
+Each one is US$3, or US$10 buys all four and any I add later. You pay once; there is no subscription. One license works on all the Macs you use. Spaces, groups, the user-agent picker, custom CSS, dark mode, blocking and the rest stay free.
 
 Each feature has a free 14-day trial, which starts when you press Start Trial. When a trial ends, Chorus deletes nothing: your services stay in every space, your scripts keep running, and your Mac apps stay in the rail. To change a script, add a Mac app or put another service in every space, you need to buy that feature. Extensions stay in the list but do not run until you buy them.
 
@@ -136,5 +136,6 @@ Checked against the code on `feat/chorus-plus`, the license Worker and the compe
 - **Section 4, what the server keeps.** The draft said the server keeps "the order number and the license". D1 also stores the checkout id, Polar's customer id, the feature and the dates (`release/license-worker/src/store.js`). The customer id is what refuses a restore after a refund. Listed them all, said what they are for, and added the success page, which the draft skipped.
 - **Section 5, refund timing.** "Within a day" holds only while the Mac is on and online. Now it says the license stops at the next daily check.
 - **Settings > Chorus Plus, Buy line.** "use Get It beside it" repeats "it" and reads oddly. Changed the string in `PlusSettingsView.swift` too.
+- **Section 3, how many Macs.** Added 2026-12-24, after Nico signed off the rest, so he has not read this sentence: "One license works on all the Macs you use."
 - **Checked and left alone.** Franz's free tier is 3 services and 1 workspace (meetfranz.com/pricing). Rambox has a free Basic plan, so "Freemium" fits. The catalog has 75 presets, so "more than seventy" holds. The US$10 license covers features added later (`License.coversAll`).
 - **Decided 2026-12-15 (Nico).** Section 1's "stays lighter on memory" is cut: nobody has measured it against Rambox or Franz, and "instead of shipping a browser inside itself" already says how Chorus differs. `marketing/reddit-post.md` makes the same claim; cut it there too before posting.
