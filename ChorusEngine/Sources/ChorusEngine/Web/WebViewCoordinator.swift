@@ -122,6 +122,11 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
     /// The address the page's current load set out for, before any redirect.
     private var requestedURL: URL?
 
+    /// `requestedURL` when it is a web page, not Chorus's own error page.
+    private var requestedPage: URL? {
+        requestedURL.flatMap { ["http", "https"].contains($0.scheme?.lowercased()) ? $0 : nil }
+    }
+
     /// The failed address behind the error page, if `webView` is this
     /// coordinator's own service page and the error page is up. A tab or a
     /// popup shares the coordinator but never shows the service page's error.
@@ -333,6 +338,7 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
     /// of it takes a while to arrive.
     public func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard !isAuxiliary(webView), errorPageNavigation == nil || errorPageNavigation !== navigation else { return }
+        requestedURL = nil
         stopRetrying()
     }
 
@@ -470,8 +476,10 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
 
         // The URL that failed isn't `webView.url` (which still points at the
         // last committed page); pull it from the error so "Try Again" retries
-        // the right page.
-        let failingURL = (nsError.userInfo[NSURLErrorFailingURLStringErrorKey] as? String)
+        // the right page. After a redirect that is the address the load set out
+        // for, since the one that failed may be a sign-in's, good for one use.
+        let failingURL = requestedPage?.absoluteString
+            ?? (nsError.userInfo[NSURLErrorFailingURLStringErrorKey] as? String)
             ?? (nsError.userInfo[NSURLErrorFailingURLErrorKey] as? URL)?.absoluteString
             ?? webView.url?.absoluteString
             ?? fallbackURL?.absoluteString
@@ -607,7 +615,7 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         coordinator.connectionRetry = nil
         coordinator.connectionFailures = 0
         AppLogger.webView.info("\(coordinator.instanceID?.uuidString ?? "?", privacy: .public) tries again on the new network")
-        let underWay = webView.isLoading ? coordinator.requestedURL.flatMap { ["http", "https"].contains($0.scheme) ? $0 : nil } : nil
+        let underWay = webView.isLoading ? coordinator.requestedPage : nil
         webView.load(URLRequest(url: underWay ?? failed))
     }
 

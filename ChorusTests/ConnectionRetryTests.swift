@@ -206,6 +206,25 @@ final class ConnectionRetryTests: XCTestCase {
         XCTAssertEqual(server.paths, ["/", "/callback", "/", "/callback"])
     }
 
+    /// The same when the connection failed after the redirect: Try Again,
+    /// Reload and the timer all go back to where the load set out for.
+    func testAFailureAfterARedirectRemembersWhereTheLoadSetOutFor() async throws {
+        let closed = try await LocalPageServer.freePort()
+        let (server, coordinator, webView, url) = try await makePage(redirectsTo: "http://127.0.0.1:\(closed)/callback")
+        defer { server.stop() }
+        try await server.start()
+        let failed = expectation(description: "load failed")
+        failed.assertForOverFulfill = false
+        coordinator.onHealthEvent = { _, event in
+            if event == .failed { failed.fulfill() }
+        }
+        webView.load(URLRequest(url: url))
+        await fulfillment(of: [failed], timeout: 10)
+        // The health event comes just before the error page goes up.
+        await Task.yield()
+        XCTAssertEqual(coordinator.errorPageRetryURL(for: webView), url)
+    }
+
     /// A page with a coordinator, and a server that is not up yet.
     private func makePage(silentConnections: Int = 0, redirectsTo path: String? = nil) async throws -> (LocalPageServer, WebViewCoordinator, WKWebView, URL) {
         let port = try await LocalPageServer.freePort()
