@@ -226,6 +226,40 @@ final class ExtensionLaunchTests: XCTestCase {
         try await assertTurnedOffWhileQueuedRunsNoTrial(reversed: true)
     }
 
+    /// Switched off and on while its trial waits for another. The second start
+    /// ends at once, since the first still owns the trial, and must not let
+    /// the pages load before that one has started.
+    func testPagesWaitForAnExtensionSwitchedOffAndOnWhileQueued() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let trials = try (0..<2).map { _ in catalogRecord(try plainPackage("1.0"), staged: try plainPackage("2.0")) }
+        try library.saveRecords(trials)
+        let manager = makeManager()
+        let firstGate = BackgroundGate()
+        firstGate.install(on: try XCTUnwrap(manager.host), holding: Set(trials.map(\.id)))
+        var runningWhenPagesLoaded: [Bool]?
+        let starting = Task { @MainActor in
+            await manager.startEnabled { runningWhenPagesLoaded = trials.map { manager.isRunning($0.id) && !manager.isBusy($0.id) } }
+        }
+        try await firstGate.waitForStarts(1)
+        let held = try XCTUnwrap(firstGate.reached.first)
+        let queued = try XCTUnwrap(trials.map(\.id).first { $0 != held })
+        await manager.setEnabled(queued, false)
+        await manager.setEnabled(queued, true)
+
+        // The queued trial gets a gate of its own, to look at the pages while
+        // only it is starting.
+        let secondGate = BackgroundGate()
+        secondGate.install(on: try XCTUnwrap(manager.host), holding: [queued])
+        firstGate.open()
+        try await secondGate.waitForStarts(1)
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertNil(runningWhenPagesLoaded, "the pages loaded before the queued extension started")
+
+        secondGate.open()
+        await starting.value
+        XCTAssertNotNil(runningWhenPagesLoaded)
+    }
+
     /// Both trials are held; the one that did not reach the gate is queued
     /// behind the one that did, and that is the one turned off.
     @available(macOS 15.4, *)

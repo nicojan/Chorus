@@ -213,7 +213,8 @@ final class ExtensionManager {
         // Before the availability guard, so the count balances on any OS.
         defer {
             endStart(id)
-            releasePages(for: [id])
+            // Not while another start of the id, which owns its trial, runs.
+            if startsInProgress[id] == nil { releasePages(for: [id]) }
         }
         // A start that owns this id's trial will load it.
         guard #available(macOS 15.4, *), let host,
