@@ -1,0 +1,176 @@
+import ChorusEngine
+import WebKit
+import XCTest
+@testable import Chorus
+
+/// The badge sweep loading a page whose process stops answering. Signed-out
+/// Gmail did this on workspace.google.com: each sweep left one more process at
+/// 100% of a core, until the Mac was unusable (issue #56).
+@MainActor
+final class BadgeSweepStuckPageTests: XCTestCase {
+    /// Every process the sweep's views ran in, in order.
+    private var pids: [Int32] = []
+    private var views: [() -> WKWebView?] = []
+    private var stores: [UUID] = []
+    private var servers: [LocalPageServer] = []
+
+    override func tearDown() async throws {
+        servers.forEach { $0.stop() }
+        // A red run must not leave a spinning process behind.
+        for pid in pids where isAlive(pid) { kill(pid, SIGKILL) }
+        try? await Task.sleep(for: .seconds(1))
+        for store in stores { try? await WKWebsiteDataStore.remove(forIdentifier: store) }
+    }
+
+    private static let stuckPage = "<title>x</title><script>setTimeout(() => { while (true) {} }, 300)</script>"
+    private static let workingPage = "<title>x</title><p>fine</p>"
+
+    /// Served over HTTP, not from a `data:` address: WebKit keeps the process
+    /// of a page from a real site around after its view goes, and that is the
+    /// process that was left spinning.
+    private func target(_ html: String) async throws -> TransientBadgeFetcher.Target {
+        let port = try await LocalPageServer.freePort()
+        let server = LocalPageServer(port: port, body: html)
+        try await server.start()
+        servers.append(server)
+        let store = UUID()
+        stores.append(store)
+        return TransientBadgeFetcher.Target(
+            id: UUID(),
+            url: "http://127.0.0.1:\(port.rawValue)/",
+            dataStoreIdentifier: store, userAgent: nil, badgeJS: nil
+        )
+    }
+
+    private func makeFetcher(_ target: TransientBadgeFetcher.Target, settle: TimeInterval = 2) -> TransientBadgeFetcher {
+        let fetcher = TransientBadgeFetcher(
+            badgeManager: BadgeManager(), dataStoreManager: DataStoreManager(), settleTimeout: settle)
+        fetcher.targetsProvider = { [target] }
+        fetcher.onViewMade = { [weak self] view in
+            self?.views.append { [weak view] in view }
+        }
+        return fetcher
+    }
+
+    private func pid(of view: WKWebView) -> Int32 {
+        (view.value(forKey: "_webProcessIdentifier") as? NSNumber)?.int32Value ?? 0
+    }
+
+    private func isAlive(_ pid: Int32) -> Bool { kill(pid, 0) == 0 }
+
+    /// Notes the process of the sweep's `count`th view once it has one.
+    private func waitForProcess(ofView count: Int, within seconds: Double = 20) async throws -> Int32 {
+        let deadline = Date().addingTimeInterval(seconds)
+        while Date() < deadline {
+            if views.count >= count, let view = views[count - 1](), pid(of: view) > 0 {
+                let pid = pid(of: view)
+                pids.append(pid)
+                return pid
+            }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        XCTFail("the sweep never loaded view \(count)")
+        return 0
+    }
+
+    private func waitUntil(_ seconds: Double, _ condition: () -> Bool) async throws -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        while Date() < deadline {
+            if condition() { return true }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        return condition()
+    }
+
+    func testAStuckPageDoesNotOutliveItsBadgeRead() async throws {
+        let target = try await target(Self.stuckPage)
+        let fetcher = makeFetcher(target)
+        fetcher.start(initialDelay: .zero, interval: .seconds(600))
+        defer { fetcher.pause() }
+        let pid = try await waitForProcess(ofView: 1)
+
+        let ended = try await waitUntil(15) { !isAlive(pid) }
+        XCTAssertTrue(ended, "the stuck page's process is ended")
+        let freed = try await waitUntil(5) { fetcher.storesInUse.isEmpty && views[0]() == nil }
+        XCTAssertTrue(freed, "the view and its store are let go")
+    }
+
+    /// The sweep holds the store until the process is gone, so the removal
+    /// pass cannot take a store from under it.
+    func testTheStoreStaysInUseUntilTheStuckProcessIsGone() async throws {
+        let target = try await target(Self.stuckPage)
+        let fetcher = makeFetcher(target)
+        fetcher.start(initialDelay: .zero, interval: .seconds(600))
+        defer { fetcher.pause() }
+        let pid = try await waitForProcess(ofView: 1)
+
+        let released = try await waitUntil(20) { fetcher.storesInUse.isEmpty }
+        XCTAssertTrue(released)
+        let gone = try await waitUntil(1) { !isAlive(pid) }
+        XCTAssertTrue(gone, "the store was let go while the stuck process still had it")
+    }
+
+    func testAPageThatKeepsGettingStuckIsLeftAloneUntilOpened() async throws {
+        let target = try await target(Self.stuckPage)
+        let fetcher = makeFetcher(target)
+        fetcher.start(initialDelay: .zero, interval: .milliseconds(200))
+        defer { fetcher.pause() }
+        _ = try await waitForProcess(ofView: 1)
+        _ = try await waitForProcess(ofView: 2)
+
+        let third = try await waitUntil(12) { views.count > 2 }
+        XCTAssertFalse(third, "two stuck loads in a row park the service")
+
+        fetcher.serviceOpened(target.id)
+        _ = try await waitForProcess(ofView: 3)
+    }
+
+    /// Pausing in the middle of a stuck read must still end the process.
+    func testPausingStillEndsAStuckPage() async throws {
+        let target = try await target(Self.stuckPage)
+        let fetcher = makeFetcher(target, settle: 60)
+        fetcher.start(initialDelay: .zero, interval: .seconds(600))
+        let pid = try await waitForProcess(ofView: 1)
+        try await Task.sleep(for: .seconds(2))
+        fetcher.pause()
+
+        let ended = try await waitUntil(10) { !isAlive(pid) }
+        XCTAssertTrue(ended)
+    }
+
+    /// A page that answers and has no count is an empty inbox, so it stays in
+    /// the sweep.
+    func testAWorkingPageWithNoCountStaysInTheSweep() async throws {
+        let target = try await target(Self.workingPage)
+        let fetcher = makeFetcher(target)
+        fetcher.start(initialDelay: .zero, interval: .milliseconds(200))
+        defer { fetcher.pause() }
+        let fourth = try await waitUntil(40) { views.count > 3 }
+        XCTAssertTrue(fourth)
+    }
+
+    /// Deleting a service ends the read in progress instead of leaving its
+    /// page running for the rest of the time allowed.
+    func testDeletingTheServiceEndsItsRead() async throws {
+        let target = try await target(Self.workingPage)
+        let fetcher = makeFetcher(target, settle: 60)
+        var deleted = false
+        fetcher.currentDataStoreIdentifier = { _ in deleted ? nil : target.dataStoreIdentifier }
+        fetcher.start(initialDelay: .zero, interval: .seconds(600))
+        defer { fetcher.pause() }
+        _ = try await waitForProcess(ofView: 1)
+        deleted = true
+        let freed = try await waitUntil(6) { fetcher.storesInUse.isEmpty }
+        XCTAssertTrue(freed)
+    }
+
+    func testSignedOutGoogleLandingPageCountsAsASignInWall() {
+        XCTAssertTrue(AuthWallResolver.looksLikeSignInWall(
+            requestedHost: "mail.google.com",
+            landedURL: URL(string: "https://workspace.google.com/gmail/"), badge: 0))
+        XCTAssertFalse(AuthWallResolver.looksLikeSignInWall(
+            requestedHost: "workspace.google.com",
+            landedURL: URL(string: "https://workspace.google.com/dashboard"), badge: 0),
+            "a service that lives there is where it should be")
+    }
+}
