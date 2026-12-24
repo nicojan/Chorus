@@ -9,9 +9,11 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 - After a network problem, a service could stay on "Unable to connect", or keep its orange dot after its page had loaded. Chorus now also tries a page again when a Wi-Fi sign-in page got in the way, when you turn on a VPN, and when your Mac moves from Wi-Fi to Ethernet. If a server stays down for ten minutes, Chorus asks it every five minutes instead of every 30 seconds.
 
+## [1.5.42] - 2026-12-24
+
 ### Added
 
-- You can now use Chorus in Traditional Chinese: menus, settings, alerts, tips and the service list. It follows your Mac's language. To set it for Chorus alone, open System Settings > General > Language & Region and add Chorus under Applications. The pages inside Chorus keep the language each site picks.
+- You can now use Chorus in Traditional Chinese: menus, settings, alerts, tips and the service list. It follows your Mac's language. To set it for Chorus alone, open System Settings > General > Language & Region and add Chorus under Applications. Each site inside Chorus still picks its own language, and some will switch to Chinese along with Chorus.
 
 ## [1.5.41] - 2026-12-19
 
