@@ -205,8 +205,11 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     /// Reads a downloaded version in `folder` and works out what it asks for
     /// beyond the record's grants and what the installed version asks for. The
     /// user agreed to the latter when it went on, so what the extension has
-    /// given up since is no new ask; the update does not grant it again
-    /// either. When the installed copy cannot be read, only the grants count.
+    /// given up since is no new ask. One exception: a permission WebKit did
+    /// not know then, and reads from the installed copy after a macOS update,
+    /// was never shown. The update grants neither kind; the extension has to
+    /// ask while it runs. When the installed copy cannot be read, only the
+    /// grants count.
     /// `version` is the release's, since the
     /// manifest's display version can be a name such as "1.2 beta". Throws
     /// when WebKit cannot read the package; the caller then deletes it.
