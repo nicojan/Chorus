@@ -1,5 +1,24 @@
 # Open items
 
+## Released: 1.5.42 on 2026-12-24, Traditional Chinese
+
+Build 55, tag `v1.5.42` on `d4d0578`. DMG 14,211,153 bytes, sha256 `e62f6e10…c57f`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Built with `hdiutil`. Appcast `fc6a10d`, served by both feeds. Cask `f0c58e4` here, `6e93ec4` in the tap; `brew style`, `livecheck` and `audit` all passed. No What's New sheet, no schema change, no engine API change. CI on the release commit green on 15 and 26 (run 51524831889).
+
+- PR #70 (`72f3568`): the app and the engine in Traditional Chinese. Nico read the Chinese and approved it on 2026-12-24.
+- `docs/announcement.json`: `maxVersion` 1.5.42, in the release commit, served live.
+- A qa-reviewer pass on the release diff found nothing that blocks. Checked because of it: the exported app and its engine bundle both hold `zh-Hant.lproj`; a Mac set to Simplified Chinese still gets English (`Bundle.preferredLocalizations`, macOS 27.3); setting Chinese for Chorus alone also changes what pages report (`navigator.languages` went from `en-CA` to `zh-TW`), so some sites switch too. The CHANGELOG had said each site keeps its language; it now says some will switch.
+
+### Still open from 1.5.42
+
+- CI's Release check looks for four engine files and no `zh-Hant.lproj`. Add both folders (the app's and the engine bundle's) to that step in `test.yml`.
+- `WebExtensionTabs.swift:97` and `:134` put an English fragment ("closing a service from an extension") into a translated sentence. The error goes to the extension, so a user rarely sees it.
+- `LocalizationTests` does not pin that `zh-Hans` gets English.
+
+### New issues on GitHub, not looked into (2026-12-24)
+
+- #69: Slack shows no badge in the rail until you open the service (two reporters; Teams and Gmail work for one of them).
+- #73: deep links to a service, to open one from Raycast. Plus already handles `chorus://` links on `feat/chorus-plus`, so a link to a service must not clash with `chorus://activate`.
+
 ## Released: 1.5.41 on 2026-12-19, three questions fixed
 
 Build 54, tag `v1.5.41` on `932be50`. DMG 14,132,033 bytes, sha256 `ad5b7e11…3e00`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Built with `hdiutil`. Appcast `3aa1ed2`, served by both feeds. Cask `3d17658` here, `7945af1` in the tap; `brew style`, `livecheck` and `audit` all passed. No What's New sheet, no schema change, no engine API change. Nico decided on 2026-12-19 to release #71 and #68 without Plus or Chinese.
@@ -26,7 +45,7 @@ Build 53, tag `v1.5.40` on `8a8581e`. DMG 14,068,708 bytes, sha256 `a5773d7e…9
 ### Still open from 1.5.40
 
 - The monitor during a real stall (none came up while testing). To look for one: `/usr/bin/log show --predicate 'composedMessage CONTAINS "FailedToAcquireBufferSpan"' --last 1d`.
-- The share text in Messages or Mail (Copy gave only the link), and a Release build reading the live file.
+- ~~The share text in Messages, and a Release build reading the live file.~~ Nico checked the Messages draft on 1.5.41 and it looked right (2026-12-24).
 
 ## Released: 1.5.39 on 2026-12-09, no spaces needed, the Accessibility prompt and two fixes
 
