@@ -5,9 +5,11 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [1.5.42] - 2026-12-24
+
 ### Added
 
-- You can now use Chorus in Traditional Chinese: menus, settings, alerts, tips and the service list. It follows your Mac's language. To set it for Chorus alone, open System Settings > General > Language & Region and add Chorus under Applications. The pages inside Chorus keep the language each site picks.
+- You can now use Chorus in Traditional Chinese: menus, settings, alerts, tips and the service list. It follows your Mac's language. To set it for Chorus alone, open System Settings > General > Language & Region and add Chorus under Applications. Each site inside Chorus still picks its own language, and some will switch to Chinese along with Chorus.
 
 ## [1.5.41] - 2026-12-19
 

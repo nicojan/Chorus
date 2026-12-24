@@ -6,8 +6,8 @@
 # leaves an app that updated itself alone. Livecheck reads the same appcast the
 # app does, which is what makes `brew bump-cask-pr` work.
 cask "chorus" do
-  version "1.5.41"
-  sha256 "ad5b7e11c3ebd3d015dca79a9cd814fcde0792237d8c3958331cfb9211c73e00"
+  version "1.5.42"
+  sha256 "e62f6e1042b3546546ce6ee54cc876dfe0ec8cdf7344254980da881e11b0c57f"
 
   url "https://github.com/nicojan/Chorus/releases/download/v#{version}/Chorus-#{version}.dmg"
   name "Chorus"

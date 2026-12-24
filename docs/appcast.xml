@@ -3,6 +3,22 @@
     <channel>
         <title>Chorus</title>
         <item>
+            <title>1.5.42</title>
+            <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.42</link>
+            <pubDate>Thu, 24 Dec 2026 14:42:04 +0800</pubDate>
+            <sparkle:version>55</sparkle:version>
+            <sparkle:shortVersionString>1.5.42</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<p>Chorus 1.5.42 adds Traditional Chinese (繁體中文).</p>
+<h3>New</h3>
+<ul>
+<li>You can now use Chorus in Traditional Chinese: menus, settings, alerts, tips and the service list. It follows your Mac's language. To set it for Chorus alone, open System Settings &gt; General &gt; Language &amp; Region and add Chorus under Applications. Each site inside Chorus still picks its own language, and some will switch to Chinese along with Chorus.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/nicojan/Chorus/releases/download/v1.5.42/Chorus-1.5.42.dmg" length="14211153" type="application/octet-stream" sparkle:edSignature="U3W4sBmJq1YOl90eTbCodJWGzcz3XQhDLV2Zi+RrC/BOGpwKIqYiJK+POlOYMBibzJ0DZJ1PBjeVphjVrl2XCA=="/>
+        </item>
+        <item>
             <title>1.5.41</title>
             <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.41</link>
             <pubDate>Sat, 19 Dec 2026 17:01:34 +0800</pubDate>
