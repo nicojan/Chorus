@@ -180,13 +180,32 @@ final class BadgeSweepStuckPageTests: XCTestCase {
     /// service stays in the sweep.
     func testACountReadBeforeTheHangIsKept() async throws {
         let badges = BadgeManager()
-        let target = try await target("<title>(3) Inbox</title><script>setTimeout(() => { while (true) {} }, 1500)</script>")
+        let target = try await target("<title>(3) Inbox</title><script>setTimeout(() => { while (true) {} }, 3500)</script>")
         let fetcher = makeFetcher(target, badges: badges)
         fetcher.currentBadgeParams = { _ in (isMuted: false, showBadge: true) }
         fetcher.start(initialDelay: .zero, interval: .seconds(600))
         defer { fetcher.pause() }
         let counted = try await waitUntil(30) { badges.badgeCount(for: target.id) == 3 }
         XCTAssertTrue(counted)
+    }
+
+    /// The service moved to another sign-in while its page hung: the count is
+    /// from the account it left.
+    func testACountFromASignInTheServiceLeftIsDropped() async throws {
+        let badges = BadgeManager()
+        let target = try await target("<title>(3) Inbox</title><script>setTimeout(() => { while (true) {} }, 3500)</script>")
+        let fetcher = makeFetcher(target, badges: badges)
+        var store = target.dataStoreIdentifier
+        fetcher.currentDataStoreIdentifier = { _ in store }
+        fetcher.currentBadgeParams = { _ in (isMuted: false, showBadge: true) }
+        fetcher.start(initialDelay: .zero, interval: .seconds(600))
+        defer { fetcher.pause() }
+        _ = try await waitForProcess(ofView: 1)
+        try await Task.sleep(for: .seconds(5))
+        store = UUID()
+        let done = try await waitUntil(30) { fetcher.storesInUse.isEmpty }
+        XCTAssertTrue(done)
+        XCTAssertEqual(badges.badgeCount(for: target.id), 0)
     }
 
     /// A page that answers and has no count is an empty inbox, so it stays in

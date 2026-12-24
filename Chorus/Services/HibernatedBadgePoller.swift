@@ -270,10 +270,11 @@ final class TransientBadgeFetcher {
         // Dropping the view is not enough. A page that hangs can leave its
         // process at 100% of a core, and each sweep added one more (issue
         // #56). The store counts as in use until this returns.
-        await WebViewPool.closeOwnPage(webView)
+        let wasStuck = await WebViewPool.closeOwnPage(webView)
 
         if !wasCutShort {
-            noteOutcome(for: target.id, requestedHost: url.host, landedURL: landedURL, badge: best, timedOut: timedOut)
+            noteOutcome(for: target.id, requestedHost: url.host, landedURL: landedURL, badge: best,
+                        isStuck: timedOut && wasStuck)
         }
 
         // Raise-only: a transient view torn down after a bounded window can't tell
@@ -282,7 +283,9 @@ final class TransientBadgeFetcher {
         // Only the live poll (when the user opens the service) clears
         // authoritatively. This can leave a badge stale-high for one refresh
         // cycle, which beats hiding a real unread count behind a false 0.
-        guard best > 0 else { return }
+        // Nor is a count from a sign-in the service has since left, or one the
+        // live poll now covers.
+        guard best > 0, !isNoLongerWanted(target) else { return }
         guard let params = currentBadgeParams?(target.id) else { return }
         badgeManager.updateBadge(
             for: target.id,
@@ -313,13 +316,13 @@ final class TransientBadgeFetcher {
     /// badge; one that needs interactive sign-in gets redirected to the identity
     /// provider and yields nothing. Anything else clears the run, so a service
     /// that recovers on its own is never parked.
-    private func noteOutcome(for id: UUID, requestedHost: String?, landedURL: URL?, badge: Int, timedOut: Bool) {
+    private func noteOutcome(for id: UUID, requestedHost: String?, landedURL: URL?, badge: Int, isStuck: Bool) {
         let isWall = AuthWallResolver.looksLikeSignInWall(
             requestedHost: requestedHost,
             landedURL: landedURL,
             badge: badge
         )
-        guard isWall || (timedOut && badge == 0) else {
+        guard isWall || (isStuck && badge == 0) else {
             authWallStrikes[id] = nil
             return
         }
@@ -329,7 +332,7 @@ final class TransientBadgeFetcher {
         authWalledIDs.insert(id)
         authWallStrikes[id] = nil
         AppLogger.badges.info(
-            "Badge sweep parked \(id): \(timedOut ? "stopped answering" : "redirected") at \(landedURL?.host ?? "?") with no count; skipping until it is opened"
+            "Badge sweep parked \(id): \(isStuck ? "stopped answering" : "redirected") at \(landedURL?.host ?? "?") with no count; skipping until it is opened"
         )
     }
 
