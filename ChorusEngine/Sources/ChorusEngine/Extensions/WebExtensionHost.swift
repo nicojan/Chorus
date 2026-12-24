@@ -50,6 +50,8 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     /// turning the extension off or removing it.
     @ObservationIgnored private var loading: Set<UUID> = []
     @ObservationIgnored private var cancelledLoads: Set<UUID> = []
+    /// Calls waiting for a load of an id to end; see `waitForLoadToEnd`.
+    @ObservationIgnored private var loadEndWaits: [UUID: [CheckedContinuation<Void, Never>]] = [:]
     /// Loads waiting for an extension's background to start.
     @ObservationIgnored private var backgroundWaits: [UUID: (token: UUID, continuation: CheckedContinuation<Void, Never>)] = [:]
     /// How long a load waits for a background before going on without it.
@@ -136,8 +138,11 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         )
     }
 
-    /// Starts an extension with the grants in its record.
-    public func load(_ record: WebExtensionRecord, library: WebExtensionLibrary) async throws {
+    /// Starts an extension with the grants in its record. Returns true when
+    /// this call left it running, and false when it was already running or
+    /// starting, or was unloaded meanwhile.
+    @discardableResult
+    public func load(_ record: WebExtensionRecord, library: WebExtensionLibrary) async throws -> Bool {
         try await load(record, library: library, grantingAccess: true)
     }
 
@@ -174,17 +179,24 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
 
     /// `grantingAccess` false loads the extension with no permissions or
     /// sites, so it can reach no page: for finding its stored data to delete.
-    private func load(_ record: WebExtensionRecord, library: WebExtensionLibrary, grantingAccess: Bool) async throws {
-        guard contexts[record.id] == nil, !loading.contains(record.id) else { return }
+    @discardableResult
+    private func load(_ record: WebExtensionRecord, library: WebExtensionLibrary, grantingAccess: Bool) async throws -> Bool {
+        // A load called off by a turn-off still counts as loading until it
+        // returns. Turned down for that, an extension switched off and on
+        // again stayed on in the list with nothing running.
+        while cancelledLoads.contains(record.id), loading.contains(record.id) {
+            await waitForLoadToEnd(record.id)
+        }
+        guard contexts[record.id] == nil, !loading.contains(record.id) else { return false }
         loading.insert(record.id)
         cancelledLoads.remove(record.id)
-        defer { loading.remove(record.id) }
+        defer { endLoad(record.id) }
         let webExtension = try await Self.makeExtension(record.source, library: library)
         // Turned off or removed while WebKit read it, or loaded by another
         // call in the meantime.
         guard !cancelledLoads.contains(record.id), contexts[record.id] == nil else {
             cancelledLoads.remove(record.id)
-            return
+            return false
         }
         let context = WKWebExtensionContext(for: webExtension)
         context.uniqueIdentifier = record.id.uuidString
@@ -215,7 +227,24 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         if grantingAccess, webExtension.hasBackgroundContent {
             await startBackground(of: context, id: record.id, name: record.name)
         }
+        guard contexts[record.id] === context else { return false }
         AppLogger.extensions.info("Loaded extension \(record.name, privacy: .public)")
+        return true
+    }
+
+    /// Returns once the load of `id` under way now has returned.
+    private func waitForLoadToEnd(_ id: UUID) async {
+        guard loading.contains(id) else { return }
+        await withCheckedContinuation { continuation in
+            loadEndWaits = loadEndWaits.merging([id: [continuation]], uniquingKeysWith: +)
+        }
+    }
+
+    private func endLoad(_ id: UUID) {
+        loading.remove(id)
+        let waits = loadEndWaits[id] ?? []
+        loadEndWaits = loadEndWaits.filter { $0.key != id }
+        waits.forEach { $0.resume() }
     }
 
     public func unload(_ id: UUID) {
@@ -237,9 +266,14 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     /// the storage APIs (settings, a cached vault), and its pages' own site
     /// data (IndexedDB, local storage) under its fixed origin. An extension
     /// that is not running is loaded for this with no access to any page.
-    /// Returns false when the storage-API data could not be reached, because
-    /// the extension's files are gone or damaged.
+    /// A start still under way is called off first. Returns false when the
+    /// storage-API data could not be reached, because the extension's files
+    /// are gone or damaged.
     public func removeStoredData(for record: WebExtensionRecord, library: WebExtensionLibrary) async -> Bool {
+        while loading.contains(record.id) {
+            unload(record.id)
+            await waitForLoadToEnd(record.id)
+        }
         let wasRunning = contexts[record.id] != nil
         if !wasRunning {
             try? await load(record, library: library, grantingAccess: false)
