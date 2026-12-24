@@ -8,6 +8,8 @@ All notable changes to Chorus are documented here. Format loosely follows
 ### Fixed
 
 - After a network problem, a service could stay on "Unable to connect", or keep its orange dot after its page had loaded. Chorus now also tries a page again when a Wi-Fi sign-in page got in the way, when you turn on a VPN, and when your Mac moves from Wi-Fi to Ethernet. If a server stays down for ten minutes, Chorus asks it every five minutes instead of every 30 seconds.
+- If you removed an extension within a few seconds of adding it or turning it on, Chorus could say it couldn't reach the settings it stored, and left them on your Mac. Chorus now deletes them.
+- An extension you turned off and on again while it was starting could stay switched on without running. It now starts.
 
 ## [1.5.42] - 2026-12-24
 
