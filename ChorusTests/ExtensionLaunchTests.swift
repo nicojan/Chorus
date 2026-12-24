@@ -112,7 +112,14 @@ final class ExtensionLaunchTests: XCTestCase {
         let host = try XCTUnwrap(manager.host)
 
         let began = ContinuousClock.now
-        let starting = Task { @MainActor in await manager.startEnabled() }
+        var pagesAfter: [Duration] = []
+        var ranWhenPagesLoaded: [Bool] = []
+        let starting = Task { @MainActor in
+            await manager.startEnabled {
+                pagesAfter.append(ContinuousClock.now - began)
+                ranWhenPagesLoaded = [b.id, c.id].map(manager.isRunning)
+            }
+        }
         var othersRanAfter: Duration?
         var aSeenBusy = false
         var aWentIdle = false
@@ -131,6 +138,9 @@ final class ExtensionLaunchTests: XCTestCase {
         XCTAssertTrue(aBack, "A's old version never ran")
         // Well under A's 12 s wait, with room for a slow runner.
         XCTAssertLessThan(try XCTUnwrap(othersRanAfter, "B and C never ran"), .seconds(8), "B and C waited for A")
+        XCTAssertEqual(pagesAfter.count, 1, "the pages are let go once")
+        XCTAssertLessThan(try XCTUnwrap(pagesAfter.first), .seconds(8), "every service page sat blank for A's wait")
+        XCTAssertEqual(ranWhenPagesLoaded, [true, true], "the pages waited for the extensions that could start")
         XCTAssertTrue(aSeenBusy)
         XCTAssertFalse(aWentIdle, "A stayed busy until it ran again")
         XCTAssertEqual(saved(a.id)?.skippedVersion, "2.0")
@@ -214,6 +224,40 @@ final class ExtensionLaunchTests: XCTestCase {
     func testTurnedOffWhileQueuedInReverseListOrderRunsNoTrial() async throws {
         guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
         try await assertTurnedOffWhileQueuedRunsNoTrial(reversed: true)
+    }
+
+    /// Switched off and on while its trial waits for another. The second start
+    /// ends at once, since the first still owns the trial, and must not let
+    /// the pages load before that one has started.
+    func testPagesWaitForAnExtensionSwitchedOffAndOnWhileQueued() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let trials = try (0..<2).map { _ in catalogRecord(try plainPackage("1.0"), staged: try plainPackage("2.0")) }
+        try library.saveRecords(trials)
+        let manager = makeManager()
+        let firstGate = BackgroundGate()
+        firstGate.install(on: try XCTUnwrap(manager.host), holding: Set(trials.map(\.id)))
+        var runningWhenPagesLoaded: [Bool]?
+        let starting = Task { @MainActor in
+            await manager.startEnabled { runningWhenPagesLoaded = trials.map { manager.isRunning($0.id) && !manager.isBusy($0.id) } }
+        }
+        try await firstGate.waitForStarts(1)
+        let held = try XCTUnwrap(firstGate.reached.first)
+        let queued = try XCTUnwrap(trials.map(\.id).first { $0 != held })
+        await manager.setEnabled(queued, false)
+        await manager.setEnabled(queued, true)
+
+        // The queued trial gets a gate of its own, to look at the pages while
+        // only it is starting.
+        let secondGate = BackgroundGate()
+        secondGate.install(on: try XCTUnwrap(manager.host), holding: [queued])
+        firstGate.open()
+        try await secondGate.waitForStarts(1)
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertNil(runningWhenPagesLoaded, "the pages loaded before the queued extension started")
+
+        secondGate.open()
+        await starting.value
+        XCTAssertNotNil(runningWhenPagesLoaded)
     }
 
     /// Both trials are held; the one that did not reach the gate is queued
