@@ -9,6 +9,7 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 - After a network problem, a service could stay on "Unable to connect", or keep its orange dot after its page had loaded. Chorus now also tries a page again when a Wi-Fi sign-in page got in the way, when you turn on a VPN, and when your Mac moves from Wi-Fi to Ethernet. If a server stays down for ten minutes, Chorus asks it every five minutes instead of every 30 seconds.
 - A service whose site refuses Chorus's request for its icon, such as Uber, showed a letter. Chorus now uses the icon the page names once it loads.
+- Chorus refreshed service icons only when it started. It now also looks once a day for icons more than a week old. It never replaces an icon you chose yourself.
 
 ## [1.5.42] - 2026-12-24
 
