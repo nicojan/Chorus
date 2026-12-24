@@ -20,18 +20,48 @@ public final class NetworkMonitor {
     /// resume polling without polling the `isOnline` flag itself.
     public var onChange: ((Bool) -> Void)?
 
+    /// Fired when the Mac is still online but by another way: a VPN came up or
+    /// went, or Ethernet took over from Wi-Fi. A page that could not load on
+    /// the old route may load on the new one. Never fires with `onChange`.
+    public var onRouteChange: (() -> Void)?
+
+    /// What the network's current route goes through. Nil until the first
+    /// update.
+    private var route: Route?
+
+    /// The interfaces in the order macOS prefers them, a VPN's included, and
+    /// the gateways, which tell one Wi-Fi network from another.
+    struct Route: Equatable {
+        let interfaces: [String]
+        let gateways: [String]
+    }
+
     public init() {
         self.monitor = NWPathMonitor()
         self.monitor.pathUpdateHandler = { [weak self] path in
             let online = path.status == .satisfied
+            let route = Route(
+                interfaces: path.availableInterfaces.map(\.name),
+                gateways: path.gateways.map { "\($0)" }
+            )
             Task { @MainActor [weak self] in
-                guard let self else { return }
-                guard self.isOnline != online else { return }
-                self.isOnline = online
-                self.onChange?(online)
+                self?.update(online: online, route: route)
             }
         }
         self.monitor.start(queue: queue)
+    }
+
+    func update(online: Bool, route newRoute: Route) {
+        let oldRoute = route
+        route = newRoute
+        guard isOnline == online else {
+            isOnline = online
+            onChange?(online)
+            return
+        }
+        if online, let oldRoute, oldRoute != newRoute {
+            onRouteChange?()
+        }
     }
 
     deinit {

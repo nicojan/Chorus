@@ -1,6 +1,7 @@
 import XCTest
 import WebKit
 import Network
+import os
 @testable import ChorusEngine
 
 /// A Mac that has just woken or logged in often starts Chorus before its
@@ -79,6 +80,102 @@ final class ConnectionRetryTests: XCTestCase {
         XCTAssertEqual(webView.url, url)
     }
 
+    /// The network can come back before the error page has finished drawing. The
+    /// page that then loads is healthy, and must not be taken for the error
+    /// page: that left the red dot up on a service that had plainly loaded.
+    func testAPageLoadedOverAnUnfinishedErrorPageIsHealthy() async throws {
+        let (server, coordinator, webView, url) = try await makePage()
+        defer { server.stop() }
+        try await server.start()
+        let finished = expectation(description: "page loaded")
+        finished.assertForOverFulfill = false
+        coordinator.onHealthEvent = { _, event in
+            if event == .finishedLoading { finished.fulfill() }
+        }
+
+        failFirstLoad(webView, coordinator, url: url, code: NSURLErrorNotConnectedToInternet)
+        WebViewCoordinator.retryFailedConnectionNow(webView)
+
+        await fulfillment(of: [finished], timeout: 5)
+        XCTAssertNil(coordinator.errorPageRetryURL(for: webView), "the error page is gone")
+        XCTAssertEqual(webView.url, url)
+    }
+
+    /// A try already under way when the network comes back can sit on the dead
+    /// connection for a minute, so it starts over.
+    func testATryStuckOnADeadConnectionStartsOver() async throws {
+        let (server, coordinator, webView, url) = try await makePage(silentConnections: 1)
+        defer { server.stop() }
+        try await server.start()
+        let finished = expectation(description: "page loaded")
+        finished.assertForOverFulfill = false
+        coordinator.onHealthEvent = { _, event in
+            if event == .finishedLoading { finished.fulfill() }
+        }
+
+        failFirstLoad(webView, coordinator, url: url, code: NSURLErrorNotConnectedToInternet)
+        let deadline = Date().addingTimeInterval(8)
+        while server.connections == 0, Date() < deadline { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(server.connections, 1, "precondition: the timed try reached the server and waits")
+
+        WebViewCoordinator.retryFailedConnectionNow(webView)
+        await fulfillment(of: [finished], timeout: 5)
+        XCTAssertEqual(webView.url, url)
+    }
+
+    /// Behind a Wi-Fi sign-in page a site can fail with a certificate error,
+    /// which no timer retries. A new network is worth one more try.
+    func testANewNetworkRetriesAPageThatFailedForAnotherReason() async throws {
+        let (server, coordinator, webView, url) = try await makePage()
+        defer { server.stop() }
+        try await server.start()
+        let finished = expectation(description: "page loaded")
+        finished.assertForOverFulfill = false
+        coordinator.onHealthEvent = { _, event in
+            if event == .finishedLoading { finished.fulfill() }
+        }
+
+        failFirstLoad(webView, coordinator, url: url, code: NSURLErrorServerCertificateUntrusted)
+        WebViewCoordinator.retryFailedConnectionNow(webView)
+        await fulfillment(of: [finished], timeout: 5)
+        XCTAssertEqual(webView.url, url)
+    }
+
+    /// A first load that turned into a download is not a page to try again: it
+    /// would download the file a second time.
+    func testANewNetworkLeavesADownloadAlone() async throws {
+        let (server, coordinator, webView, url) = try await makePage()
+        defer { server.stop() }
+        try await server.start()
+
+        coordinator.webView(webView, didFailProvisionalNavigation: nil, withError: NSError(
+            domain: "WebKitErrorDomain", code: 102, userInfo: [NSURLErrorFailingURLStringErrorKey: url.absoluteString]
+        ))
+        WebViewCoordinator.retryFailedConnectionNow(webView)
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertEqual(server.connections, 0)
+    }
+
+    /// A page with a coordinator, and a server that is not up yet.
+    private func makePage(silentConnections: Int = 0) async throws -> (LocalPageServer, WebViewCoordinator, WKWebView, URL) {
+        let port = try await LocalPageServer.freePort()
+        let server = LocalPageServer(port: port, silentConnections: silentConnections)
+        let coordinator = WebViewCoordinator()
+        coordinator.instanceID = UUID()
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 400, height: 300), configuration: config)
+        webView.navigationDelegate = coordinator
+        return (server, coordinator, webView, try XCTUnwrap(URL(string: "http://127.0.0.1:\(port)/")))
+    }
+
+    /// Reports a failed first load as WebKit does, so the server can be up.
+    private func failFirstLoad(_ webView: WKWebView, _ coordinator: WebViewCoordinator, url: URL, code: Int) {
+        coordinator.webView(webView, didFailProvisionalNavigation: nil, withError: NSError(
+            domain: NSURLErrorDomain, code: code, userInfo: [NSURLErrorFailingURLStringErrorKey: url.absoluteString]
+        ))
+    }
+
     /// Only a failure to reach the server is worth trying again. A cancel is
     /// someone's Stop, and a bad certificate will be just as bad next time.
     func testOnlyConnectionFailuresAreRetried() {
@@ -87,6 +184,8 @@ final class ConnectionRetryTests: XCTestCase {
             NSURLErrorCannotFindHost, NSURLErrorCannotConnectToHost,
             NSURLErrorTimedOut, NSURLErrorDNSLookupFailed,
             NSURLErrorInternationalRoamingOff, NSURLErrorDataNotAllowed,
+            // What a Wi-Fi sign-in page usually makes of an HTTPS address.
+            NSURLErrorSecureConnectionFailed,
         ]
         for code in retried {
             XCTAssertTrue(
@@ -106,11 +205,39 @@ final class ConnectionRetryTests: XCTestCase {
     }
 
     /// Quick at first, for the usual few seconds a network takes to come up,
-    /// then once every 30 seconds: one request each time, so a Mac left offline
-    /// pays almost nothing.
-    func testRetriesBackOffToEveryThirtySeconds() {
+    /// then once every 30 seconds, and after ten minutes every five: a host that
+    /// is gone for good must not be asked twice a minute forever.
+    func testRetriesBackOff() {
         let delays = (1...8).map { WebViewCoordinator.connectionRetryDelay(afterFailures: $0) }
         XCTAssertEqual(delays, [2, 4, 8, 16, 30, 30, 30, 30].map { Duration.seconds($0) })
+        XCTAssertEqual(WebViewCoordinator.connectionRetryDelay(afterFailures: 24), .seconds(30))
+        XCTAssertEqual(WebViewCoordinator.connectionRetryDelay(afterFailures: 25), .seconds(300))
+        XCTAssertEqual(WebViewCoordinator.connectionRetryDelay(afterFailures: 5000), .seconds(300))
+    }
+
+    /// A VPN coming up, or Ethernet taking over from Wi-Fi, leaves the Mac
+    /// online throughout, so the online switch says nothing about it.
+    func testANewRouteIsReportedWhileOnline() {
+        let monitor = NetworkMonitor()
+        var switches: [Bool] = []
+        var routeChanges = 0
+        monitor.onChange = { switches.append($0) }
+        monitor.onRouteChange = { routeChanges += 1 }
+        let wifi = NetworkMonitor.Route(interfaces: ["en0"], gateways: ["192.168.1.1:0"])
+        let vpn = NetworkMonitor.Route(interfaces: ["utun4", "en0"], gateways: ["192.168.1.1:0"])
+        let none = NetworkMonitor.Route(interfaces: [], gateways: [])
+
+        monitor.update(online: true, route: wifi)
+        XCTAssertEqual(routeChanges, 0, "the first update is no change")
+        monitor.update(online: true, route: wifi)
+        XCTAssertEqual(routeChanges, 0)
+        monitor.update(online: true, route: vpn)
+        XCTAssertEqual(routeChanges, 1)
+        monitor.update(online: false, route: none)
+        monitor.update(online: false, route: wifi)
+        monitor.update(online: true, route: wifi)
+        XCTAssertEqual(switches, [false, true])
+        XCTAssertEqual(routeChanges, 1, "going offline or online is reported once, as that")
     }
 }
 
@@ -121,7 +248,17 @@ final class LocalPageServer: @unchecked Sendable {
     private var listener: NWListener?
     private let queue = DispatchQueue(label: "LocalPageServer")
 
-    init(port: NWEndpoint.Port) { self.port = port }
+    /// How many of the first connections get no answer.
+    private let silentConnections: Int
+    private let accepted = OSAllocatedUnfairLock(initialState: 0)
+
+    init(port: NWEndpoint.Port, silentConnections: Int = 0) {
+        self.port = port
+        self.silentConnections = silentConnections
+    }
+
+    /// Connections that sent a request so far.
+    var connections: Int { accepted.withLock { $0 } }
 
     /// A port nothing listens on: bind to any, read the port, let it go.
     static func freePort() async throws -> NWEndpoint.Port {
@@ -154,9 +291,15 @@ final class LocalPageServer: @unchecked Sendable {
         params.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: port)
         let listener = try NWListener(using: params)
         self.listener = listener
-        listener.newConnectionHandler = { [queue] connection in
+        listener.newConnectionHandler = { [queue, accepted, silentConnections] connection in
             connection.start(queue: queue)
-            connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { _, _, _, _ in
+            connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { data, _, _, _ in
+                guard data != nil else { return connection.cancel() }
+                let number = accepted.withLock { count in
+                    count += 1
+                    return count
+                }
+                guard number > silentConnections else { return }
                 let body = "<html><body>up</body></html>"
                 let response = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)"
                 connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in
