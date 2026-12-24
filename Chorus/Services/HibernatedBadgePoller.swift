@@ -49,8 +49,16 @@ enum AuthWallResolver {
     static func looksLikeSignInWall(requestedHost: String?, landedURL: URL?, badge: Int) -> Bool {
         guard let requestedHost, let landedURL, let landedHost = landedURL.host else { return false }
         return landedHost != requestedHost && badge == 0
-            && (WebViewCoordinator.isAuthHost(landedHost) || WebViewCoordinator.looksLikeSignIn(landedURL))
+            && (WebViewCoordinator.isAuthHost(landedHost)
+                || signedOutHosts.contains(landedHost)
+                || WebViewCoordinator.looksLikeSignIn(landedURL))
     }
+
+    /// Where a product sends someone who is signed out, when that is neither a
+    /// sign-in page nor its own site. Gmail goes to Google's sales page. Kept
+    /// here and not in the engine's list of sign-in hosts, which also decides
+    /// which links stay inside a service.
+    private static let signedOutHosts: Set<String> = ["workspace.google.com"]
 }
 
 @MainActor
@@ -118,8 +126,8 @@ final class TransientBadgeFetcher {
     private var currentSweep: Task<Void, Never>?
     private var isPaused = false
 
-    /// Services parked because the sweep kept landing on a sign-in wall, and the
-    /// run of wall-looking fetches each service has had.
+    /// Services parked because the sweep kept landing on a sign-in wall or on a
+    /// page that hangs, and the run of such fetches each service has had.
     ///
     /// A transient fetch can't sign anyone in, so re-loading a service whose
     /// session expired can never produce a badge — but it does provoke the
@@ -256,16 +264,12 @@ final class TransientBadgeFetcher {
         // Where the load actually ended up, read before the teardown clears it.
         let landedURL = webView.url
 
-        // Stop the load unconditionally. On the normal path this reaps the web
-        // content process as the local reference drops; on the watchdog path it
-        // also tends to fail an outstanding evaluateJavaScript, unsticking the
-        // abandoned settle task so its own reference releases too.
-        webView.stopLoading()
-        // A read the watchdog gave up on would otherwise hold the view, and
-        // the store, until the page answers.
-        PageScript.abandonPending(for: webView)
+        // Dropping the view is not enough. A page that hangs can leave its
+        // process at 100% of a core, and each sweep added one more (issue
+        // #56). The store counts as in use until this returns.
+        let wasStuck = await WebViewPool.closeOwnPage(webView)
 
-        noteAuthWallOutcome(for: target.id, requestedHost: url.host, landedURL: landedURL, badge: best)
+        noteOutcome(for: target.id, requestedHost: url.host, landedURL: landedURL, badge: best, wasStuck: wasStuck)
 
         // Raise-only: a transient view torn down after a bounded window can't tell
         // "authenticated inbox, 0 unread" from "auth wall / didn't hydrate" — both
@@ -283,24 +287,26 @@ final class TransientBadgeFetcher {
         )
     }
 
-    // MARK: - Sign-in walls
+    // MARK: - Services the sweep leaves alone
 
-    /// Judges whether a finished fetch looks like a sign-in wall, and parks the
-    /// service once it has looked that way `authWallStrikesBeforeParking` times
-    /// running.
+    /// Judges whether a finished fetch looks like a sign-in wall, or its page
+    /// stopped answering, and parks the service once that has happened
+    /// `authWallStrikesBeforeParking` times running. A page that hangs with no
+    /// count will hang again on the next sweep, at a full core each time.
     ///
-    /// The signal is "ended on a sign-in page on another host and produced no
+    /// The signal for a wall is "ended on a sign-in page on another host and produced no
     /// count" (see `AuthWallResolver`). A load
     /// with a valid session either stays on the service's own host or returns a
     /// badge; one that needs interactive sign-in gets redirected to the identity
     /// provider and yields nothing. Anything else clears the run, so a service
     /// that recovers on its own is never parked.
-    private func noteAuthWallOutcome(for id: UUID, requestedHost: String?, landedURL: URL?, badge: Int) {
-        guard AuthWallResolver.looksLikeSignInWall(
+    private func noteOutcome(for id: UUID, requestedHost: String?, landedURL: URL?, badge: Int, wasStuck: Bool) {
+        let isWall = AuthWallResolver.looksLikeSignInWall(
             requestedHost: requestedHost,
             landedURL: landedURL,
             badge: badge
-        ) else {
+        )
+        guard isWall || (wasStuck && badge == 0) else {
             authWallStrikes[id] = nil
             return
         }
@@ -310,7 +316,7 @@ final class TransientBadgeFetcher {
         authWalledIDs.insert(id)
         authWallStrikes[id] = nil
         AppLogger.badges.info(
-            "Badge sweep parked \(id) — redirected to \(landedURL?.host ?? "?") with no count; skipping until it is opened"
+            "Badge sweep parked \(id): \(wasStuck ? "stopped answering" : "redirected") at \(landedURL?.host ?? "?") with no count; skipping until it is opened"
         )
     }
 
@@ -356,19 +362,28 @@ final class TransientBadgeFetcher {
     /// hung page can't leak into blocking the whole sweep.
     private func boundedSettle(for target: Target, webView: WKWebView) async -> Int {
         let watchdog = Duration.seconds(settleTimeout + 2)
-        return await withCheckedContinuation { (continuation: CheckedContinuation<Int, Never>) in
-            let once = BadgeFetchResumeGate()
-            let work = Task { @MainActor [weak self] in
-                let best = await self?.runSettleLoop(for: target, webView: webView) ?? 0
-                if once.take() { continuation.resume(returning: best) }
-            }
-            Task { @MainActor in
-                try? await Task.sleep(for: watchdog)
-                if once.take() {
-                    work.cancel()
-                    continuation.resume(returning: 0)
+        let work = Task { @MainActor [weak self] in
+            await self?.runSettleLoop(for: target, webView: webView) ?? 0
+        }
+        // `work` is a task of its own, so a pause has to be passed on to it.
+        // Cancelling it also ends a read that a stuck page never answers.
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Int, Never>) in
+                let once = BadgeFetchResumeGate()
+                Task { @MainActor in
+                    let best = await work.value
+                    if once.take() { continuation.resume(returning: best) }
+                }
+                Task { @MainActor in
+                    try? await Task.sleep(for: watchdog)
+                    if once.take() {
+                        work.cancel()
+                        continuation.resume(returning: 0)
+                    }
                 }
             }
+        } onCancel: {
+            work.cancel()
         }
     }
 
@@ -388,6 +403,8 @@ final class TransientBadgeFetcher {
             guard !isPaused, !Task.isCancelled else { return best }
             // The user opened it — hand the badge to the live poll, don't write.
             if hasLiveWebView?(target.id) == true { return 0 }
+            // Deleted, or moved to another sign-in: nobody wants this count.
+            if let current = currentDataStoreIdentifier, current(target.id) != target.dataStoreIdentifier { return 0 }
             if Date() >= deadline { break }
 
             // Authoritative source: the DOM selector when the service defines one
