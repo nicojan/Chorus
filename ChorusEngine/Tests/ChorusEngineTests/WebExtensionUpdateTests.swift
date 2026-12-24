@@ -130,6 +130,33 @@ final class WebExtensionUpdateTests: XCTestCase {
         XCTAssertTrue(update.isReady)
     }
 
+    /// The user agreed to what the installed version asks for when they added
+    /// it. What it gave up since is no new ask: the update used to stop and
+    /// wait for an OK to the very thing the extension had handed back.
+    func testWhatTheExtensionGaveUpIsNotANewAsk() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let host = WebExtensionHost(storageIdentifier: nil)
+        let installed = try makeProbe(version: "1.0", permissions: ["storage", "tabs"])
+        let current = record(folder: installed).granting(permissions: ["storage"], matchPatterns: [])
+        let newFolder = try makeProbe(version: "2.0", permissions: ["storage", "tabs", "alarms"])
+        let update = try await host.reviewUpdate(folder: newFolder, version: "2.0", for: current, library: library)
+        XCTAssertEqual(update.newPermissions, ["alarms"])
+        XCTAssertEqual(update.newMatchPatterns, [])
+        let ready = try await host.reviewUpdate(folder: installed, version: "2.0", for: current, library: library)
+        XCTAssertTrue(ready.isReady)
+        XCTAssertEqual(current.staging(ready).applyingStagedUpdate()?.grantedPermissions, ["storage"], "it stays given up")
+    }
+
+    /// Nothing to compare with: every ask without a grant waits for the user.
+    func testReviewIsStrictWhenTheInstalledCopyCannotBeRead() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let host = WebExtensionHost(storageIdentifier: nil)
+        let current = record(folder: UUID().uuidString).granting(permissions: ["storage"], matchPatterns: [])
+        let newFolder = try makeProbe(version: "2.0")
+        let update = try await host.reviewUpdate(folder: newFolder, version: "2.0", for: current, library: library)
+        XCTAssertEqual(update.newMatchPatterns, ["<all_urls>"])
+    }
+
     /// Optional permissions are asked for at runtime, through WebKit's own
     /// prompt, so an update that only adds them waits for nobody. This also
     /// pins that WebKit leaves `optional_host_permissions` out of

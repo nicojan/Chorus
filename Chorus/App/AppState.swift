@@ -3149,8 +3149,9 @@ final class AppState {
     /// The selected service (if any) loads first, then the rest stagger at 500ms intervals.
     /// Starts the enabled extensions, then preloads. With an extension on,
     /// pages must not load before its background is up: on macOS 15 and 26 a
-    /// content script's first message would go unanswered. With none on,
-    /// preloading starts at once, as it always has.
+    /// content script's first message would go unanswered. An extension whose
+    /// update failed is not waited for. With none on, preloading starts at
+    /// once, as it always has.
     /// The daily extension update check starts once the enabled extensions
     /// have, in both branches, so it never restages one while it loads.
     private func preloadAfterExtensions() {
@@ -3160,9 +3161,8 @@ final class AppState {
             return
         }
         Task {
-            await extensions.startEnabled()
+            await extensions.startEnabled { [weak self] in self?.preloadActiveSpaceServices() }
             extensionCatalog.launchFinished()
-            preloadActiveSpaceServices()
         }
     }
 
