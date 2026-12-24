@@ -100,7 +100,7 @@ final class TransientBadgeFetcher {
     // MARK: - Tuning
 
     private let maxConcurrent = 3
-    private let settleTimeout: TimeInterval = 20
+    private let settleTimeout: TimeInterval
     private let pollTick: Duration = .seconds(1)
     /// Once a positive count appears, keep reading only this much longer so a
     /// count that climbs during hydration stabilizes — then stop early instead of
@@ -135,7 +135,11 @@ final class TransientBadgeFetcher {
     /// and parking by mistake costs a stale badge until the service is opened.
     private let authWallStrikesBeforeParking = 2
 
-    init(badgeManager: BadgeManager, dataStoreManager: DataStoreManager) {
+    /// Hands each offscreen view to a test as it is made. Nothing else sets it.
+    @ObservationIgnored var onViewMade: (@MainActor (WKWebView) -> Void)?
+
+    init(badgeManager: BadgeManager, dataStoreManager: DataStoreManager, settleTimeout: TimeInterval = 20) {
+        self.settleTimeout = settleTimeout
         self.badgeManager = badgeManager
         self.dataStoreManager = dataStoreManager
     }
@@ -245,6 +249,7 @@ final class TransientBadgeFetcher {
             storeUseCounts[store] = remaining > 0 ? remaining : nil
         }
         let webView = makeTransientWebView(for: target)
+        onViewMade?(webView)
         webView.load(URLRequest(url: url))
 
         let best = await boundedSettle(for: target, webView: webView)
