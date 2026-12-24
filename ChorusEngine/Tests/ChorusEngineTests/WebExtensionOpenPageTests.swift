@@ -129,7 +129,14 @@ final class WebExtensionOpenPageTests: XCTestCase {
         let host = WebExtensionHost(storageIdentifier: nil)
         host.isActive = true
         let hold = Hold()
-        host.startBackgroundContent = { _ in await withCheckedContinuation { hold.release = $0 } }
+        // It has to start the background once let go. Without that, the page's
+        // own message was what woke the worker, and before macOS 27 WebKit can
+        // drop a message sent while a worker wakes: "no reply", now and then,
+        // on macOS 26 (CI, 2026-12-10 and 2026-12-19).
+        host.startBackgroundContent = { context in
+            await withCheckedContinuation { hold.release = $0 }
+            try await context.loadBackgroundContent()
+        }
         let record = try makeRecord()
         let library = library
         let loading = Task { @MainActor in try await host.load(record, library: library) }
