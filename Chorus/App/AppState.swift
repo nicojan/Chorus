@@ -38,6 +38,9 @@ final class AppState {
     let plus: Entitlements
     /// The Plus sheet: which feature a gate asked for, and what it holds back.
     let plusGate: PlusGate
+    /// Get Extensions and the daily update check. Lazy because it is built
+    /// from `extensions`, which a stored property's initializer cannot read.
+    @ObservationIgnored private(set) lazy var extensionCatalog = ExtensionCatalogController(manager: extensions)
 
     /// Navigation state (back/forward/loading) for the active service's web view,
     /// shared so the top tab bar can host the nav buttons.
@@ -1335,6 +1338,9 @@ final class AppState {
                     self.suspendPolling(reason: "network unreachable")
                 }
             }
+        }
+        networkMonitor.onRouteChange = { [weak self] in
+            self?.webViewPool.retryFailedConnections()
         }
     }
 
@@ -3157,16 +3163,20 @@ final class AppState {
     /// The selected service (if any) loads first, then the rest stagger at 500ms intervals.
     /// Starts the enabled extensions, then preloads. With an extension on,
     /// pages must not load before its background is up: on macOS 15 and 26 a
-    /// content script's first message would go unanswered. With none on,
-    /// preloading starts at once, as it always has.
+    /// content script's first message would go unanswered. An extension whose
+    /// update failed is not waited for. With none on, preloading starts at
+    /// once, as it always has.
+    /// The daily extension update check starts once the enabled extensions
+    /// have, in both branches, so it never restages one while it loads.
     private func preloadAfterExtensions() {
         guard !extensions.enabledIDs.isEmpty else {
             preloadActiveSpaceServices()
+            extensionCatalog.launchFinished()
             return
         }
         Task {
-            await extensions.startEnabled()
-            preloadActiveSpaceServices()
+            await extensions.startEnabled { [weak self] in self?.preloadActiveSpaceServices() }
+            extensionCatalog.launchFinished()
         }
     }
 
