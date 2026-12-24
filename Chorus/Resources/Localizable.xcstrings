@@ -227,6 +227,9 @@
         }
       }
     },
+    "%@ · %@" : {
+      "shouldTranslate" : false
+    },
     "%@ — damaged" : {
       "localizations" : {
         "zh-Hant" : {
@@ -919,6 +922,16 @@
         }
       }
     },
+    "Allow Update" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許更新"
+          }
+        }
+      }
+    },
     "Allow notifications" : {
       "localizations" : {
         "zh-Hant" : {
@@ -1522,6 +1535,26 @@
         }
       }
     },
+    "Chorus couldn't delete everything" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法刪除所有內容"
+          }
+        }
+      }
+    },
+    "Chorus couldn't get %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法取得 %@"
+          }
+        }
+      }
+    },
     "Chorus couldn't move %@, so %@ is still there. Services that moved before it stay where they went." : {
       "localizations" : {
         "zh-Hant" : {
@@ -1538,6 +1571,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chorus 無法讀取這個檔案"
+          }
+        }
+      }
+    },
+    "Chorus couldn't save its list of extensions, so it didn't add %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法儲存延伸功能列表，所以沒有加入 %@。"
+          }
+        }
+      }
+    },
+    "Chorus couldn't save its list of extensions, so nothing changed." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法儲存延伸功能列表，所以沒有任何更動。"
           }
         }
       }
@@ -1572,6 +1625,16 @@
         }
       }
     },
+    "Chorus couldn't update %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法更新 %@"
+          }
+        }
+      }
+    },
     "Chorus deletes the extension's settings and anything it stored." : {
       "localizations" : {
         "zh-Hant" : {
@@ -1598,6 +1661,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這個檔案不是 Chorus 能辨識的設定檔。"
+          }
+        }
+      }
+    },
+    "Chorus downloads each of these from its publisher and checks the file before adding it. We tried each one in Chorus." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 會從發行者下載這些延伸功能，並在加入前檢查檔案。每一個我們都在 Chorus 中試用過。"
           }
         }
       }
@@ -1632,12 +1705,32 @@
         }
       }
     },
+    "Chorus installs it the next time it starts." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 下次啟動時會安裝。"
+          }
+        }
+      }
+    },
     "Chorus is locked" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chorus 已鎖定"
+          }
+        }
+      }
+    },
+    "Chorus is still starting %@. Try again in a moment." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 仍在啟動 %@。請稍後再試。"
           }
         }
       }
@@ -1662,12 +1755,32 @@
         }
       }
     },
+    "Chorus looks for new versions when it opens and once a day after that. An update that asks for more access waits for your OK." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 會在打開時檢查新版本，之後每天檢查一次。要求更多權限的更新會等你同意。"
+          }
+        }
+      }
+    },
     "Chorus looks in the Applications folders for apps that come with a Safari extension." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chorus 會在「應用程式」檔案夾中尋找附帶 Safari 延伸功能的 App。"
+          }
+        }
+      }
+    },
+    "Chorus no longer updates it" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 不再更新它"
           }
         }
       }
@@ -2182,6 +2295,16 @@
         }
       }
     },
+    "Downloading version %@…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下載版本 %@⋯"
+          }
+        }
+      }
+    },
     "Downloads" : {
       "localizations" : {
         "zh-Hant" : {
@@ -2592,12 +2715,72 @@
         }
       }
     },
+    "From %@/%@ on GitHub" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自 GitHub 上的 %1$@/%2$@"
+          }
+        }
+      }
+    },
+    "From addons.mozilla.org" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自 addons.mozilla.org"
+          }
+        }
+      }
+    },
     "General" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "一般"
+          }
+        }
+      }
+    },
+    "Get" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得"
+          }
+        }
+      }
+    },
+    "Get %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得 %@"
+          }
+        }
+      }
+    },
+    "Get Extensions" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得延伸功能"
+          }
+        }
+      }
+    },
+    "Getting…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在取得⋯"
           }
         }
       }
@@ -2828,6 +3011,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "會注入到頁面中。留空則使用內建的預設值。"
+          }
+        }
+      }
+    },
+    "It also asks for: %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它也要求：%@。"
           }
         }
       }
@@ -3765,6 +3958,16 @@
         }
       }
     },
+    "Off · Version %@ installs when you turn it on" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉 · 開啟時會安裝版本 %@"
+          }
+        }
+      }
+    },
     "Offline" : {
       "localizations" : {
         "zh-Hant" : {
@@ -3895,6 +4098,16 @@
         }
       }
     },
+    "Opens a form on GitHub. Tell us the extension's name and where its publisher posts it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 GitHub 上打開表單。請告訴我們延伸功能的名稱，以及發行者在哪裡發布。"
+          }
+        }
+      }
+    },
     "Opens the system character palette" : {
       "localizations" : {
         "zh-Hant" : {
@@ -3941,6 +4154,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這裡無法使用通行密鑰登入。Apple 不允許 Chorus 這類 App 使用，請改用密碼或其他方式登入。"
+          }
+        }
+      }
+    },
+    "Passwords" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密碼"
           }
         }
       }
@@ -4101,6 +4324,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "左側邊欄"
+          }
+        }
+      }
+    },
+    "Reading and Saving" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閱讀與儲存"
           }
         }
       }
@@ -4321,6 +4554,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "檢視備份⋯"
+          }
+        }
+      }
+    },
+    "Review the update to %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢視 %@ 的更新"
+          }
+        }
+      }
+    },
+    "Review…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢視⋯"
           }
         }
       }
@@ -4915,6 +5168,16 @@
         }
       }
     },
+    "Skip This Version" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "略過這個版本"
+          }
+        }
+      }
+    },
     "Smileys & People" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5031,6 +5294,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停止載入"
+          }
+        }
+      }
+    },
+    "Suggest an Extension" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建議延伸功能"
           }
         }
       }
@@ -5215,6 +5488,16 @@
         }
       }
     },
+    "This version asks for more than the one you have. If you allow it, it can also:" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個版本要求的權限比你目前的版本更多。如果允許，它還可以："
+          }
+        }
+      }
+    },
     "This will permanently remove the service and all its data." : {
       "localizations" : {
         "zh-Hant" : {
@@ -5261,6 +5544,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "側邊欄頂端"
+          }
+        }
+      }
+    },
+    "Translation" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻譯"
           }
         }
       }
@@ -5415,12 +5708,62 @@
         }
       }
     },
+    "Update" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
+        }
+      }
+    },
+    "Update %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新 %@"
+          }
+        }
+      }
+    },
+    "Update %@ to version %@?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要將 %1$@ 更新到版本 %2$@ 嗎？"
+          }
+        }
+      }
+    },
+    "Update extensions automatically" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動更新延伸功能"
+          }
+        }
+      }
+    },
     "Update macOS to use web extensions in Chorus." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "更新 macOS 即可在 Chorus 中使用網頁延伸功能。"
+          }
+        }
+      }
+    },
+    "Updated to version %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更新到版本 %@"
           }
         }
       }
@@ -5481,6 +5824,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "版本 %1$@（%2$@）"
+          }
+        }
+      }
+    },
+    "Version %@ installs when Chorus restarts" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 重新啟動時會安裝版本 %@"
+          }
+        }
+      }
+    },
+    "Version %@ is available" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 %@ 可供更新"
+          }
+        }
+      }
+    },
+    "Version %@ needs your OK" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 %@ 需要你同意"
+          }
+        }
+      }
+    },
+    "Version %@ wouldn't start, so Chorus kept version %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 %1$@ 無法啟動，所以 Chorus 保留了版本 %2$@"
           }
         }
       }
@@ -5605,6 +5988,16 @@
         }
       }
     },
+    "You added your own copy, so Chorus won't update it." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是你自己加入的版本，所以 Chorus 不會更新它。"
+          }
+        }
+      }
+    },
     "You can delete every space and keep only the services you see everywhere. Deleting a space now also asks where its services go." : {
       "localizations" : {
         "zh-Hant" : {
@@ -5621,6 +6014,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你目前離線。恢復連線之前，服務不會載入新內容。"
+          }
+        }
+      }
+    },
+    "Your Own Extensions" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你自己的延伸功能"
           }
         }
       }

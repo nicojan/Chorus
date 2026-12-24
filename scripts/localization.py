@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "Chorus/Resources/Localizable.xcstrings"
 CATALOG = ROOT / "Chorus/Resources/ServiceCatalog.xcstrings"
 SERVICES = ROOT / "Chorus/Resources/ServiceCatalog.json"
+EXTENSION_CATALOG = ROOT / "Chorus/Resources/ExtensionCatalog.xcstrings"
+EXTENSIONS = ROOT / "Chorus/Resources/ExtensionCatalog.json"
 ENGINE = ROOT / "ChorusEngine/Sources/ChorusEngine/Resources"
 LANGUAGE = "zh-Hant"
 SPECIFIER = re.compile(r"%(?:(\d+)\$)?(lld|ld|lf|@|d)")
@@ -41,10 +43,11 @@ def extracted(derived_data, module):
     return {key: value for key, value in found.items() if key.strip()}
 
 
-def service_texts():
-    data = json.loads(SERVICES.read_text())
-    entries = data if isinstance(data, list) else next(iter(data.values()))
-    return {text: (None, None) for e in entries for text in (e["category"], e["description"])}
+def catalog_texts(path, fields):
+    """The text a bundled JSON catalog shows, which the compiler never sees."""
+    data = json.loads(path.read_text())
+    entries = data if isinstance(data, list) else next(v for v in data.values() if isinstance(v, list))
+    return {e[field]: (None, None) for e in entries for field in fields if e.get(field)}
 
 
 def read_strings(path):
@@ -122,22 +125,25 @@ def main():
     if len(sys.argv) != 3 or sys.argv[1] not in ("sync", "check"):
         sys.exit(__doc__)
     command, derived_data = sys.argv[1:]
-    app, engine, services = extracted(derived_data, "Chorus"), extracted(derived_data, "ChorusEngine"), service_texts()
+    app, engine, services = extracted(derived_data, "Chorus"), extracted(derived_data, "ChorusEngine"), catalog_texts(SERVICES, ("category", "description"))
+    extensions = catalog_texts(EXTENSIONS, ("summary", "knownGaps"))
     english, chinese = (ENGINE / f"{lang}.lproj/Localizable.strings" for lang in ("en", LANGUAGE))
     if command == "sync":
         sync_catalog(APP, app, manual=False)
         sync_catalog(CATALOG, services, manual=True)
+        sync_catalog(EXTENSION_CATALOG, extensions, manual=True)
         write_strings(english, {key: default or key for key, (default, _) in engine.items()}, "Written by scripts/localization.py sync.")
         kept = {key: value for key, value in read_strings(chinese).items() if key in engine}
         write_strings(chinese, kept, "Traditional Chinese for the engine's own text.")
         return
     problems = compare("Localizable", app, *translated(APP))
     problems += compare("ServiceCatalog", services, *translated(CATALOG))
+    problems += compare("ExtensionCatalog", extensions, *translated(EXTENSION_CATALOG))
     problems += compare("Engine (zh-Hant)", engine, read_strings(chinese))
     problems += compare("Engine (en)", engine, read_strings(english))
     if problems:
         sys.exit(f"{problems} problems. Run scripts/localization.py sync, then translate.")
-    print(f"All {len(app) + len(services) + len(engine)} strings are translated.")
+    print(f"All {len(app) + len(services) + len(extensions) + len(engine)} strings are translated.")
 
 
 main()

@@ -1,0 +1,160 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Answers cookie banners with the choices you set once." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依照你設定過一次的選擇回應 Cookie 橫幅。"
+          }
+        }
+      }
+    },
+    "Blocks ads and trackers, on top of Chorus's own blocklist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Chorus 自己的封鎖清單之外，進一步阻擋廣告和追蹤器。"
+          }
+        }
+      }
+    },
+    "Fills in passwords from your Bitwarden vault and saves new ones." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "填入 Bitwarden 密碼庫中的密碼，並儲存新密碼。"
+          }
+        }
+      }
+    },
+    "Fills in passwords from your Proton Pass vault and saves new ones." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "填入 Proton Pass 密碼庫中的密碼，並儲存新密碼。"
+          }
+        }
+      }
+    },
+    "It can't clear the clipboard after you copy a password." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝密碼後，它無法清除剪貼板。"
+          }
+        }
+      }
+    },
+    "Its keyboard shortcut doesn't work in Chorus." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的鍵盤快速鍵在 Chorus 中無法使用。"
+          }
+        }
+      }
+    },
+    "Reads a page or the text you select out loud." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗讀頁面或你選取的文字。"
+          }
+        }
+      }
+    },
+    "Saves a page or a selection to your Obsidian vault." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將頁面或選取範圍儲存到你的 Obsidian 儲存庫。"
+          }
+        }
+      }
+    },
+    "Saves the page you're on to your Raindrop.io bookmarks." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將目前的頁面儲存到你的 Raindrop.io 書籤。"
+          }
+        }
+      }
+    },
+    "Sends the text you select to DeepL to translate." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將你選取的文字送到 DeepL 翻譯。"
+          }
+        }
+      }
+    },
+    "Shows an estimate of dislikes on YouTube videos." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示 YouTube 影片的不喜歡估計數。"
+          }
+        }
+      }
+    },
+    "Skips sponsor segments in YouTube videos." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "略過 YouTube 影片中的贊助片段。"
+          }
+        }
+      }
+    },
+    "Swaps clickbait YouTube titles and thumbnails for plain ones." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將誇大的 YouTube 標題和縮圖換成平實的版本。"
+          }
+        }
+      }
+    },
+    "Translates the text you select, or the whole page." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻譯你選取的文字或整個頁面。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
