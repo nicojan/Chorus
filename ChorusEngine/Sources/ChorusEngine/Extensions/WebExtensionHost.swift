@@ -203,7 +203,14 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     }
 
     /// Reads a downloaded version in `folder` and works out what it asks for
-    /// beyond the record's grants. `version` is the release's, since the
+    /// beyond the record's grants and what the installed version asks for. The
+    /// user agreed to the latter when it went on, so what the extension has
+    /// given up since is no new ask. One exception: a permission WebKit did
+    /// not know then, and reads from the installed copy after a macOS update,
+    /// was never shown. The update grants neither kind; the extension has to
+    /// ask while it runs. When the installed copy cannot be read, only the
+    /// grants count.
+    /// `version` is the release's, since the
     /// manifest's display version can be a name such as "1.2 beta". Throws
     /// when WebKit cannot read the package; the caller then deletes it.
     public func reviewUpdate(
@@ -213,11 +220,12 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         library: WebExtensionLibrary
     ) async throws -> WebExtensionRecord.StagedUpdate {
         let summary = try await inspect(.package(folder: folder), library: library)
+        let installed = try? await inspect(record.source, library: library)
         let asks = WebExtensionUpdateReview.newRequests(
             permissions: summary.permissions,
             matchPatterns: summary.matchPatterns,
-            grantedPermissions: record.grantedPermissions,
-            grantedMatchPatterns: record.grantedMatchPatterns
+            grantedPermissions: record.grantedPermissions + (installed?.permissions ?? []),
+            grantedMatchPatterns: record.grantedMatchPatterns + (installed?.matchPatterns ?? [])
         )
         return WebExtensionRecord.StagedUpdate(
             folder: folder, version: version,
