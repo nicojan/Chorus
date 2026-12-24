@@ -40,7 +40,7 @@
         "name": "Slack",
         "url": "https://app.slack.com/client",
         "category": "Messaging",
-        "badgeJS": null,
+        "badgeJS": "(()=>{const c='.p-channel_sidebar__channel';if(!document.querySelector(c))return null;let n=0;for(const b of document.querySelectorAll(c+'--unread:not('+c+'--muted) .p-channel_sidebar__badge')){const m=b.textContent.replace(/,/g,'').match(/\\d+/);n+=m?parseInt(m[0],10):1}return n})()",
         "userAgent": null,
         "description": "Team messaging and collaboration"
     },
