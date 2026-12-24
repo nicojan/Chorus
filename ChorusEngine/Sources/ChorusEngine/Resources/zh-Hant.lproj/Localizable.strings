@@ -2,12 +2,15 @@
 "%@ needs its Mac app for this, and macOS lets only Safari reach it." = "%@ 需要它的 Mac App 才能執行這項操作，而 macOS 只允許 Safari 連到該 App。";
 "Add items to the menu you get with a right click" = "在右鍵選單中加入項目";
 "An extension" = "延伸功能";
+"An extension can't close a service in Chorus." = "延伸功能無法關閉 Chorus 中的服務。";
+"An extension can't close the Chorus window." = "延伸功能無法關閉 Chorus 視窗。";
 "Block or change what pages load" = "阻擋或更改頁面載入的內容";
 "Cancel" = "取消";
 "Change privacy settings" = "更改隱私權設定";
 "Chorus can open a folder, a .zip, a .crx or an .xpi file." = "Chorus 可以打開檔案夾，或 .zip、.crx、.xpi 檔案。";
 "Chorus can't find that file." = "Chorus 找不到該檔案。";
 "Chorus couldn't unpack the archive. %@" = "Chorus 無法解開封存檔。%@";
+"Chorus does not support this popup." = "Chorus 不支援這個彈出視窗。";
 "Chorus stopped reloading it automatically to avoid a loop. You can try again, or switch to another service." = "Chorus 已停止自動重新載入，以免不斷重複。你可以再試一次，或切換到其他服務。";
 "Copy text to the clipboard" = "將文字拷貝到剪貼板";
 "Extension" = "延伸功能";
