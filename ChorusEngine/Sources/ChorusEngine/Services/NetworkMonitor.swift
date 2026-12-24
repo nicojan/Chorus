@@ -22,7 +22,9 @@ public final class NetworkMonitor {
 
     /// Fired when the Mac is still online but by another way: a VPN came up or
     /// went, or Ethernet took over from Wi-Fi. A page that could not load on
-    /// the old route may load on the new one. Never fires with `onChange`.
+    /// the old route may load on the new one. Called once the route has held
+    /// for two seconds, since a VPN on its way up changes it several times.
+    /// Never fires with `onChange`.
     public var onRouteChange: (() -> Void)?
 
     /// What the network's current route goes through. Nil until the first
@@ -36,8 +38,19 @@ public final class NetworkMonitor {
         let gateways: [String]
     }
 
-    public init() {
+    public convenience init() {
+        self.init(routeSettleTime: .seconds(2), watchesMac: true)
+    }
+
+    /// How long a new route has to last before it is reported.
+    private let routeSettleTime: Duration
+    private var routeSettling: Task<Void, Never>?
+
+    /// `watchesMac` false leaves the Mac's own network out of it, for tests.
+    init(routeSettleTime: Duration, watchesMac: Bool) {
+        self.routeSettleTime = routeSettleTime
         self.monitor = NWPathMonitor()
+        guard watchesMac else { return }
         self.monitor.pathUpdateHandler = { [weak self] path in
             let online = path.status == .satisfied
             let route = Route(
@@ -55,12 +68,17 @@ public final class NetworkMonitor {
         let oldRoute = route
         route = newRoute
         guard isOnline == online else {
+            routeSettling?.cancel()
             isOnline = online
             onChange?(online)
             return
         }
-        if online, let oldRoute, oldRoute != newRoute {
-            onRouteChange?()
+        guard online, let oldRoute, oldRoute != newRoute else { return }
+        routeSettling?.cancel()
+        routeSettling = Task { [weak self, routeSettleTime] in
+            try? await Task.sleep(for: routeSettleTime)
+            guard !Task.isCancelled else { return }
+            self?.onRouteChange?()
         }
     }
 

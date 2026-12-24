@@ -156,10 +156,60 @@ final class ConnectionRetryTests: XCTestCase {
         XCTAssertEqual(server.connections, 0)
     }
 
+    /// The same, when the download came of a try after a failed connection.
+    /// The error page is then on screen, and stayed so: every later network
+    /// change downloaded the file again.
+    func testADownloadAfterAFailedConnectionEndsTheTries() async throws {
+        let (server, coordinator, webView, url) = try await makePage()
+        defer { server.stop() }
+        try await server.start()
+        let errorPageUp = expectation(description: "error page up")
+        var failures = 0
+        coordinator.onHealthEvent = { _, event in
+            if event == .failed {
+                failures += 1
+                if failures == 2 { errorPageUp.fulfill() }
+            }
+        }
+        failFirstLoad(webView, coordinator, url: url, code: NSURLErrorNotConnectedToInternet)
+        await fulfillment(of: [errorPageUp], timeout: 5)
+
+        coordinator.webView(webView, didFailProvisionalNavigation: nil, withError: NSError(
+            domain: "WebKitErrorDomain", code: 102, userInfo: [NSURLErrorFailingURLStringErrorKey: url.absoluteString]
+        ))
+        WebViewCoordinator.retryFailedConnectionNow(webView)
+        try await Task.sleep(for: .seconds(2.5))
+        XCTAssertEqual(server.connections, 0, "neither the new network nor the timer asks again")
+    }
+
+    /// A try under way may have followed redirects as far as a sign-in's
+    /// one-time address. Starting over means the address it set out for, since
+    /// the one-time address works once.
+    func testStartingOverGoesBackToBeforeTheRedirects() async throws {
+        let (server, coordinator, webView, url) = try await makePage(silentConnections: 1, redirectsTo: "/callback")
+        defer { server.stop() }
+        try await server.start()
+        let finished = expectation(description: "page loaded")
+        finished.assertForOverFulfill = false
+        coordinator.onHealthEvent = { _, event in
+            if event == .finishedLoading { finished.fulfill() }
+        }
+
+        failFirstLoad(webView, coordinator, url: url, code: NSURLErrorNotConnectedToInternet)
+        let deadline = Date().addingTimeInterval(8)
+        while server.connections == 0, Date() < deadline { try await Task.sleep(for: .milliseconds(50)) }
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(server.paths, ["/", "/callback"], "precondition: the try waits past the redirect")
+
+        WebViewCoordinator.retryFailedConnectionNow(webView)
+        await fulfillment(of: [finished], timeout: 5)
+        XCTAssertEqual(server.paths, ["/", "/callback", "/", "/callback"])
+    }
+
     /// A page with a coordinator, and a server that is not up yet.
-    private func makePage(silentConnections: Int = 0) async throws -> (LocalPageServer, WebViewCoordinator, WKWebView, URL) {
+    private func makePage(silentConnections: Int = 0, redirectsTo path: String? = nil) async throws -> (LocalPageServer, WebViewCoordinator, WKWebView, URL) {
         let port = try await LocalPageServer.freePort()
-        let server = LocalPageServer(port: port, silentConnections: silentConnections)
+        let server = LocalPageServer(port: port, silentConnections: silentConnections, redirectsTo: path)
         let coordinator = WebViewCoordinator()
         coordinator.instanceID = UUID()
         let config = WKWebViewConfiguration()
@@ -217,8 +267,8 @@ final class ConnectionRetryTests: XCTestCase {
 
     /// A VPN coming up, or Ethernet taking over from Wi-Fi, leaves the Mac
     /// online throughout, so the online switch says nothing about it.
-    func testANewRouteIsReportedWhileOnline() {
-        let monitor = NetworkMonitor()
+    func testANewRouteIsReportedWhileOnline() async throws {
+        let monitor = NetworkMonitor(routeSettleTime: .milliseconds(100), watchesMac: false)
         var switches: [Bool] = []
         var routeChanges = 0
         monitor.onChange = { switches.append($0) }
@@ -230,12 +280,19 @@ final class ConnectionRetryTests: XCTestCase {
         monitor.update(online: true, route: wifi)
         XCTAssertEqual(routeChanges, 0, "the first update is no change")
         monitor.update(online: true, route: wifi)
+        try await Task.sleep(for: .milliseconds(400))
         XCTAssertEqual(routeChanges, 0)
+        // A VPN on its way up changes the route several times.
         monitor.update(online: true, route: vpn)
-        XCTAssertEqual(routeChanges, 1)
+        monitor.update(online: true, route: wifi)
+        monitor.update(online: true, route: vpn)
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertEqual(routeChanges, 1, "reported once it settles")
+        monitor.update(online: true, route: wifi)
         monitor.update(online: false, route: none)
         monitor.update(online: false, route: wifi)
         monitor.update(online: true, route: wifi)
+        try await Task.sleep(for: .milliseconds(400))
         XCTAssertEqual(switches, [false, true])
         XCTAssertEqual(routeChanges, 1, "going offline or online is reported once, as that")
     }
@@ -248,17 +305,22 @@ final class LocalPageServer: @unchecked Sendable {
     private var listener: NWListener?
     private let queue = DispatchQueue(label: "LocalPageServer")
 
-    /// How many of the first connections get no answer.
+    /// How many of the first requests for the page get no answer.
     private let silentConnections: Int
-    private let accepted = OSAllocatedUnfairLock(initialState: 0)
+    /// Where "/" sends the browser, if anywhere.
+    private let redirect: String?
+    private let requested = OSAllocatedUnfairLock(initialState: [String]())
 
-    init(port: NWEndpoint.Port, silentConnections: Int = 0) {
+    init(port: NWEndpoint.Port, silentConnections: Int = 0, redirectsTo redirect: String? = nil) {
         self.port = port
         self.silentConnections = silentConnections
+        self.redirect = redirect
     }
 
-    /// Connections that sent a request so far.
-    var connections: Int { accepted.withLock { $0 } }
+    /// The paths asked for so far, in order.
+    var paths: [String] { requested.withLock { $0 } }
+    /// Requests for the page itself, redirects left out.
+    var connections: Int { paths.filter { redirect == nil || $0 != "/" }.count }
 
     /// A port nothing listens on: bind to any, read the port, let it go.
     static func freePort() async throws -> NWEndpoint.Port {
@@ -291,13 +353,19 @@ final class LocalPageServer: @unchecked Sendable {
         params.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: port)
         let listener = try NWListener(using: params)
         self.listener = listener
-        listener.newConnectionHandler = { [queue, accepted, silentConnections] connection in
+        listener.newConnectionHandler = { [queue, requested, silentConnections, redirect] connection in
             connection.start(queue: queue)
             connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { data, _, _, _ in
-                guard data != nil else { return connection.cancel() }
-                let number = accepted.withLock { count in
-                    count += 1
-                    return count
+                guard let data else { return connection.cancel() }
+                let words = String(decoding: data, as: UTF8.self).split(separator: " ", maxSplits: 2)
+                let path = words.count > 1 ? String(words[1]) : "/"
+                let number = requested.withLock { paths in
+                    paths.append(path)
+                    return paths.filter { redirect == nil || $0 != "/" }.count
+                }
+                if let redirect, path == "/" {
+                    let answer = "HTTP/1.1 302 Found\r\nLocation: \(redirect)\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                    return connection.send(content: Data(answer.utf8), completion: .contentProcessed { _ in connection.cancel() })
                 }
                 guard number > silentConnections else { return }
                 let body = "<html><body>up</body></html>"

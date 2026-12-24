@@ -119,6 +119,9 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
     /// waiting; see `retryFailedConnectionNow`.
     private var awaitsNetwork = false
 
+    /// The address the page's current load set out for, before any redirect.
+    private var requestedURL: URL?
+
     /// The failed address behind the error page, if `webView` is this
     /// coordinator's own service page and the error page is up. A tab or a
     /// popup shares the coordinator but never shows the service page's error.
@@ -321,6 +324,11 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         onNavigationFinished?(instanceID)
     }
 
+    public func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        guard !isAuxiliary(webView) else { return }
+        requestedURL = webView.url
+    }
+
     /// The server answered, so the page needs no more tries, even if the rest
     /// of it takes a while to arrive.
     public func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
@@ -445,6 +453,10 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
 
         let nsError = error as NSError
         guard !Self.keepsCurrentPage(afterProvisionalFailure: nsError, hasCommittedPage: webView.url != nil) else {
+            // The server answered, with a download or something WebKit cannot
+            // show. The error page stays, but trying again would download the
+            // file again.
+            if nsError.domain != NSURLErrorDomain { stopRetrying() }
             // No error page, but the rail's loading ring has to come down, or it
             // spins forever.
             reportStoppedLoading(webView)
@@ -585,7 +597,8 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
     /// connection, where it can sit for a minute, or it failed for a reason no
     /// timer retries, such as a certificate a Wi-Fi sign-in page put in the
     /// way. If someone has started for another address meanwhile, that one is
-    /// what starts over.
+    /// what starts over, from before its redirects: a sign-in's one-time
+    /// address works once.
     static func retryFailedConnectionNow(_ webView: WKWebView) {
         guard let coordinator = webView.navigationDelegate as? WebViewCoordinator,
               coordinator.awaitsNetwork, !coordinator.isAuxiliary(webView),
@@ -594,7 +607,7 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         coordinator.connectionRetry = nil
         coordinator.connectionFailures = 0
         AppLogger.webView.info("\(coordinator.instanceID?.uuidString ?? "?", privacy: .public) tries again on the new network")
-        let underWay = webView.isLoading ? webView.url.flatMap { ["http", "https"].contains($0.scheme) ? $0 : nil } : nil
+        let underWay = webView.isLoading ? coordinator.requestedURL.flatMap { ["http", "https"].contains($0.scheme) ? $0 : nil } : nil
         webView.load(URLRequest(url: underWay ?? failed))
     }
 
