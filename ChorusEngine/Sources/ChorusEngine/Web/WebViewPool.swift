@@ -881,25 +881,28 @@ public final class WebViewPool {
     /// started meanwhile could otherwise have moved the page to a new, healthy
     /// process, and the kill would land there.
     ///
-    /// Holds the view for the check, at most `timeout`, then lets it go.
+    /// Holds the view for the check, at most `timeout`, then lets it go. The
+    /// task returned ends with the check, true when it ended the process; nil
+    /// when there was nothing to check.
+    @discardableResult
     static func endProcessIfStuck(
         _ webView: WKWebView,
         timeout: Double = stuckPageTimeout,
         oncePerView: Bool = false,
         willEnd: (@MainActor () -> Void)? = nil
-    ) {
+    ) -> Task<Bool, Never>? {
         let key = ObjectIdentifier(webView)
-        if oncePerView, checksInFlight.contains(key) { return }
+        if oncePerView, checksInFlight.contains(key) { return nil }
         guard let pid = contentProcessID(of: webView) else {
             if !warnedNoProcessID {
                 warnedNoProcessID = true
                 AppLogger.webView.warning("WebKit no longer offers _webProcessIdentifier; a stuck page's process stays until relaunch")
             }
-            return
+            return nil
         }
-        guard pid > 0, pid != getpid() else { return }
+        guard pid > 0, pid != getpid() else { return nil }
         if oncePerView { checksInFlight.insert(key) }
-        Task { @MainActor in
+        return Task { @MainActor in
             let outcome = await withDeadline(seconds: timeout, fallback: StuckCheckOutcome.timedOut) {
                 do { _ = try await PageScript.evaluate("0", in: webView) }
                 catch is CancellationError { return .abandoned }
@@ -907,14 +910,14 @@ public final class WebViewPool {
                 return .answered
             }
             if oncePerView { checksInFlight.remove(key) }
-            guard outcome == .timedOut else { return }
+            guard outcome == .timedOut else { return false }
             guard contentProcessID(of: webView) == pid else {
                 AppLogger.webView.info("A page that did not answer has moved to a new process; leaving it")
                 // The check's own wait is still parked on the old process and
                 // holds the view. End it; other reads on the page give up once
                 // and try again on their next round.
                 PageScript.abandonPending(for: webView)
-                return
+                return false
             }
             AppLogger.webView.warning("A page stopped answering; ending its web content process")
             willEnd?()
@@ -922,8 +925,25 @@ public final class WebViewPool {
             // The check's own wait ends with the process; end the others here
             // too, in case WebKit never calls back.
             PageScript.abandonPending(for: webView)
+            return true
         }
     }
+
+    /// Finishes with a page the app loaded in a web view of its own, outside
+    /// the pool: stops it, ends every read waiting on it, and ends its process
+    /// if the page no longer answers. True when the process had to be ended.
+    ///
+    /// Such a process can spin at a full core after its view is gone. Hold
+    /// anything that must outlast the page, such as a claim on its data store,
+    /// until this returns: about two seconds for a stuck page, at once for a
+    /// working one. Cancelling the caller does not cut the check short.
+    @discardableResult
+    public static func closeOwnPage(_ webView: WKWebView) async -> Bool {
+        webView.stopLoading()
+        PageScript.abandonPending(for: webView)
+        return await endProcessIfStuck(webView)?.value ?? false
+    }
+
 
     // MARK: - Pages that can no longer draw
 

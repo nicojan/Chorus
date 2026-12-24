@@ -14,6 +14,7 @@ All notable changes to Chorus are documented here. Format loosely follows
 - If you removed an extension within a few seconds of adding it or turning it on, Chorus could say it couldn't reach the settings it stored, and left them on your Mac. Chorus now deletes them.
 - An extension you turned off and on again while it was starting could stay switched on without running. It now starts.
 - After a network problem, a service could stay on "Unable to connect", or keep its orange dot after its page had loaded. Chorus now also tries a page again when a Wi-Fi sign-in page got in the way, when you turn on a VPN, and when your Mac moves from Wi-Fi to Ethernet. If a server stays down for ten minutes, Chorus asks it every five minutes instead of every 30 seconds.
+- Gmail, when signed out in a space you hadn't opened, could slow your whole Mac. Every three minutes Chorus loaded it to count unread mail, and each time could leave behind a hung process that used a full CPU core. Chorus now ends a page that stops answering. After two such checks in a row it leaves that service alone until you open it.
 - A service whose site refuses Chorus's request for its icon, such as Uber, showed a letter. Chorus now uses the icon the page names once it loads.
 - Chorus refreshed service icons only when it started. It now also looks once a day for icons more than a week old. It never replaces an icon you chose yourself.
 
