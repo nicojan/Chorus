@@ -122,6 +122,40 @@ final class WebExtensionRollbackTests: XCTestCase {
         host.unload(settled.id)
     }
 
+    /// Turned off while its load waits, an extension must not start at all.
+    /// The load used to go ahead once the wait was over.
+    func testOffDuringTheWaitCallsTheLoadOff() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let host = WebExtensionHost(storageIdentifier: nil)
+        host.isActive = true
+        let settled = try await rolledBack(host)
+        let library = library
+        let load = Task { @MainActor in try await host.load(settled, library: library) }
+        try await Task.sleep(for: .milliseconds(200))
+        host.unload(settled.id)
+        let started = try await load.value
+        XCTAssertFalse(started)
+        XCTAssertFalse(host.loadedIDs.contains(settled.id))
+    }
+
+    /// The same for an update's trial. The new version then ran with its
+    /// switch off, until Chorus quit.
+    func testOffWhileATrialWaitsCallsTheTrialOff() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let host = WebExtensionHost(storageIdentifier: nil)
+        host.isActive = true
+        let next = try await rolledBack(host).staging(.init(
+            folder: try makeProbe(version: "3.0"), version: "3.0", newPermissions: [], newMatchPatterns: [], attempts: 1
+        ))
+        let library = library
+        let trial = Task { @MainActor in await host.loadStagedUpdate(of: next, library: library) }
+        try await Task.sleep(for: .milliseconds(200))
+        host.unload(next.id)
+        let result = await trial.value
+        guard case .cancelled = result else { return XCTFail("got \(result)") }
+        XCTAssertFalse(host.loadedIDs.contains(next.id))
+    }
+
     /// A load started in a task that is cancelled at once must still wait
     /// for WebKit to let go of the failed worker. A cancelled sleep returns
     /// at once, and the old version then ran with no background.
@@ -186,12 +220,11 @@ final class WebExtensionRollbackTests: XCTestCase {
         print("ROLLBACK-PROBE remove during the wait took \(removeTime)")
         XCTAssertTrue(removed, "the data was reached")
         XCTAssertLessThan(removeTime, .seconds(5), "removal does not wait out the release")
-        guard case .package(let folder) = settled.source else { return XCTFail("not a package") }
-        try FileManager.default.removeItem(at: library.packageURL(folder: folder))
-        do {
-            try await pending.value
-            XCTFail("the waiting load must not start a removed extension")
-        } catch {}
+        // The files stay, as a Safari extension's do. The waiting load used to
+        // start the extension again from them, with all its access, and what
+        // it stored then stayed on the Mac.
+        let started = try await pending.value
+        XCTAssertFalse(started, "the waiting load must not start a removed extension")
         XCTAssertFalse(host.loadedIDs.contains(settled.id))
 
         // Same id, a fresh copy of its files: the data is gone.
