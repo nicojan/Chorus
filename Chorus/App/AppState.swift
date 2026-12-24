@@ -3712,6 +3712,9 @@ final class AppState {
         webViewPool.reattachContentBlocker()
     }
 
+    /// Finds an icon in a service's own page when Chorus could not fetch one.
+    @ObservationIgnored private lazy var pageIcons = PageIconFetcher(context: modelContainer.mainContext)
+
     private func setupHibernationCallbacks() {
         // Let the pool classify chat services (which it can't, since the category
         // lives in the catalog) so BOTH its sweeps — the idle timer and the LRU
@@ -3725,6 +3728,9 @@ final class AppState {
         webViewPool.onNavigationFinished = { [weak self] serviceID in
             guard let self,
                   let webView = self.webViewPool.liveWebView(for: serviceID) else { return }
+            Task { @MainActor [pageIcons = self.pageIcons] in
+                await pageIcons.pageFinished(for: serviceID, in: webView)
+            }
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 await self.notificationManager.pollNow(
