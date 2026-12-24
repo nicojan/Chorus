@@ -98,6 +98,27 @@ actor FaviconFetcher {
         return nil
     }
 
+    /// The first icon that loads, in the order given. For links read from a
+    /// page the service has already loaded (see `PageIconFetcher`).
+    func fetchIcon(from links: [IconLink]) async -> Data? {
+        for link in links {
+            guard let url = URL(string: link.url), Self.isFetchableIconURL(url) else { continue }
+            if let data = await fetchURL(link.url)?.data, let icon = storable(data) { return icon }
+        }
+        return nil
+    }
+
+    /// The size a link's `rel` and `sizes` promise, or nil when it is not an
+    /// icon link. A touch icon with no size counts as 180, the size sites draw
+    /// it at, so it goes before a favicon that may be 16.
+    nonisolated static func iconSize(rel: String, sizes: String?) -> Int? {
+        let tokens = Set(rel.lowercased().split(whereSeparator: \.isWhitespace).map(String.init))
+        let isTouchIcon = tokens.contains("apple-touch-icon") || tokens.contains("apple-touch-icon-precomposed")
+        guard isTouchIcon || tokens.contains("icon") else { return nil }
+        let declared = sizes.map(largestIconSize) ?? 0
+        return declared == 0 && isTouchIcon ? 180 : declared
+    }
+
     /// Whether an icon URL parsed from page HTML is safe to fetch: http/https
     /// only and not aimed at a loopback/link-local/private host.
     nonisolated static func isFetchableIconURL(_ url: URL) -> Bool {
