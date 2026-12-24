@@ -92,13 +92,18 @@ final class ExtensionManager {
     }
 
     private func start(_ record: WebExtensionRecord) async {
-        guard #available(macOS 15.4, *), let host else { return }
+        // The launch goes through the list as it was when it began. Turned off
+        // or removed since: a Safari extension's files outlive its removal, so
+        // it would run with nothing in Settings to stop it.
+        guard #available(macOS 15.4, *), let host,
+              let record = records.first(where: { $0.id == record.id }), record.isEnabled else { return }
         do {
-            try await host.load(record, library: library)
+            let started = try await host.load(record, library: library)
             failures = failures.filter { $0.key != record.id }
-            // Turned off while it loaded. Not removed: `remove` ends the start
-            // itself, and may be running the extension now to reach its data.
-            if records.first(where: { $0.id == record.id })?.isEnabled == false {
+            // Turned off or removed while it loaded. Only what this call
+            // started: `remove` may be running the extension now, with no
+            // access, to reach its data.
+            if started, records.first(where: { $0.id == record.id })?.isEnabled != true {
                 host.unload(record.id)
             }
         } catch {

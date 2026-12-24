@@ -138,8 +138,11 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         )
     }
 
-    /// Starts an extension with the grants in its record.
-    public func load(_ record: WebExtensionRecord, library: WebExtensionLibrary) async throws {
+    /// Starts an extension with the grants in its record. Returns true when
+    /// this call left it running, and false when it was already running or
+    /// starting, or was unloaded meanwhile.
+    @discardableResult
+    public func load(_ record: WebExtensionRecord, library: WebExtensionLibrary) async throws -> Bool {
         try await load(record, library: library, grantingAccess: true)
     }
 
@@ -176,14 +179,15 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
 
     /// `grantingAccess` false loads the extension with no permissions or
     /// sites, so it can reach no page: for finding its stored data to delete.
-    private func load(_ record: WebExtensionRecord, library: WebExtensionLibrary, grantingAccess: Bool) async throws {
+    @discardableResult
+    private func load(_ record: WebExtensionRecord, library: WebExtensionLibrary, grantingAccess: Bool) async throws -> Bool {
         // A load called off by a turn-off still counts as loading until it
         // returns. Turned down for that, an extension switched off and on
         // again stayed on in the list with nothing running.
         while cancelledLoads.contains(record.id), loading.contains(record.id) {
             await waitForLoadToEnd(record.id)
         }
-        guard contexts[record.id] == nil, !loading.contains(record.id) else { return }
+        guard contexts[record.id] == nil, !loading.contains(record.id) else { return false }
         loading.insert(record.id)
         cancelledLoads.remove(record.id)
         defer { endLoad(record.id) }
@@ -192,7 +196,7 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         // call in the meantime.
         guard !cancelledLoads.contains(record.id), contexts[record.id] == nil else {
             cancelledLoads.remove(record.id)
-            return
+            return false
         }
         let context = WKWebExtensionContext(for: webExtension)
         context.uniqueIdentifier = record.id.uuidString
@@ -223,7 +227,9 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         if grantingAccess, webExtension.hasBackgroundContent {
             await startBackground(of: context, id: record.id, name: record.name)
         }
+        guard contexts[record.id] === context else { return false }
         AppLogger.extensions.info("Loaded extension \(record.name, privacy: .public)")
+        return true
     }
 
     /// Returns once the load of `id` under way now has returned.

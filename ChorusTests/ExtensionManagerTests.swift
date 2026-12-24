@@ -144,6 +144,42 @@ final class ExtensionManagerTests: XCTestCase {
         await manager.remove(id)
     }
 
+    /// Removed at launch while it waits its turn behind another extension.
+    /// The launch still held its record from before, and a Safari
+    /// extension's files stay on disk, so it started with all its access and
+    /// no row in Settings to stop it.
+    func testRemovedWhileItWaitsItsTurnAtLaunchNeverStarts() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let library = WebExtensionLibrary(directory: root.appending(path: "Library", directoryHint: .isDirectory))
+        let slow = try makeStoringExtension()
+        // Long enough for the removal to finish before the launch moves on.
+        try Data("const until = Date.now() + 2000; while (Date.now() < until) {}".utf8).write(to: slow.appending(path: "bg.js"))
+        let first = WebExtensionRecord(source: .package(folder: try library.importPackage(from: slow)), name: "Slow",
+                                       grantedPermissions: ["storage"], grantedMatchPatterns: [])
+        // Files the removal cannot delete, standing in for a Safari extension.
+        let kept = try library.importPackage(from: makeExtensionFolder())
+        let keptPath = library.packageURL(folder: kept).path
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: keptPath)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: keptPath) }
+        let second = WebExtensionRecord(source: .package(folder: kept), name: "Safari",
+                                        grantedPermissions: ["storage"], grantedMatchPatterns: [])
+        try library.saveRecords([first, second])
+        let manager = ExtensionManager(library: library, storageIdentifier: nil)
+        let host = try XCTUnwrap(manager.host)
+
+        let launching = Task { @MainActor in await manager.startEnabled() }
+        let deadline = Date().addingTimeInterval(5)
+        while host.contexts[first.id] == nil, Date() < deadline { try await Task.sleep(for: .milliseconds(5)) }
+        await manager.remove(second.id)
+        XCTAssertFalse(manager.isRunning(second.id))
+        await launching.value
+        _ = try await manager.inspect(second.source) // precondition: it could have started
+
+        XCTAssertTrue(manager.isRunning(first.id))
+        XCTAssertFalse(manager.isRunning(second.id), "a removed extension runs with no row to stop it")
+        await manager.remove(first.id)
+    }
+
     func testDiscardDropsAPackageNobodyAdded() async throws {
         let manager = makeManager()
         let source = try await manager.importPackage(at: makeExtensionFolder())
