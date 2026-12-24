@@ -50,6 +50,8 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     /// turning the extension off or removing it.
     @ObservationIgnored private var loading: Set<UUID> = []
     @ObservationIgnored private var cancelledLoads: Set<UUID> = []
+    /// Calls waiting for a load of an id to end; see `waitForLoadToEnd`.
+    @ObservationIgnored private var loadEndWaits: [UUID: [CheckedContinuation<Void, Never>]] = [:]
     /// Loads waiting for an extension's background to start.
     /// Each resumes with the background's failure text, or nil when it
     /// started, timed out or was unloaded.
@@ -194,16 +196,25 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         )
     }
 
-    /// Starts an extension with the grants in its record. A background that
-    /// fails to start is only logged: the extension still runs.
-    /// `isNewlyAdded` marks the first start of an extension just added; see
-    /// `defersSitesUntilBackgroundStarts`.
-    public func load(_ record: WebExtensionRecord, library: WebExtensionLibrary, isNewlyAdded: Bool = false) async throws {
+    /// Starts an extension with the grants in its record. Returns true when
+    /// this call left it running, and false when it was already running or
+    /// starting, or was unloaded meanwhile. A background that fails to start is
+    /// only logged: the extension still runs. `isNewlyAdded` marks the first
+    /// start of an extension just added; see `defersSitesUntilBackgroundStarts`.
+    @discardableResult
+    public func load(_ record: WebExtensionRecord, library: WebExtensionLibrary, isNewlyAdded: Bool = false) async throws -> Bool {
         try await load(record, library: library, grantingAccess: true, isNewlyAdded: isNewlyAdded)
     }
 
     /// Reads a downloaded version in `folder` and works out what it asks for
-    /// beyond the record's grants. `version` is the release's, since the
+    /// beyond the record's grants and what the installed version asks for. The
+    /// user agreed to the latter when it went on, so what the extension has
+    /// given up since is no new ask. One exception: a permission WebKit did
+    /// not know then, and reads from the installed copy after a macOS update,
+    /// was never shown. The update grants neither kind; the extension has to
+    /// ask while it runs. When the installed copy cannot be read, only the
+    /// grants count.
+    /// `version` is the release's, since the
     /// manifest's display version can be a name such as "1.2 beta". Throws
     /// when WebKit cannot read the package; the caller then deletes it.
     public func reviewUpdate(
@@ -213,11 +224,12 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         library: WebExtensionLibrary
     ) async throws -> WebExtensionRecord.StagedUpdate {
         let summary = try await inspect(.package(folder: folder), library: library)
+        let installed = try? await inspect(record.source, library: library)
         let asks = WebExtensionUpdateReview.newRequests(
             permissions: summary.permissions,
             matchPatterns: summary.matchPatterns,
-            grantedPermissions: record.grantedPermissions,
-            grantedMatchPatterns: record.grantedMatchPatterns
+            grantedPermissions: record.grantedPermissions + (installed?.permissions ?? []),
+            grantedMatchPatterns: record.grantedMatchPatterns + (installed?.matchPatterns ?? [])
         )
         return WebExtensionRecord.StagedUpdate(
             folder: folder, version: version,
@@ -336,10 +348,16 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         // and this one then reads the package as it is and runs the guards.
         // Only a load that starts the background waits.
         if grantingAccess { await waitForFailedWorkerRelease(record.id) }
+        // A load called off by a turn-off still counts as loading until it
+        // returns. Turned down for that, an extension switched off and on
+        // again stayed on in the list with nothing running.
+        while cancelledLoads.contains(record.id), loading.contains(record.id) {
+            await waitForLoadToEnd(record.id)
+        }
         guard contexts[record.id] == nil, !loading.contains(record.id) else { return false }
         loading.insert(record.id)
         cancelledLoads.remove(record.id)
-        defer { loading.remove(record.id) }
+        defer { endLoad(record.id) }
         let webExtension = try await Self.makeExtension(record.source, library: library)
         // Turned off or removed while WebKit read it, or loaded by another
         // call in the meantime.
@@ -451,6 +469,12 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         }?.localizedDescription
     }
 
+    /// Whether a load of `id` now would first wait for WebKit to let go of a
+    /// failed background, for up to 12 s.
+    public func isWaitingForWorkerRelease(_ id: UUID) -> Bool {
+        failedWorkerReleases[id].map { $0 > .now } ?? false
+    }
+
     /// Waits until WebKit has let go of the worker of an earlier context of
     /// `id` whose background failed; see `failedWorkerReleaseDelay`. Without
     /// this, the old version loaded right after a rollback ran with no
@@ -466,6 +490,21 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         if failedWorkerReleases[id] == releasedAt {
             failedWorkerReleases = failedWorkerReleases.filter { $0.key != id }
         }
+    }
+
+    /// Returns once the load of `id` under way now has returned.
+    private func waitForLoadToEnd(_ id: UUID) async {
+        guard loading.contains(id) else { return }
+        await withCheckedContinuation { continuation in
+            loadEndWaits = loadEndWaits.merging([id: [continuation]], uniquingKeysWith: +)
+        }
+    }
+
+    private func endLoad(_ id: UUID) {
+        loading.remove(id)
+        let waits = loadEndWaits[id] ?? []
+        loadEndWaits = loadEndWaits.filter { $0.key != id }
+        waits.forEach { $0.resume() }
     }
 
     public func unload(_ id: UUID) {
@@ -491,9 +530,14 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     /// the storage APIs (settings, a cached vault), and its pages' own site
     /// data (IndexedDB, local storage) under its fixed origin. An extension
     /// that is not running is loaded for this with no access to any page.
-    /// Returns false when the storage-API data could not be reached, because
-    /// the extension's files are gone or damaged.
+    /// A start still under way is called off first. Returns false when the
+    /// storage-API data could not be reached, because the extension's files
+    /// are gone or damaged.
     public func removeStoredData(for record: WebExtensionRecord, library: WebExtensionLibrary) async -> Bool {
+        while loading.contains(record.id) {
+            unload(record.id)
+            await waitForLoadToEnd(record.id)
+        }
         let wasRunning = contexts[record.id] != nil
         if !wasRunning {
             _ = try? await load(record, library: library, grantingAccess: false)

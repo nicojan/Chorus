@@ -1,6 +1,7 @@
 import WebKit
 
-/// What a new version asks for that the user has not granted. Strict on
+/// What a new version asks for that the user has not agreed to. The caller
+/// counts what the installed version asks for among the grants. Strict on
 /// purpose: any new permission waits for the user, quiet ones included, and a
 /// site counts as granted only when a grant covers it. Grants are never
 /// pruned when a version asks for less.
