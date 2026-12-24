@@ -1,11 +1,11 @@
-import ChorusEngine
 import WebKit
 import XCTest
 @testable import Chorus
 
 /// Slack's page title carries no count, so a Slack service never had a badge
-/// (issue #69). The catalog now reads the counts from Slack's sidebar. The
-/// markup here follows the class names Ferdium's Slack recipe reads.
+/// (issue #69). Slack stays loaded in the background like every chat service,
+/// so the poll that reads a loaded page runs this script, which reads the
+/// counts from Slack's sidebar. The markup here follows the class names Ferdium's Slack recipe reads.
 @MainActor
 final class SlackBadgeTests: XCTestCase {
     private func row(_ name: String, unread: Bool = false, muted: Bool = false, badge: String? = nil) -> String {
@@ -16,9 +16,9 @@ final class SlackBadgeTests: XCTestCase {
         return "<div class='\(classes.joined(separator: " "))'><span class='p-channel_sidebar__name'>\(name)</span>\(count)</div>"
     }
 
-    private func read(_ body: String, title: String = "general (Channel) - Acme - Slack", frame: NSRect = .zero) async throws -> Int? {
+    private func read(_ body: String, title: String = "general (Channel) - Acme - Slack") async throws -> Int? {
         let script = try XCTUnwrap(ServiceCatalog.shared.entry(for: "slack")?.badgeJS, "Slack needs a script: its title has no count")
-        let webView = WKWebView(frame: frame)
+        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 1024, height: 700))
         webView.loadHTMLString("<title>\(title)</title><body>\(body)<i id='end'></i></body>", baseURL: URL(string: "https://app.slack.com/client"))
         let deadline = Date().addingTimeInterval(20)
         while (try? await webView.evaluateJavaScript("!!document.getElementById('end')")) as? Bool != true {
@@ -54,34 +54,5 @@ final class SlackBadgeTests: XCTestCase {
     func testNoSidebarIsNoReading() async throws {
         let count = try await read("<h1>Sign in to Slack</h1>")
         XCTAssertNil(count)
-    }
-
-    /// Slack draws only the sidebar rows that fit, so a page with no height
-    /// has none to read. The sweep has to give its hidden page a size.
-    func testTheSweepReadsASidebarThatDrawsOnlyWhatFits() async throws {
-        let script = """
-            <title>general (Channel) - Acme - Slack</title><style>html,body,#list{height:100%;margin:0}</style><div id=list></div><script>
-            const rows = Array.from({length: 12}, (_, i) => i === 11 ? `\(row("Ana", unread: true, badge: "4"))` : `\(row("general"))`);
-            new ResizeObserver(([e]) => { list.innerHTML = rows.slice(0, Math.floor(e.contentRect.height / 28)).join('') }).observe(list);
-            </script>
-            """
-        let port = try await LocalPageServer.freePort()
-        let server = LocalPageServer(port: port, body: script)
-        try await server.start()
-        defer { server.stop() }
-        let badges = BadgeManager()
-        let fetcher = TransientBadgeFetcher(badgeManager: badges, dataStoreManager: DataStoreManager())
-        let target = TransientBadgeFetcher.Target(
-            id: UUID(), url: "http://127.0.0.1:\(port.rawValue)/", dataStoreIdentifier: UUID(),
-            userAgent: nil, badgeJS: ServiceCatalog.shared.entry(for: "slack")?.badgeJS)
-        fetcher.targetsProvider = { [target] }
-        fetcher.currentBadgeParams = { _ in (isMuted: false, showBadge: true) }
-        fetcher.start(initialDelay: .zero, interval: .seconds(600))
-        defer { fetcher.pause() }
-
-        let deadline = Date().addingTimeInterval(25)
-        while badges.badgeCount(for: target.id) == 0, Date() < deadline { try await Task.sleep(for: .milliseconds(200)) }
-        XCTAssertEqual(badges.badgeCount(for: target.id), 4)
-        try? await WKWebsiteDataStore.remove(forIdentifier: target.dataStoreIdentifier)
     }
 }
