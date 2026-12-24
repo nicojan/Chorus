@@ -85,6 +85,38 @@ final class AppState {
         }
     }
 
+    /// The Mac apps named in the launch-time Accessibility alert, or nil when
+    /// it isn't showing. See `askForAccessibilityAtLaunch()`.
+    var accessibilityLaunchAppNames: [String]?
+
+    private static let accessibilityLaunchAskOffKey = "accessibilityLaunchAskOff"
+
+    static func stopAskingForAccessibilityAtLaunch() {
+        UserDefaults.standard.set(true, forKey: accessibilityLaunchAskOffKey)
+    }
+
+    /// Asks again at launch when a Mac app service is waiting on Accessibility,
+    /// so a permission turned off or lost after an update doesn't leave the
+    /// app quietly unplaced and its count blank. Never asks anyone without a
+    /// Mac app, and stops for good after Don't Ask Again. Holds back when What's
+    /// New, the lock screen or another alert would cover it; the next launch
+    /// asks instead.
+    private func askForAccessibilityAtLaunch() {
+        guard !UserDefaults.standard.bool(forKey: Self.accessibilityLaunchAskOffKey),
+              !NativeAppBadgeReader.isTrusted
+        else { return }
+        let names = allServices().filter { $0.nativeAppBundleID != nil }.map(\.label)
+        guard !names.isEmpty else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(1500))
+            guard !NativeAppBadgeReader.isTrusted,
+                  whatsNewVersion == nil, !isShowingStoreRecovery, !isLocked,
+                  accessibilityExplanationAppName == nil
+            else { return }
+            accessibilityLaunchAppNames = names
+        }
+    }
+
     /// True once launch-time preference loading has finished. Gates the DND
     /// `didSet`s below so they don't push the effective DND (which touches the
     /// AppKit dock tile) while `loadAppPreferences` is still assigning them
@@ -131,26 +163,26 @@ final class AppState {
 
         var kindLabel: String {
             switch (camAsked, micAsked) {
-            case (true, true): return "camera and microphone"
-            case (false, true): return "microphone"
-            case (true, false): return "camera"
-            case (false, false): return "camera or microphone"  // not reached: a prompt always asks something
+            case (true, true): return String(localized: "camera and microphone")
+            case (false, true): return String(localized: "microphone")
+            case (true, false): return String(localized: "camera")
+            case (false, false): return String(localized: "camera or microphone")  // not reached: a prompt always asks something
             }
         }
 
         /// Prompt title, naming the real requester: the origin host for a
         /// cross-domain request, otherwise the service.
         var title: String {
-            "Allow \(originHost ?? serviceLabel) to use your \(kindLabel)?"
+            String(localized: "Allow \(originHost ?? serviceLabel) to use your \(kindLabel)?")
         }
 
         /// Prompt body. A cross-domain request says which service opened the
         /// origin, so the user isn't misled about who is asking.
         var message: String {
             if let originHost {
-                return "\(originHost), opened by \(serviceLabel), wants to use your \(kindLabel)."
+                return String(localized: "\(originHost), opened by \(serviceLabel), wants to use your \(kindLabel).")
             }
-            return "\(serviceLabel) wants to use your \(kindLabel). Change this anytime in the service's settings."
+            return String(localized: "\(serviceLabel) wants to use your \(kindLabel). Change this anytime in the service's settings.")
         }
 
         static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
@@ -349,6 +381,29 @@ final class AppState {
     /// failed migration — the store file itself can't, because a wipe makes it
     /// look brand new. See `loadContainer`.
     static let hasEverHadDataKey = "chorus.hasEverHadData"
+    /// Set when the user's own delete left no spaces and no global services, so the
+    /// next launch reads the empty store as their choice, not a failed
+    /// migration. Cleared at launch once the store holds anything again.
+    static let emptiedOnPurposeKey = "chorus.emptiedOnPurpose"
+
+    /// Spaces plus global services: zero means the store holds nothing of the
+    /// user's. A service in no space and not global is an orphan, so it does
+    /// not count. See `StoreRepair.contentCount(at:)`.
+    static func contentCount(_ context: ModelContext) -> Int {
+        let spaces = (try? context.fetchCount(FetchDescriptor<Space>())) ?? 0
+        let globals = (try? context.fetchCount(FetchDescriptor<ServiceInstance>(
+            predicate: #Predicate { $0.isGlobal == true }
+        ))) ?? 0
+        return spaces + globals
+    }
+
+    /// Records, after a committed delete, whether the user has now emptied
+    /// the store. See `emptiedOnPurposeKey`.
+    func noteIfEmptiedOnPurpose(defaults: UserDefaults = .standard) {
+        guard Self.contentCount(modelContainer.mainContext) == 0 else { return }
+        defaults.set(true, forKey: Self.emptiedOnPurposeKey)
+        AppLogger.dataStore.info("The user's delete left the store empty; marked as on purpose")
+    }
 
     /// The spaces, services, and links the store last held, written after a
     /// clean open and again at termination. A store that comes up below this
@@ -484,16 +539,14 @@ final class AppState {
         case .openedClean:
             break
         case .restoredFromSnapshot(_, let takenAt):
-            let when: String
             if let takenAt {
                 let f = DateFormatter()
                 f.dateStyle = .medium
                 f.timeStyle = .short
-                when = " taken \(f.string(from: takenAt))"
+                self.storeError = String(localized: "Chorus recovered your data from an automatic backup taken \(f.string(from: takenAt)).")
             } else {
-                when = ""
+                self.storeError = String(localized: "Chorus recovered your data from an automatic backup.")
             }
-            self.storeError = "Chorus recovered your data from an automatic backup\(when)."
             self.storeErrorDismissible = true
         case .inMemoryFallback:
             // Point at the containing folder, not just the store file: after a
@@ -501,7 +554,7 @@ final class AppState {
             // the recoverable copies are the `.snapshot-*.bak` siblings Chorus
             // writes before every update. Changes won't be saved (in-memory), so
             // the user can quit, restore a snapshot, and relaunch without loss.
-            self.storeError = "Your saved data couldn't be loaded, so Chorus is running with temporary storage — changes won't be saved. Chorus keeps automatic backups from before each update; your data folder (with those backups) is at: \(config.url.deletingLastPathComponent().path)"
+            self.storeError = String(localized: "Your saved data couldn't be loaded, so Chorus is running with temporary storage — changes won't be saved. Chorus keeps automatic backups from before each update; your data folder (with those backups) is at: \(config.url.deletingLastPathComponent().path)")
             self.storeFileURL = config.url.deletingLastPathComponent()
             self.isStoreInMemoryFallback = true
         }
@@ -614,12 +667,16 @@ final class AppState {
         }
         restoreWindowState()
         whatsNewVersion = Self.whatsNewVersionForThisLaunch()
+        // Read before the line below records this launch's version.
+        let firstLaunch = UserDefaults.standard.string(forKey: Self.lastRunVersionKey) == nil
         let didUpdate = Self.recordLaunchVersionAndCheckUpdate()
         fetchMissingAndStaleFavicons(force: didUpdate)
         fetchCatalogIcons(force: didUpdate)
         preloadAfterExtensions()
         startTransientBadgeFetcher()
         startNativeAppBadgeReader()
+        // Reloads pages whose process can no longer draw, even off screen.
+        webViewPool.startRenderStallMonitor()
         FeatureTips.configure()
         FeatureTips.retireKnown(
             railLayout: railLayout,
@@ -634,6 +691,7 @@ final class AppState {
         // shortfall the offer looks for, so evaluate first.
         evaluateStoreRecovery(storeURL: config.url)
         recordStoreContent()
+        checkForAnnouncement(firstLaunch: firstLaunch)
     }
 
     deinit {
@@ -884,6 +942,9 @@ final class AppState {
     func clearPromptsForQuit() {
         drainAllMediaRequests()
         presencePrompt = nil
+        // Not answered either: cleared without a Later, so the message comes
+        // back at the next launch.
+        announcement = nil
     }
 
     /// Denies, without remembering, and clears every queued prompt. Used when the app locks — a capture
@@ -1257,11 +1318,15 @@ final class AppState {
             Task { @MainActor in
                 guard let self else { return }
                 if online {
+                    self.webViewPool.retryFailedConnections()
                     self.resumePolling(reason: "network reachable")
                 } else {
                     self.suspendPolling(reason: "network unreachable")
                 }
             }
+        }
+        networkMonitor.onRouteChange = { [weak self] in
+            self?.webViewPool.retryFailedConnections()
         }
     }
 
@@ -1803,7 +1868,7 @@ final class AppState {
     func authenticate() {
         guard Self.shouldPromptForUnlock(isLocked: isLocked, appIsActive: NSApp.isActive, isPrompting: isPromptingForUnlock) else { return }
         let context = LAContext()
-        context.localizedFallbackTitle = "Enter Password"
+        context.localizedFallbackTitle = String(localized: "Enter Password")
         var policyError: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &policyError) else {
             AppLogger.general.error("App lock: cannot evaluate policy (\(policyError?.localizedDescription ?? "unknown")); unlocking to avoid lockout")
@@ -1811,7 +1876,7 @@ final class AppState {
             return
         }
         isPromptingForUnlock = true
-        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock Chorus") { [weak self] success, error in
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: String(localized: "Unlock Chorus")) { [weak self] success, error in
             Task { @MainActor in
                 guard let self else { return }
                 self.isPromptingForUnlock = false
@@ -1914,20 +1979,14 @@ final class AppState {
     /// view torn down and its on-disk `WKWebsiteDataStore` scheduled for
     /// removal, so deleting a space never leaves invisible orphan records or
     /// leaks per-service storage. Selection is moved off the deleted space.
-    func deleteSpace(_ spaceID: UUID) {
+    ///
+    /// The last space may go too: the rail then shows only global services,
+    /// and Add Service adds to them. True when the space is gone.
+    @discardableResult
+    func deleteSpace(_ spaceID: UUID) -> Bool {
         let context = modelContainer.mainContext
         let descriptor = FetchDescriptor<Space>(predicate: #Predicate { $0.id == spaceID })
-        guard let space = try? context.fetch(descriptor).first else { return }
-
-        // Never delete the last space. With zero spaces the content area is
-        // blank and ⌘N would present an Add-Service sheet with no space to add
-        // to. The UI hides the delete action when only one space remains; this
-        // is the safety net.
-        let spaceCount = (try? context.fetchCount(FetchDescriptor<Space>())) ?? 0
-        guard spaceCount > 1 else {
-            AppLogger.dataStore.warning("Refusing to delete the last remaining space")
-            return
-        }
+        guard let space = try? context.fetch(descriptor).first else { return false }
 
         // Guard against dangling links on both sides before materializing
         // `.service`/`.space` — reading a deleted model traps.
@@ -1991,8 +2050,9 @@ final class AppState {
             // stay consistent with each other; nothing destructive has run yet.
             context.rollback()
             AppLogger.dataStore.error("Failed to delete space \(spaceID); rolled back: \(error.localizedDescription)")
-            return
+            return false
         }
+        noteIfEmptiedOnPurpose()
 
         // Save committed — now the destructive cleanup is safe.
         for serviceID in reclaimedServiceIDs { webViewPool.removeWebView(for: serviceID) }
@@ -2008,10 +2068,14 @@ final class AppState {
                 FetchDescriptor<Space>(sortBy: [SortDescriptor(\.sortOrder)])
             ))?.first
             selectedSpaceID = remaining?.id
-            selectedServiceID = nil
+            // A global service shows in every space, and alone when none is
+            // left, so it can stay selected.
+            let keepsGlobal = selectedServiceID.flatMap { currentServiceInstance(id: $0) }?.isGlobalEffective ?? false
+            if !keepsGlobal { selectedServiceID = nil }
         }
 
         cleanUpOrphanedDataStores()
+        return true
     }
 
     /// Result of a single open attempt, kept separate from the caller so the
@@ -2132,15 +2196,32 @@ final class AppState {
         // launch on this build empties the store: the flag isn't set yet, but
         // the on-disk count is > 0.
         let fileExisted = FileManager.default.fileExists(atPath: config.url.path)
-        let before = StoreRepair.spaceCount(at: config.url)
-        let hadHistory = (before ?? 0) > 0 || defaults.bool(forKey: hasEverHadDataKey)
-        if (before ?? 0) > 0 { markHasData(defaults) }
+        // Spaces and global services together: a store with no spaces but
+        // some global services is a real setup, since the user may delete
+        // every space.
+        let before = StoreRepair.contentCount(at: config.url)
+        if (before ?? 0) > 0 {
+            markHasData(defaults)
+            // Content is back on disk, so an earlier on-purpose emptying no
+            // longer explains an empty store; a migration that empties it now
+            // must still be caught.
+            defaults.removeObject(forKey: emptiedOnPurposeKey)
+        }
+        // A store the user emptied themselves is not a loss to restore over.
+        // The mark counts only when the probe read the store as empty before
+        // this open: then nothing this launch's migration could drop was
+        // there. A probe that could not read the file (nil) proves nothing,
+        // so the mark is ignored and an emptied store is still restored.
+        let emptiedOnPurpose = before == 0 && defaults.bool(forKey: emptiedOnPurposeKey)
+        let hadHistory = ((before ?? 0) > 0 || defaults.bool(forKey: hasEverHadDataKey))
+            && !emptiedOnPurpose
 
         let kind: UnusableKind
         switch tryOpen(schema: schema, config: config, hadHistory: hadHistory) {
         case .usable(let opened):
-            if ((try? opened.mainContext.fetchCount(FetchDescriptor<Space>())) ?? 0) > 0 {
+            if contentCount(opened.mainContext) > 0 {
                 markHasData(defaults)
+                defaults.removeObject(forKey: emptiedOnPurposeKey)
             }
             return (opened, .openedClean)
         case .emptiedWithHistory:
@@ -2260,10 +2341,11 @@ final class AppState {
             // `.space`/`.service` read would fault a deleted model and brick
             // the app — treat as unusable.
             if storeHasDanglingLinks(opened) { return .failed }
-            let spaces = (try? opened.mainContext.fetchCount(FetchDescriptor<Space>())) ?? 0
             // Empty AND we've had data → migration silently emptied it. Don't
-            // run (or seed) on it; the caller restores instead.
-            if spaces == 0 && hadHistory { return .emptiedWithHistory }
+            // run (or seed) on it; the caller restores instead. Zero spaces
+            // alone is not empty: the user can delete every space and keep
+            // global services.
+            if contentCount(opened.mainContext) == 0 && hadHistory { return .emptiedWithHistory }
             return .usable(opened)
         }
     }
@@ -2460,7 +2542,11 @@ final class AppState {
             liveContent: live,
             best: best,
             record: StoreInventory.decodeRecord(defaults.string(forKey: Self.contentRecordKey)),
-            declinedKeys: declined
+            declinedKeys: declined,
+            // The record never holds an empty store, so after the user
+            // deletes everything it still says what they had. Their mark
+            // says the empty store is theirs.
+            emptiedOnPurpose: defaults.bool(forKey: Self.emptiedOnPurposeKey)
         )
         preselectedCandidate = StoreInventory.preselection(among: candidates, liveContent: live)
         if let offer = storeRecoveryOffer {
@@ -3029,22 +3115,32 @@ final class AppState {
     /// such as a space's badge total or the selection check when switching
     /// spaces.
     func railServices(
-        forSpace spaceID: UUID,
+        forSpace spaceID: UUID?,
         placement: GlobalPlacement = .current()
     ) -> [ServiceInstance] {
         Self.railServices(forSpace: spaceID, in: modelContainer.mainContext, placement: placement)
     }
 
+    /// Whether a space with this id is in the store.
+    func spaceExists(_ spaceID: UUID) -> Bool {
+        let count = try? modelContainer.mainContext.fetchCount(
+            FetchDescriptor<Space>(predicate: #Predicate { $0.id == spaceID })
+        )
+        return (count ?? 0) > 0
+    }
+
     /// `railServices(forSpace:placement:)` against any context, so a test can
     /// pin its order on an in-memory store.
+    /// With no space (`spaceID` nil, as when the user has deleted every
+    /// space) the rail is the global services alone.
     static func railServices(
-        forSpace spaceID: UUID,
+        forSpace spaceID: UUID?,
         in context: ModelContext,
         placement: GlobalPlacement
     ) -> [ServiceInstance] {
         placement.ordered(
             globals: RailEdits.globalServices(in: context),
-            rest: servicesForSpace(spaceID, in: context)
+            rest: spaceID.map { servicesForSpace($0, in: context) } ?? []
         )
     }
 
@@ -3071,8 +3167,8 @@ final class AppState {
     }
 
     private func preloadActiveSpaceServices() {
-        guard let spaceID = selectedSpaceID else { return }
-        let services = railServices(forSpace: spaceID)
+        // With no space, the rail's global services are what loads.
+        let services = railServices(forSpace: selectedSpaceID)
         guard !services.isEmpty else { return }
 
         // Move the selected service to the front so it preloads first.
@@ -3260,6 +3356,93 @@ final class AppState {
         return show ? current : nil
     }
 
+    /// The message for everyone that is up, or nil. See `Announcement`.
+    var announcement: Announcement?
+
+    /// Reads the message for everyone once per launch and shows it unless it
+    /// was turned off or put off on this Mac. Waits until nothing else is on
+    /// screen (see `isAnnouncementBlocked`), so it never covers something that
+    /// has to be answered first.
+    ///
+    /// Not on a Mac's first launch of Chorus, which has enough to take in;
+    /// not on a launch running on the in-memory fallback store, where the
+    /// user's data looks gone; and not in a test run, which would otherwise
+    /// fetch the live file and could put a sheet up mid-suite.
+    private func checkForAnnouncement(firstLaunch: Bool) {
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
+              !isStoreInMemoryFallback else { return }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            var url = Announcements.feedURL
+            var ignoreChoices = false
+            #if DEBUG
+            if let debug = UserDefaults.standard.string(forKey: Announcements.debugURLKey) {
+                // A bare path is a file, as is a file:// address.
+                if debug.hasPrefix("/") {
+                    url = URL(fileURLWithPath: debug)
+                    ignoreChoices = true
+                } else if let debugURL = URL(string: debug) {
+                    url = debugURL
+                    ignoreChoices = true
+                }
+            }
+            #endif
+            guard ignoreChoices || !firstLaunch else { return }
+            guard let message = await Announcements.fetch(from: url) else { return }
+            let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+            let defaults = UserDefaults.standard
+            let dismissed = defaults.stringArray(forKey: Announcements.dismissedIDsKey) ?? []
+            let snoozed = Self.snoozedAnnouncements()
+            guard Announcements.shouldShow(
+                message, appVersion: version, now: Date(),
+                dismissedIDs: ignoreChoices ? [] : dismissed,
+                snoozedUntil: ignoreChoices ? [:] : snoozed
+            ) else { return }
+            // Wait until nothing else is up, checking every two seconds.
+            while let self, self.isAnnouncementBlocked {
+                try? await Task.sleep(for: .seconds(2))
+            }
+            self?.announcement = message
+        }
+    }
+
+    /// Whether something else is on screen that the message must not cover
+    /// or stack on: any sheet or window-modal alert (Add Service, Edit
+    /// Service, a page's alert or file picker, the rail-move question), the
+    /// lock screen, or a prompt about to come up.
+    private var isAnnouncementBlocked: Bool {
+        SheetQuit.hasSheet
+            || whatsNewVersion != nil || isShowingStoreRecovery || isLocked
+            || accessibilityLaunchAppNames != nil || accessibilityExplanationAppName != nil
+            || pendingMediaRequest != nil || presencePrompt != nil || pendingRailMove != nil
+            || showAddService || storeError != nil
+    }
+
+    /// When each message put off with Later may come back. A value of the
+    /// wrong type is skipped, not allowed to wipe the rest.
+    private static func snoozedAnnouncements() -> [String: Date] {
+        let stored = UserDefaults.standard.dictionary(forKey: Announcements.snoozedUntilKey) ?? [:]
+        return stored.compactMapValues { $0 as? Date }
+    }
+
+    /// Closes the message. `forever` (Don't Show Again) ends it on this Mac;
+    /// otherwise (Later, or Esc) it comes back at the first launch after
+    /// `Announcements.snoozeInterval`.
+    func dismissAnnouncement(forever: Bool) {
+        guard let announcement else { return }
+        let defaults = UserDefaults.standard
+        if forever {
+            var dismissed = defaults.stringArray(forKey: Announcements.dismissedIDsKey) ?? []
+            if !dismissed.contains(announcement.id) { dismissed.append(announcement.id) }
+            defaults.set(dismissed, forKey: Announcements.dismissedIDsKey)
+        } else {
+            var snoozed = Self.snoozedAnnouncements()
+            snoozed[announcement.id] = Date().addingTimeInterval(Announcements.snoozeInterval)
+            defaults.set(snoozed, forKey: Announcements.snoozedUntilKey)
+        }
+        self.announcement = nil
+    }
+
     /// Records that the What's New sheet for a version has been seen.
     func dismissWhatsNew() {
         if let whatsNewVersion {
@@ -3439,6 +3622,7 @@ final class AppState {
             self.startIdleLockTimer()
             self.setupLockObservers()
             self.startDarkMode()
+            self.askForAccessibilityAtLaunch()
         }
     }
 
@@ -3703,20 +3887,19 @@ final class AppState {
             // at launch); ContentView's onChange fix-up doesn't run for the
             // initial value, so a dangling id would strand the app on a blank
             // pane until the user clicked. Fall back to the space's first service.
-            guard let spaceID = selectedSpaceID else {
-                selectedServiceID = nil
-                return
-            }
             // Global services show in every space, so a saved global
-            // selection is as valid as one of the space's own.
+            // selection is as valid as one of the space's own. With no space
+            // at all, the global services are the whole rail.
+            let spaceID = selectedSpaceID
             let visible = railServices(forSpace: spaceID)
             if let savedServiceID = prefs?.selectedServiceID,
                visible.contains(where: { $0.id == savedServiceID }) {
                 selectedServiceID = savedServiceID
             } else if selectedServiceID == nil
                         || !visible.contains(where: { $0.id == selectedServiceID }) {
-                // The space's own first service, as a space switch picks.
-                selectedServiceID = servicesForSpace(spaceID).first?.id
+                // The space's own first service, as a space switch picks, or
+                // the first global service when there is no space.
+                selectedServiceID = spaceID.map { servicesForSpace($0).first?.id } ?? visible.first?.id
             }
         } catch {
             AppLogger.dataStore.error("Failed to restore window state: \(error.localizedDescription)")
@@ -3812,8 +3995,14 @@ final class AppState {
         // would overwrite the very store (or its in-memory stand-in) we want to
         // preserve for recovery. This is the guard that turns the original bug
         // from silent, permanent loss into a recoverable, surfaced condition.
+        // The user may also have deleted every space on purpose, keeping only
+        // global services or nothing at all; never seed over that either.
         guard !defaults.bool(forKey: Self.hasEverHadDataKey) else {
-            AppLogger.dataStore.error("Store is empty but this install has had data; skipping seed to avoid overwriting a lost store")
+            if Self.contentCount(context) > 0 || defaults.bool(forKey: Self.emptiedOnPurposeKey) {
+                AppLogger.dataStore.info("No spaces, by the user's choice; not seeding")
+            } else {
+                AppLogger.dataStore.error("Store is empty but this install has had data; skipping seed to avoid overwriting a lost store")
+            }
             return false
         }
 

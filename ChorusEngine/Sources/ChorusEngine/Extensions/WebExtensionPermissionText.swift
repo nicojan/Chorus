@@ -12,24 +12,24 @@ public enum WebExtensionPermissionText {
     /// left out.
     public static func lines(forPermissions permissions: [String]) -> [String] {
         let known: [(String, String)] = [
-            ("tabs", "See the address and title of each page"),
-            ("activeTab", "Read and change a page when you click its button"),
-            ("scripting", "Run its own scripts in pages"),
-            ("webNavigation", "See which pages you open"),
-            ("webRequest", "See the requests pages make"),
-            ("declarativeNetRequest", "Block or change what pages load"),
-            ("declarativeNetRequestWithHostAccess", "Block or change what pages load"),
-            ("cookies", "Read and change cookies"),
-            ("clipboardWrite", "Copy text to the clipboard"),
-            ("clipboardRead", "Read the clipboard"),
-            ("notifications", "Show notifications"),
-            ("contextMenus", "Add items to the menu you get with a right click"),
-            ("menus", "Add items to the menu you get with a right click"),
-            ("downloads", "Start downloads"),
-            ("history", "Read your history"),
-            ("bookmarks", "Read your bookmarks"),
-            ("idle", "Tell when you step away from the Mac"),
-            ("privacy", "Change privacy settings"),
+            ("tabs", String(localized: "See the address and title of each page", bundle: .module)),
+            ("activeTab", String(localized: "Read and change a page when you click its button", bundle: .module)),
+            ("scripting", String(localized: "Run its own scripts in pages", bundle: .module)),
+            ("webNavigation", String(localized: "See which pages you open", bundle: .module)),
+            ("webRequest", String(localized: "See the requests pages make", bundle: .module)),
+            ("declarativeNetRequest", String(localized: "Block or change what pages load", bundle: .module)),
+            ("declarativeNetRequestWithHostAccess", String(localized: "Block or change what pages load", bundle: .module)),
+            ("cookies", String(localized: "Read and change cookies", bundle: .module)),
+            ("clipboardWrite", String(localized: "Copy text to the clipboard", bundle: .module)),
+            ("clipboardRead", String(localized: "Read the clipboard", bundle: .module)),
+            ("notifications", String(localized: "Show notifications", bundle: .module)),
+            ("contextMenus", String(localized: "Add items to the menu you get with a right click", bundle: .module)),
+            ("menus", String(localized: "Add items to the menu you get with a right click", bundle: .module)),
+            ("downloads", String(localized: "Start downloads", bundle: .module)),
+            ("history", String(localized: "Read your history", bundle: .module)),
+            ("bookmarks", String(localized: "Read your bookmarks", bundle: .module)),
+            ("idle", String(localized: "Tell when you step away from the Mac", bundle: .module)),
+            ("privacy", String(localized: "Change privacy settings", bundle: .module)),
         ]
         let present = Set(permissions)
         var seen = Set<String>()
@@ -43,13 +43,19 @@ public enum WebExtensionPermissionText {
     public static func siteLine(forMatchPatterns patterns: [String]) -> String? {
         guard !patterns.isEmpty else { return nil }
         if patterns.contains(where: isEverySite) {
-            return "Read and change every site you open in Chorus"
+            return String(localized: "Read and change every site you open in Chorus", bundle: .module)
         }
         let hosts = patterns.compactMap(host(of:)).sortedUnique()
         guard !hosts.isEmpty else { return nil }
-        let shown = hosts.prefix(4).joined(separator: ", ")
-        let more = hosts.count > 4 ? " and \(hosts.count - 4) more" : ""
-        return "Read and change pages on \(shown)\(more)"
+        let shown = listed(hosts.prefix(4))
+        return hosts.count > 4
+            ? String(localized: "Read and change pages on \(shown) and \(hosts.count - 4) more", bundle: .module)
+            : String(localized: "Read and change pages on \(shown)", bundle: .module)
+    }
+
+    /// Site names with the separator of the language in use.
+    static func listed(_ hosts: some Sequence<String>) -> String {
+        hosts.joined(separator: String(localized: "list.separator", defaultValue: ", ", bundle: .module, comment: "Between site names in a list"))
     }
 
     /// Whether a match pattern covers every web page.

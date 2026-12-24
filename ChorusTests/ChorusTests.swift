@@ -1155,6 +1155,158 @@ final class ChorusTests: XCTestCase {
         XCTAssertEqual(StoreRepair.spaceCount(at: storeURL), 2, "the live store is untouched")
     }
 
+    /// Writes a store with no spaces: `globals` global services and `orphans`
+    /// services in no space and not global, then waits for it to come free.
+    private func makeSpacelessStore(at url: URL, globals: Int, orphans: Int) throws {
+        do {
+            let config = ModelConfiguration(schema: Self.storeSchema, url: url)
+            let container = try ModelContainer(for: Self.storeSchema, configurations: [config])
+            let ctx = container.mainContext
+            for i in 0..<globals {
+                let service = ServiceInstance(label: "G\(i)", url: "https://g\(i).example")
+                service.isGlobal = true
+                service.globalSortOrder = i
+                ctx.insert(service)
+            }
+            for i in 0..<orphans {
+                ctx.insert(ServiceInstance(label: "O\(i)", url: "https://o\(i).example"))
+            }
+            try ctx.save()
+        }
+        try Self.settleStore(at: url)
+    }
+
+    /// The user may delete every space. A store left with global services is
+    /// their setup; one left with only orphans is what a lost store looks like.
+    func testContentCountCountsSpacesAndGlobalsButNotOrphans() throws {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("chorus-content-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        XCTAssertNil(StoreRepair.contentCount(at: dir.appendingPathComponent("missing.sqlite")))
+
+        let globalsOnly = dir.appendingPathComponent("globals.sqlite")
+        try makeSpacelessStore(at: globalsOnly, globals: 2, orphans: 1)
+        XCTAssertEqual(StoreRepair.contentCount(at: globalsOnly), 2, "global services count, orphans do not")
+        XCTAssertTrue(StoreRepair.snapshotHasUsableData(at: globalsOnly), "a store of global services is worth restoring")
+
+        let orphansOnly = dir.appendingPathComponent("orphans.sqlite")
+        try makeSpacelessStore(at: orphansOnly, globals: 0, orphans: 2)
+        XCTAssertEqual(StoreRepair.contentCount(at: orphansOnly), 0)
+        XCTAssertFalse(StoreRepair.snapshotHasUsableData(at: orphansOnly))
+
+        let spaces = dir.appendingPathComponent("spaces.sqlite")
+        try makePopulatedStore(at: spaces, spaces: 3)
+        XCTAssertEqual(StoreRepair.contentCount(at: spaces), 3)
+    }
+
+    /// No spaces but global services is a setup the user chose, so it opens as
+    /// it is: no restore over it, even with an older snapshot on disk.
+    func testLoadContainerOpensAStoreOfGlobalServicesWithoutRestoring() throws {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("chorus-load-globals-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let storeURL = dir.appendingPathComponent("store.sqlite")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let suite = "chorus-test-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        // An older snapshot with spaces, then the store as the user left it.
+        try makePopulatedStore(at: storeURL, spaces: 2)
+        StoreRepair.snapshot(at: storeURL, stamp: "1700000000-1.0.0")
+        for suffix in ["", "-wal", "-shm"] {
+            try? FileManager.default.removeItem(atPath: storeURL.path + suffix)
+        }
+        try makeSpacelessStore(at: storeURL, globals: 1, orphans: 0)
+        defaults.set(true, forKey: AppState.hasEverHadDataKey)
+
+        let config = ModelConfiguration(schema: Self.storeSchema, url: storeURL)
+        let (container, outcome) = AppState.loadContainer(schema: Self.storeSchema, config: config, defaults: defaults)
+
+        XCTAssertEqual(outcome, .openedClean)
+        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Space>()), 0)
+        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<ServiceInstance>()), 1)
+    }
+
+    /// A store the user emptied by deleting everything opens empty. Without
+    /// the mark, the same empty store with a snapshot beside it is restored.
+    func testLoadContainerLeavesAStoreTheUserEmptiedAlone() throws {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("chorus-load-emptied-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let storeURL = dir.appendingPathComponent("store.sqlite")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let suite = "chorus-test-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        try makePopulatedStore(at: storeURL, spaces: 2)
+        StoreRepair.snapshot(at: storeURL, stamp: "1700000000-1.0.0")
+        try Self.runSQLite(storeURL, "DELETE FROM ZSPACE;")
+        defaults.set(true, forKey: AppState.hasEverHadDataKey)
+        defaults.set(true, forKey: AppState.emptiedOnPurposeKey)
+
+        let config = ModelConfiguration(schema: Self.storeSchema, url: storeURL)
+        let (container, outcome) = AppState.loadContainer(schema: Self.storeSchema, config: config, defaults: defaults)
+
+        XCTAssertEqual(outcome, .openedClean, "the user's own emptying is not a loss to restore over")
+        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Space>()), 0)
+    }
+
+    /// The on-purpose mark is dropped as soon as the store holds data again,
+    /// so a later migration that empties it is still caught.
+    func testLoadContainerDropsTheEmptiedMarkOnceDataIsBack() throws {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("chorus-load-mark-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let storeURL = dir.appendingPathComponent("store.sqlite")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let suite = "chorus-test-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        try makePopulatedStore(at: storeURL, spaces: 1)
+        defaults.set(true, forKey: AppState.emptiedOnPurposeKey)
+
+        let config = ModelConfiguration(schema: Self.storeSchema, url: storeURL)
+        _ = AppState.loadContainer(schema: Self.storeSchema, config: config, defaults: defaults)
+
+        XCTAssertFalse(defaults.bool(forKey: AppState.emptiedOnPurposeKey))
+        XCTAssertTrue(defaults.bool(forKey: AppState.hasEverHadDataKey))
+    }
+
+    /// The mark is trusted only when the store read as empty before the open.
+    /// A file the probe cannot read proves nothing, so the open is treated as
+    /// a possible loss, as it would be without the mark.
+    func testLoadContainerIgnoresTheEmptiedMarkWhenTheStoreCannotBeRead() throws {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("chorus-load-unreadable-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let storeURL = dir.appendingPathComponent("store.sqlite")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let suite = "chorus-test-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        // Zero bytes: the probe finds no space table (nil), yet SwiftData opens
+        // it as an empty store, the shape a migration that emptied it leaves.
+        try Data().write(to: storeURL)
+        XCTAssertNil(StoreRepair.contentCount(at: storeURL), "precondition: the probe cannot read it")
+        defaults.set(true, forKey: AppState.hasEverHadDataKey)
+        defaults.set(true, forKey: AppState.emptiedOnPurposeKey)
+
+        let config = ModelConfiguration(schema: Self.storeSchema, url: storeURL)
+        _ = AppState.loadContainer(schema: Self.storeSchema, config: config, defaults: defaults)
+
+        // Treated as a possible loss, the file is set aside before anything
+        // opens in its place. Honoring the mark would have opened it as is.
+        let asides = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+            .filter { $0.hasPrefix("store.sqlite" + StoreRepair.resetAsideInfix) && $0.hasSuffix(".bak") }
+        XCTAssertEqual(asides.count, 1, "an unreadable store must go through recovery, not open by the mark")
+    }
+
     /// End-to-end: a store that had data but comes up empty, with a good snapshot
     /// present, must auto-restore — the exact recovery the field bug needed.
     func testLoadContainerRestoresEmptiedStoreWithHistory() throws {
@@ -6140,6 +6292,30 @@ final class ChorusTests: XCTestCase {
         XCTAssertNil(
             StoreInventory.offer(liveContent: partial, best: backup, record: partial, declinedKeys: []),
             "a store matching its record is not loss, even with a fuller backup"
+        )
+
+        // The user deleted everything: the record (which never holds an empty
+        // store) still says what they had. Their mark silences the offer, and
+        // without it the same store is offered a restore.
+        let empty = StoreContent(spaces: 0, services: 0, links: 0, spaceNames: [], serviceLabels: [])
+        let lastGlobals = StoreContent(spaces: 0, services: 11, links: 0, spaceNames: [], serviceLabels: [])
+        XCTAssertEqual(
+            StoreInventory.offer(liveContent: empty, best: backup, record: lastGlobals, declinedKeys: []),
+            .belowRecord
+        )
+        XCTAssertNil(
+            StoreInventory.offer(liveContent: empty, best: backup, record: lastGlobals, declinedKeys: [], emptiedOnPurpose: true),
+            "a store the user emptied is their choice"
+        )
+        XCTAssertEqual(
+            StoreInventory.offer(liveContent: partial, best: backup, record: record, declinedKeys: [], emptiedOnPurpose: true),
+            .belowRecord,
+            "the mark speaks only for an empty store"
+        )
+        XCTAssertEqual(
+            StoreInventory.offer(liveContent: nil, best: backup, record: record, declinedKeys: [], emptiedOnPurpose: true),
+            .belowRecord,
+            "an unreadable store is not known to be empty"
         )
 
         // No backup that holds more means nothing to offer.

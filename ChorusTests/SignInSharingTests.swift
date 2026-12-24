@@ -327,7 +327,10 @@ final class SignInSharingTests: XCTestCase {
     /// Deleting a space names what goes with it; "won't be deleted" was untrue.
     func testDeleteSpaceMessageNamesWhatGoesWithIt() {
         XCTAssertEqual(AppState.deleteSpaceMessage(goingWithIt: []), "Its services are in other spaces too, so they stay there.")
-        XCTAssertTrue(AppState.deleteSpaceMessage(goingWithIt: ["Gmail"]).hasPrefix("Gmail is in no other space, so deleting it deletes it too."))
-        XCTAssertTrue(AppState.deleteSpaceMessage(goingWithIt: ["Drive", "Gmail"]).hasPrefix("Drive and Gmail are in no other space, so deleting it deletes them too."))
+        XCTAssertEqual(AppState.deleteSpaceMessage(goingWithIt: [], hasServices: false), "It has no services.")
+        XCTAssertTrue(AppState.deleteSpaceMessage(goingWithIt: ["Gmail"]).hasPrefix(
+            "Gmail is in no other space. Move it to Global or another space to keep its sign-in, or delete it with this space."))
+        XCTAssertTrue(AppState.deleteSpaceMessage(goingWithIt: ["Drive", "Gmail"], hasOtherSpaces: false).hasPrefix(
+            "Drive and Gmail are in no other space. Move them to Global to keep their sign-ins, or delete them with this space."))
     }
 }

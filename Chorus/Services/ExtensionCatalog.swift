@@ -7,10 +7,10 @@ enum ExtensionCatalogCategory: String, Codable, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .passwords: return "Passwords"
-        case .privacy: return "Privacy"
-        case .translation: return "Translation"
-        case .reading: return "Reading and Saving"
+        case .passwords: return String(localized: "Passwords")
+        case .privacy: return String(localized: "Privacy")
+        case .translation: return String(localized: "Translation")
+        case .reading: return String(localized: "Reading and Saving")
         case .youtube: return "YouTube"
         }
     }
@@ -55,11 +55,21 @@ struct ExtensionCatalogEntry: Codable, Identifiable, Sendable, Equatable {
         }
     }
 
+    /// The summary and the gaps in the language in use. They come from
+    /// ExtensionCatalog.json, so their translations are in their own table,
+    /// ExtensionCatalog.xcstrings, keyed by the English.
+    var localizedSummary: String { Self.localized(summary) }
+    var localizedKnownGaps: String? { knownGaps.map(Self.localized) }
+
+    private static func localized(_ text: String) -> String {
+        Bundle.main.localizedString(forKey: text, value: text, table: "ExtensionCatalog")
+    }
+
     /// Where the download comes from, in words.
     var publisherLine: String {
         switch source {
-        case .github(let owner, let repo, _, _): return "From \(owner)/\(repo) on GitHub"
-        case .amo: return "From addons.mozilla.org"
+        case .github(let owner, let repo, _, _): return String(localized: "From \(owner)/\(repo) on GitHub")
+        case .amo: return String(localized: "From addons.mozilla.org")
         }
     }
 }

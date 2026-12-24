@@ -16,7 +16,7 @@ struct ExtensionRow: View {
 
     private var manager: ExtensionManager { appState.extensions }
     private var controller: ExtensionCatalogController { appState.extensionCatalog }
-    private var name: String { details?.name ?? record.name }
+    private var name: String { manager.displayName(of: record) }
 
     var body: some View {
         HStack(spacing: 10) {
@@ -94,7 +94,7 @@ struct ExtensionRow: View {
                     onReview(id, update.folder)
                 }
             } catch {
-                onError("Chorus couldn't update \(name)", ExtensionManager.describe(error))
+                onError(String(localized: "Chorus couldn't update \(name)"), ExtensionManager.describe(error))
             }
         }
     }
@@ -122,7 +122,7 @@ struct ExtensionRow: View {
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
-        .accessibilityLabel("More for \(record.name)")
+        .accessibilityLabel("More for \(name)")
     }
 
     private var details: (name: String?, version: String?, icon: NSImage?)? {

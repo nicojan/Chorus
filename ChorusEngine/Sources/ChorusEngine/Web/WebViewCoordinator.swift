@@ -46,8 +46,9 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
     /// reload → crash loop. Accessed only from main-thread delegate callbacks.
     private var crashTimestamps: [Date] = []
 
-    /// Web views whose process Chorus ended on purpose after a Reload or Stop
-    /// found it stuck. Their next termination is not a crash.
+    /// Web views whose process Chorus ended on purpose: a Reload or Stop found
+    /// it stuck, or it could no longer draw. Their next termination is not a
+    /// crash.
     private var deliberatelyEnded: Set<ObjectIdentifier> = []
     // nonisolated so the nonisolated `shouldAutoReload` can use them as default
     // argument values — they're immutable Sendable constants.
@@ -87,20 +88,44 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
     /// service behind it is still fine.
     var onHealthEvent: ((UUID, ServiceHealth.Event) -> Void)?
 
-    /// Set just before Chorus loads one of its own error pages into the web
-    /// view, and cleared by the `didFinish` that page produces.
+    /// The load of one of Chorus's own error pages, until the `didFinish` that
+    /// page produces.
     ///
     /// Without it the failed dot would light and go out immediately: a failure
     /// paints an error page, painting it is a navigation, and that navigation
     /// finishes — which would report the service healthy while it is sitting on
     /// "Unable to connect".
-    private var errorPageLoadInFlight = false
+    ///
+    /// The navigation and not a flag: a retry can start before the error page
+    /// has finished, and a flag then took the page that loaded for the error
+    /// page and left the failed dot on it.
+    private var errorPageNavigation: WKNavigation?
 
     /// The address that failed, while the error page is up. The error page
     /// loads with no base URL, so `webView.url` reads `about:blank` then, which
     /// is no use to Reload or to a hibernation that wants to come back to the
     /// page. Cleared when a real page finishes.
     private var errorPageRetryURL: URL?
+
+    /// The next try of a page whose first load could not connect, while one
+    /// waits. See `scheduleConnectionRetry`.
+    private var connectionRetry: Task<Void, Never>?
+
+    /// Failed connections in a row, which sets how long the next try waits.
+    private var connectionFailures = 0
+
+    /// The network refused the page, for whatever reason, and nothing has
+    /// arrived since. A new network then retries it even with no timer
+    /// waiting; see `retryFailedConnectionNow`.
+    private var awaitsNetwork = false
+
+    /// The address the page's current load set out for, before any redirect.
+    private var requestedURL: URL?
+
+    /// `requestedURL` when it is a web page, not Chorus's own error page.
+    private var requestedPage: URL? {
+        requestedURL.flatMap { ["http", "https"].contains($0.scheme?.lowercased()) ? $0 : nil }
+    }
 
     /// The failed address behind the error page, if `webView` is this
     /// coordinator's own service page and the error page is up. A tab or a
@@ -285,17 +310,42 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         // Only the service's main web view carries a badge — ignore OAuth
         // popups (the coordinator is their navigation delegate too).
         guard !isAuxiliary(webView), let instanceID else { return }
-        if errorPageLoadInFlight {
+        if let errorPageNavigation, errorPageNavigation === navigation {
             // Loading the error page started a load of its own, which moved the
             // rail from failed back to loading. The page it shows is about a
             // failure, so put the failure back.
-            errorPageLoadInFlight = false
+            self.errorPageNavigation = nil
             onHealthEvent?(instanceID, .failed)
         } else {
+            if connectionFailures > 0 {
+                AppLogger.webView.info("\(instanceID, privacy: .public) loaded after \(self.connectionFailures) failed connections")
+            }
+            errorPageNavigation = nil
             errorPageRetryURL = nil
+            stopRetrying()
+            connectionFailures = 0
             onHealthEvent?(instanceID, .finishedLoading)
         }
         onNavigationFinished?(instanceID)
+    }
+
+    public func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        guard !isAuxiliary(webView) else { return }
+        requestedURL = webView.url
+    }
+
+    /// The server answered, so the page needs no more tries, even if the rest
+    /// of it takes a while to arrive.
+    public func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        guard !isAuxiliary(webView), errorPageNavigation == nil || errorPageNavigation !== navigation else { return }
+        requestedURL = nil
+        stopRetrying()
+    }
+
+    private func stopRetrying() {
+        connectionRetry?.cancel()
+        connectionRetry = nil
+        awaitsNetwork = false
     }
 
     // WebKit kills WebContent on memory pressure, JIT bugs, or page crashes.
@@ -370,16 +420,16 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         ) else {
             AppLogger.webView.error("WebContent terminated repeatedly — showing recovery page")
             let html = Self.errorPageHTML(
-                title: "This page keeps crashing",
-                message: "Chorus stopped reloading it automatically to avoid a loop. You can try again, or switch to another service.",
+                title: String(localized: "This page keeps crashing", bundle: .module),
+                message: String(localized: "Chorus stopped reloading it automatically to avoid a loop. You can try again, or switch to another service.", bundle: .module),
                 retryURLString: retryURL?.absoluteString
             )
             // A page that keeps crashing is a failure the rail should show, and
             // the recovery page's own load must not report it healthy.
             if let instanceID { onHealthEvent?(instanceID, .failed) }
-            errorPageLoadInFlight = true
+            stopRetrying()
             errorPageRetryURL = retryURL
-            webView.loadHTMLString(html, baseURL: nil)
+            errorPageNavigation = webView.loadHTMLString(html, baseURL: nil)
             return
         }
 
@@ -409,6 +459,10 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
 
         let nsError = error as NSError
         guard !Self.keepsCurrentPage(afterProvisionalFailure: nsError, hasCommittedPage: webView.url != nil) else {
+            // The server answered, with a download or something WebKit cannot
+            // show. The error page stays, but trying again would download the
+            // file again.
+            if nsError.domain != NSURLErrorDomain { stopRetrying() }
             // No error page, but the rail's loading ring has to come down, or it
             // spins forever.
             reportStoppedLoading(webView)
@@ -422,20 +476,25 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
 
         // The URL that failed isn't `webView.url` (which still points at the
         // last committed page); pull it from the error so "Try Again" retries
-        // the right page.
-        let failingURL = (nsError.userInfo[NSURLErrorFailingURLStringErrorKey] as? String)
+        // the right page. After a redirect that is the address the load set out
+        // for, since the one that failed may be a sign-in's, good for one use.
+        let failingURL = requestedPage?.absoluteString
+            ?? (nsError.userInfo[NSURLErrorFailingURLStringErrorKey] as? String)
             ?? (nsError.userInfo[NSURLErrorFailingURLErrorKey] as? URL)?.absoluteString
             ?? webView.url?.absoluteString
             ?? fallbackURL?.absoluteString
 
         let html = Self.errorPageHTML(
-            title: "Unable to connect",
+            title: String(localized: "Unable to connect", bundle: .module),
             message: error.localizedDescription,
             retryURLString: failingURL
         )
-        errorPageLoadInFlight = true
         errorPageRetryURL = failingURL.flatMap(URL.init(string:))
-        webView.loadHTMLString(html, baseURL: nil)
+        errorPageNavigation = webView.loadHTMLString(html, baseURL: nil)
+        // Not WebKit's own errors: one of those is a load that became a
+        // download, and trying again would download the file twice.
+        awaitsNetwork = nsError.domain == NSURLErrorDomain
+        scheduleConnectionRetry(webView, after: nsError)
     }
 
     /// A load that failed after it committed. The page it committed is on
@@ -482,6 +541,82 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         // under the legacy domain.
         if error.domain == "WebKitErrorDomain" { return error.code == 101 || error.code == 102 }
         return false
+    }
+
+    /// Whether a failed load failed for want of a connection: no network yet,
+    /// a name that would not resolve, a server that would not answer. These
+    /// clear up by themselves, usually within seconds of a Mac waking or
+    /// logging in, so the page tries again on its own. A broken secure
+    /// connection counts, since that is what a Wi-Fi sign-in page usually
+    /// makes of an HTTPS address. Anything else (a bad certificate, a bad
+    /// address) would fail the same way next time.
+    nonisolated static func isConnectionFailure(_ error: NSError) -> Bool {
+        guard error.domain == NSURLErrorDomain else { return false }
+        return [
+            NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost,
+            NSURLErrorCannotFindHost, NSURLErrorCannotConnectToHost,
+            NSURLErrorTimedOut, NSURLErrorDNSLookupFailed,
+            NSURLErrorInternationalRoamingOff, NSURLErrorDataNotAllowed,
+            NSURLErrorSecureConnectionFailed,
+        ].contains(error.code)
+    }
+
+    /// How long to wait before the next try, after `failures` failed loads in a
+    /// row: 2, 4, 8 and 16 seconds, then every 30, and after about ten minutes
+    /// every five minutes. A host that is gone for good would otherwise be
+    /// asked twice a minute for as long as Chorus runs. A new network starts
+    /// the count over.
+    nonisolated static func connectionRetryDelay(afterFailures failures: Int) -> Duration {
+        guard failures <= 24 else { return .seconds(300) }
+        let exponent = min(max(failures, 1), 5)
+        return .seconds(min(30, 1 << exponent))
+    }
+
+    /// Starts, or stops, the next try after a failed first load.
+    private func scheduleConnectionRetry(_ webView: WKWebView, after error: NSError) {
+        connectionRetry?.cancel()
+        guard Self.isConnectionFailure(error) else {
+            connectionRetry = nil
+            connectionFailures = 0
+            return
+        }
+        connectionFailures += 1
+        let delay = Self.connectionRetryDelay(afterFailures: connectionFailures)
+        AppLogger.webView.info("\(self.instanceID?.uuidString ?? "?", privacy: .public) could not connect (\(error.code)), failure \(self.connectionFailures); next try in \(delay.formatted(), privacy: .public)")
+        connectionRetry = Task { @MainActor [weak self, weak webView] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled, let self, let webView else { return }
+            self.connectionRetry = nil
+            self.retryFailedConnection(webView)
+        }
+    }
+
+    /// Loads the address behind the error page again, if the error page is
+    /// still up. Someone may have pressed Reload or gone elsewhere meanwhile.
+    private func retryFailedConnection(_ webView: WKWebView) {
+        guard let url = errorPageRetryURL(for: webView) else { return }
+        webView.load(URLRequest(url: url))
+    }
+
+    /// Tries a page the network refused now, rather than at its next turn.
+    /// Called when the Mac's network comes back or changes.
+    ///
+    /// Also a page with no timer waiting. Its try may be under way on the old
+    /// connection, where it can sit for a minute, or it failed for a reason no
+    /// timer retries, such as a certificate a Wi-Fi sign-in page put in the
+    /// way. If someone has started for another address meanwhile, that one is
+    /// what starts over, from before its redirects: a sign-in's one-time
+    /// address works once.
+    static func retryFailedConnectionNow(_ webView: WKWebView) {
+        guard let coordinator = webView.navigationDelegate as? WebViewCoordinator,
+              coordinator.awaitsNetwork, !coordinator.isAuxiliary(webView),
+              let failed = coordinator.errorPageRetryURL else { return }
+        coordinator.connectionRetry?.cancel()
+        coordinator.connectionRetry = nil
+        coordinator.connectionFailures = 0
+        AppLogger.webView.info("\(coordinator.instanceID?.uuidString ?? "?", privacy: .public) tries again on the new network")
+        let underWay = webView.isLoading ? coordinator.requestedPage : nil
+        webView.load(URLRequest(url: underWay ?? failed))
     }
 
     /// Reloads a web view, or loads `fallbackURL` when there is nothing to
@@ -535,8 +670,43 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         let coordinator = webView.navigationDelegate as? WebViewCoordinator
         WebViewPool.endProcessIfStuck(webView, timeout: reloadStuckTimeout, oncePerView: true) { [weak coordinator, weak webView] in
             guard let webView else { return }
-            coordinator?.deliberatelyEnded.insert(ObjectIdentifier(webView))
+            coordinator?.markEndedOnPurpose(webView)
         }
+        endProcessIfStalled(webView)
+    }
+
+    /// The web views with a can-it-draw check running, so pressing Reload
+    /// again and again reads the log once.
+    private static var stallChecksInFlight: Set<ObjectIdentifier> = []
+
+    /// Ends the page's process if the log shows it can no longer draw. A page
+    /// in that state still answers a script, so `endProcessIfStuck` passes it,
+    /// and a plain reload stays in the same process and draws nothing; that is
+    /// how Reload failed on LinkedIn on 2026-12-12. See `RenderStallMonitor`.
+    ///
+    /// The pid is read before the reload and the process ended only if the
+    /// page still runs in it, as in `endProcessIfStuck`.
+    private static func endProcessIfStalled(_ webView: WKWebView) {
+        let key = ObjectIdentifier(webView)
+        guard !stallChecksInFlight.contains(key),
+              let pid = WebViewPool.contentProcessID(of: webView),
+              pid > 0, pid != getpid() else { return }
+        stallChecksInFlight.insert(key)
+        Task { @MainActor [weak webView] in
+            let stalled = await RenderStallMonitor.currentlyStalledPIDs()
+            stallChecksInFlight.remove(key)
+            guard let webView, stalled.contains(pid),
+                  WebViewPool.contentProcessID(of: webView) == pid else { return }
+            AppLogger.webView.warning("Reload found a page that can no longer draw; ending its web content process")
+            (webView.navigationDelegate as? WebViewCoordinator)?.markEndedOnPurpose(webView)
+            kill(pid, SIGKILL)
+        }
+    }
+
+    /// Marks a web view whose process Chorus is about to end on purpose, so
+    /// its next termination is not counted as a crash.
+    func markEndedOnPurpose(_ webView: WKWebView) {
+        deliberatelyEnded.insert(ObjectIdentifier(webView))
     }
 
     /// The address a web view is showing, for coming back to it later: the
@@ -594,7 +764,7 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
                 .replacingOccurrences(of: "\u{2028}", with: "\\u2028")
                 .replacingOccurrences(of: "\u{2029}", with: "\\u2029")
             retryBlock = """
-                <button id="chorus-retry">Try Again</button>
+                <button id="chorus-retry">\(escapeHTML(String(localized: "Try Again", bundle: .module)))</button>
                 <script>
                     var target = "\(escaped)";
                     document.getElementById('chorus-retry')
@@ -1140,7 +1310,7 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         AppLogger.webView.info("JS alert panel")
         let alert = NSAlert()
         alert.messageText = message
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: String(localized: "OK", bundle: .module))
         let session = JSDialogSession(cancelValue: (), completionHandler)
         present(alert, over: webView, session: session) { _ in () }
     }
@@ -1158,8 +1328,8 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         AppLogger.webView.info("JS confirm panel")
         let alert = NSAlert()
         alert.messageText = message
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "OK", bundle: .module))
+        alert.addButton(withTitle: String(localized: "Cancel", bundle: .module))
         let session = JSDialogSession(cancelValue: false, completionHandler)
         present(alert, over: webView, session: session) { $0 == .alertFirstButtonReturn }
     }
@@ -1178,8 +1348,8 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         AppLogger.webView.info("JS text-input panel")
         let alert = NSAlert()
         alert.messageText = prompt
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "OK", bundle: .module))
+        alert.addButton(withTitle: String(localized: "Cancel", bundle: .module))
 
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
         field.stringValue = defaultText ?? ""
@@ -1312,7 +1482,7 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         for download in activeDownloads {
             download.cancel(nil)
             if let itemID = downloadItemIDs[ObjectIdentifier(download)] {
-                downloadCenter?.fail(itemID, message: "The page stopped responding")
+                downloadCenter?.fail(itemID, message: String(localized: "The page stopped responding", bundle: .module))
             }
         }
         activeDownloads.removeAll()
@@ -1392,7 +1562,7 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
     nonisolated static func downloadFailureMessage(_ error: Error) -> String {
         let nsError = error as NSError
         if nsError.domain == NSURLErrorDomain { return nsError.localizedDescription }
-        return "The download stopped before it finished."
+        return String(localized: "The download stopped before it finished.", bundle: .module)
     }
 
     /// Reduces a server-suggested filename to a safe single path component:

@@ -20,10 +20,10 @@ struct WebNavButtons: View {
 
     private var buttons: some View {
         HStack(spacing: ChorusNav.spacing) {
-            navButton("chevron.left", label: "Back", enabled: webViewState.canGoBack) {
+            navButton("chevron.left", label: String(localized: "Back"), enabled: webViewState.canGoBack) {
                 webViewState.webView?.goBack()
             }
-            navButton("chevron.right", label: "Forward", enabled: webViewState.canGoForward) {
+            navButton("chevron.right", label: String(localized: "Forward"), enabled: webViewState.canGoForward) {
                 webViewState.webView?.goForward()
             }
 
@@ -45,7 +45,7 @@ struct WebNavButtons: View {
             .accessibilityLabel(webViewState.isLoading ? "Stop loading" : "Reload page")
 
             if let homeURL {
-                navButton("house", label: "Home", enabled: webViewState.webView != nil) {
+                navButton("house", label: String(localized: "Home"), enabled: webViewState.webView != nil) {
                     appState.goHome(homeURL)
                 }
             }

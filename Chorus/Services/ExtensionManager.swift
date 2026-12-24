@@ -125,6 +125,18 @@ final class ExtensionManager {
 
     var enabledIDs: [UUID] { records.filter(\.isEnabled).map(\.id) }
 
+    /// The one name Settings shows for an extension: the running copy's own,
+    /// which can follow the Mac's language, or else the name saved when it
+    /// was added. The row, its More menu, the Remove question and the Update
+    /// sheet all use it, so they never disagree.
+    func displayName(of record: WebExtensionRecord) -> String {
+        if #available(macOS 15.4, *), let host, host.loadedIDs.contains(record.id),
+           let name = host.details(for: record.id)?.name, !name.isEmpty {
+            return name
+        }
+        return record.name
+    }
+
     /// True while a start (trial or load) for `id` is running, or while its
     /// new version runs from a staged folder the list did not save. The
     /// update check never restages such a record.
@@ -196,10 +208,12 @@ final class ExtensionManager {
         // trial used up the cancellation, so stop rather than load the old one.
         guard let current = record(id), current.isEnabled else { return }
         do {
-            try await host.load(current, library: library)
+            let started = try await host.load(current, library: library)
             failures = failures.filter { $0.key != id }
-            // Turned off or removed while it loaded.
-            if record(id)?.isEnabled != true {
+            // Turned off or removed while it loaded. Only what this call
+            // started: `remove` may be running the extension now, with no
+            // access, to reach its data.
+            if started, record(id)?.isEnabled != true {
                 host.unload(id)
             }
         } catch {
@@ -437,7 +451,7 @@ final class ExtensionManager {
 
     static func describe(_ error: Error) -> String {
         let text = error.localizedDescription
-        return text.isEmpty ? "Chorus couldn't start this extension." : text
+        return text.isEmpty ? String(localized: "Chorus couldn't start this extension.") : text
     }
 
     enum ExtensionError: LocalizedError, Equatable {
@@ -447,8 +461,8 @@ final class ExtensionManager {
 
         var errorDescription: String? {
             switch self {
-            case .unsupported: return "Extensions need macOS 15.4 or later."
-            case .listNotSaved(let name): return "Chorus couldn't save its list of extensions, so it didn't add \(name)."
+            case .unsupported: return String(localized: "Extensions need macOS 15.4 or later.")
+            case .listNotSaved(let name): return String(localized: "Chorus couldn't save its list of extensions, so it didn't add \(name).")
             }
         }
     }

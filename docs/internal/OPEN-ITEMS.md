@@ -1,5 +1,67 @@
 # Open items
 
+## Released: 1.5.42 on 2026-12-24, Traditional Chinese
+
+Build 55, tag `v1.5.42` on `d4d0578`. DMG 14,211,153 bytes, sha256 `e62f6e10…c57f`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Built with `hdiutil`. Appcast `fc6a10d`, served by both feeds. Cask `f0c58e4` here, `6e93ec4` in the tap; `brew style`, `livecheck` and `audit` all passed. No What's New sheet, no schema change, no engine API change. CI on the release commit green on 15 and 26 (run 51524831889).
+
+- PR #70 (`72f3568`): the app and the engine in Traditional Chinese. Nico read the Chinese and approved it on 2026-12-24.
+- `docs/announcement.json`: `maxVersion` 1.5.42, in the release commit, served live.
+- A qa-reviewer pass on the release diff found nothing that blocks. Checked because of it: the exported app and its engine bundle both hold `zh-Hant.lproj`; a Mac set to Simplified Chinese still gets English (`Bundle.preferredLocalizations`, macOS 27.3); setting Chinese for Chorus alone also changes what pages report (`navigator.languages` went from `en-CA` to `zh-TW`), so some sites switch too. The CHANGELOG had said each site keeps its language; it now says some will switch.
+
+### Still open from 1.5.42
+
+- CI's Release check looks for four engine files and no `zh-Hant.lproj`. Add both folders (the app's and the engine bundle's) to that step in `test.yml`.
+- `WebExtensionTabs.swift:97` and `:134` put an English fragment ("closing a service from an extension") into a translated sentence. The error goes to the extension, so a user rarely sees it.
+- `LocalizationTests` does not pin that `zh-Hans` gets English.
+
+### New issues on GitHub, not looked into (2026-12-24)
+
+- #69: Slack shows no badge in the rail until you open the service (two reporters; Teams and Gmail work for one of them).
+- #73: deep links to a service, to open one from Raycast. Plus already handles `chorus://` links on `feat/chorus-plus`, so a link to a service must not clash with `chorus://activate`.
+
+## Released: 1.5.41 on 2026-12-19, three questions fixed
+
+Build 54, tag `v1.5.41` on `932be50`. DMG 14,132,033 bytes, sha256 `ad5b7e11…3e00`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Built with `hdiutil`. Appcast `3aa1ed2`, served by both feeds. Cask `3d17658` here, `7945af1` in the tap; `brew style`, `livecheck` and `audit` all passed. No What's New sheet, no schema change, no engine API change. Nico decided on 2026-12-19 to release #71 and #68 without Plus or Chinese.
+
+- PR #71 (`72f3ddd`): the delete-space question shows a sheet when it has more than three choices, since macOS drops the rest of a confirmation dialog's buttons. Delete Services Too is red in the sheet (Nico, 2026-12-19), below the moves, with Cancel last. Red text on the bordered button; the words stay the main signal. Seen in light and dark from a temporary test that drew the sheet off screen. Not seen with Increase Contrast: an `NSAppearance` named for high contrast cannot be set on one window, and turning the Mac's own setting on would change Nico's screen. SwiftUI's red is the system red, which macOS darkens under Increase Contrast. Measured contrast of the red text on the button: about 2.8:1 in light, 3.4:1 in dark, the same red Apple's own alerts use.
+- PR #68 (`0925042`): Show Chorus Window in the Dock menu.
+- PR #72 (`a0b921e`): Return removed an extension, since Remove was the first button of its question. Cancel is now the default (Return) and Remove is marked destructive (Nico, 2026-12-19). AppKit gives a button named Cancel the Escape key unless it is added first, and here it is first, so `RemoveExtensionQuestion.ask` catches Escape with a local key monitor while the alert runs. Tests went red on the old alert; a mutant without the monitor went red too. Return end to end is tested through the key equivalent only: AppKit sends key equivalents to an active app, and a test must not take the focus.
+- `docs/announcement.json`: `maxVersion` 1.5.41 and the Invite a Friend text Nico approved on 2026-12-19, in the release commit. Both served live.
+- A qa-reviewer pass on the release diff found no code defect. It asked for CI on the release commit (green on 15 and 26, run 50467371307) and a truer CHANGELOG line (done). Its other notes: the Edit Space sheet with two or more other spaces puts the question's sheet over the editor's, checked by hand only on macOS 27; the share text says "install", while a Mac becomes a founder at its first launch; `testTypedEscapeCancels` puts a real alert on screen during a test run.
+
+### Still open from 1.5.41
+
+- Increase Contrast on the delete-space sheet, by hand.
+- Edit Space > Delete with two or more other spaces on macOS 15 or 26.
+
+## Released: 1.5.40 on 2026-12-12, a message for everyone and pages that cannot draw
+
+Build 53, tag `v1.5.40` on `8a8581e`. DMG 14,068,708 bytes, sha256 `a5773d7e…9f2d`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Built with `hdiutil`, since Nico was at the Mac. Appcast `e0c79e3`, served by both feeds. Cask `418ec05` here, `b61279f` in the tap. No What's New sheet and no schema change.
+
+- PR #66 (`55c1b83`): after the GPU process stalls, a page's web content process can keep running scripts but fail every draw. Each failed draw logs `FailedToAcquireBufferSpan` from WebKit's `RemoteGraphicsContextProxy`. The Reload check from PR #58 runs a script, so it passed these pages. `RenderStallMonitor` now reads the app's own log every two minutes and ends a process with at least 3 failures spread over 30 seconds or more in the last 3 minutes. Its pages load again, and the reload does not count toward "This page keeps crashing". Reload reads the same log. Seen on Nico's 1.5.39 on 2026-12-12: LinkedIn Messaging went blank, Reload did nothing, Home brought it back.
+- PR #67 (`6cb10cb`): Chorus reads `docs/announcement.json` from GitHub Pages at each launch except the first. How to send a message and how to take it down: `release/ANNOUNCEMENTS.md`. Checked 2026-12-12 in a Debug build through screenshots of the sheet's area and the share menu: the sheet and its text, Invite a Friend opening the share menu with the GitHub link, Later saving a date three days out, Don't Show Again saving the id. It waited behind the launch Accessibility alert, as it should.
+- `brew style`, `livecheck` and `audit` all failed inside Homebrew's `bundle install`, the Little Snitch case in `DISTRIBUTION.md`. The cask was checked directly instead: `ruby -c` passes, its sha256 matches the DMG downloaded back from the release, and both appcast URLs serve 1.5.40.
+
+### Still open from 1.5.40
+
+- The monitor during a real stall (none came up while testing). To look for one: `/usr/bin/log show --predicate 'composedMessage CONTAINS "FailedToAcquireBufferSpan"' --last 1d`.
+- ~~The share text in Messages, and a Release build reading the live file.~~ Nico checked the Messages draft on 1.5.41 and it looked right (2026-12-24).
+
+## Released: 1.5.39 on 2026-12-09, no spaces needed, the Accessibility prompt and two fixes
+
+Build 52, tag `v1.5.39` on `76743b9`. DMG 14,015,423 bytes, sha256 `8fbaaee7…466c`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Appcast `83067b9`, served by both feeds. Cask `ed776ef` here, `4273a28` in the tap; `brew style`, `livecheck` and `audit --online` clean. CI green on macOS 15 and 26 on the release commit. No schema change, so no real-store migration check. What's New shows "No spaces needed".
+
+- PR #65, no spaces (`feat/no-spaces`): the last space can go; with none, the rail is the global services and Add Service adds to them. Deleting a space whose services are in no other space asks: Move to Global, Move to another space, or Delete Services Too (`SpaceDeletionDialog`, `SpaceDeletion`). Launch now counts spaces plus global services before calling a store empty (an orphan, in no space and not global, does not count), and `chorus.emptiedOnPurpose` marks a store the user's own deletes emptied: the launch restore and the restore offer both leave it alone. The mark counts only when the read-only probe read the store as empty before the open, and goes once the store holds data. A /code-review found three bugs (global selection lost on delete, globals not preloaded with no space, the mark outliving data) and four small ones; all fixed in `134b112`. Nico's by-hand pass in a Debug build found the restore offer firing on an emptied store (`8375389`).
+- PR #64, Accessibility prompt at launch with the drag-in helper. PR #63, docked Mac app height on a shorter display. Both checked by hand by Nico before release.
+- PR #62, offline-launch retry. Only the loopback tests; never tried with Wi-Fi really off (below).
+- Gotcha: merging #63 with `--delete-branch` CLOSED the stacked #64 instead of retargeting it. Fix used: push the old base back (`git push origin c637515:refs/heads/fix/docked-app-height`), `gh pr reopen 64`, `gh pr edit 64 --base main`, merge, delete the base again. Next time retarget the stacked PR before deleting its base.
+
+### Still open from 1.5.39
+
+- #62 by hand: launch with Wi-Fi off, turn it on, and see every service load by itself.
+- No spaces: a global chat service posting a notification after a relaunch with no spaces. The Debug services were not signed in.
+- No spaces on the space-strip (hybrid) layout was not looked at separately.
+
 ## Released: 1.5.38 on 2026-12-06, web extensions, the Ferdium features and two fixes
 
 Published 2026-12-06 as `v1.5.38`, build 51, tag commit `fcc35da` (PRs #52, #53, #54, #58, #60). DMG 13,933,303 bytes, sha256 `4757eb93811625b14cc669e522a53989b29a9605d0ad2fbb3ed7b50f6a2b88c1`, app and DMG notarized and stapled, Gatekeeper accepts both. `Chorus.dmg` attached beside it. Appcast `2151595`, both feeds serve 1.5.38. Cask `bff2b27` here, `26db5ff` in the tap; `brew style`, `livecheck` and `audit --online` clean. CI green on 15 and 26 at `fcc35da`.
@@ -518,7 +580,9 @@ Released 2026-10-03 as 1.5.26 (build 39, tag `680e83c`, DMG 9,653,131 bytes, sha
 - Closing the Chorus window hides the app, and it stays hidden until it is clicked again, quitting Chorus included.
 - The app trails a frame or two behind a window drag. It can't join Chorus in full screen, and an app with a minimum size larger than the card hangs over the edge.
 - Setup export and import carry Mac apps (fixed after review; before, export dropped them). Not tried on a Mac without the app, where it shows grey.
-- Debug builds can lose Accessibility trust on rebuild; toggle the entry in System Settings.
+- Debug builds are signed ad-hoc, so macOS ties the Accessibility grant to the build's cdhash and every rebuild loses it. Turning the old entry off and on, or dragging the app in again, re-enables the stale entry and does not help. Run `tccutil reset Accessibility com.nicojan.Chorus.debug`, then grant the new build. To keep the grant across rebuilds, build from the command line with `DEVELOPMENT_TEAM=3CY4DX3K45 CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Development"`; the grant then follows the certificate. Do not put that in `project.yml`: the tests need Debug ad-hoc.
+- Fixed 2026-12-09 in PR #63: dragging Chorus from a taller display to a shorter one left the docked app at its old height. The app's window hung past the bottom of the screen, and Messages refused every new height while it did. `place()` now reads the size back and, if the height is wrong, lifts the window to the top of the screen, sizes it there and moves it back. Checked by hand with Messages, built-in display to the M14.
+- PR #64 (stacked on #63): launch-time Accessibility check for people with a Mac app and no grant, with Don't Ask Again, plus `AccessibilityGuide`, a floating panel beside System Settings with Chorus's icon to drag into the list. Checked by hand 2026-12-09 with the grant reset.
 - In Debug, `debugMockBadges` puts made-up counts on Mac apps too. The first "wrong count" report was this.
 
 ## Open: Instagram drawn in a thin strip at the top of the page

@@ -159,16 +159,6 @@ final class NativeAppBadgeReader {
 
     static var isTrusted: Bool { AXIsProcessTrusted() }
 
-    /// Shows the system's Accessibility prompt. Called only from the alert
-    /// that explains why (`AppState.explainAccessibility`), after a Mac app is
-    /// added; never on its own at launch, or someone who declined would get it
-    /// at every start. The panel has a button for later.
-    static func requestTrust() {
-        guard !isTrusted else { return }
-        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-        _ = AXIsProcessTrustedWithOptions(options)
-    }
-
     func tick() {
         let targets = targetsProvider()
         guard !targets.isEmpty, Self.isTrusted else { return }
@@ -226,6 +216,7 @@ final class NativeAppDocker {
     /// The service area in Cocoa screen coordinates (origin bottom left).
     private var targetRect: CGRect?
     private var placeTask: Task<Void, Never>?
+    private var retryTask: Task<Void, Never>?
     /// True while Chorus's window is minimized, closed or hidden, so the app is
     /// hidden with it and comes back when Chorus does.
     private var isSuspended = false
@@ -327,7 +318,7 @@ final class NativeAppDocker {
     /// Moves and sizes the docked app's window. False if there is nothing to
     /// place yet: no trust, no running app, or no window.
     @discardableResult
-    private func place() -> Bool {
+    private func place(isRetry: Bool = false) -> Bool {
         guard AXIsProcessTrusted(),
               let bundleID = dockedBundleID,
               let rect = targetRect, rect.width > 0, rect.height > 0,
@@ -346,7 +337,40 @@ final class NativeAppDocker {
         AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, position)
         AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, dimensions)
         AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, position)
+        // A window dragged in from a taller screen can hang past the bottom of
+        // this one, and then the app turns down every new height. Lift it to
+        // the top of the screen, where its old height fits, size it there and
+        // put it back.
+        if Self.size(of: window)?.height != size.height,
+           let screen = NSScreen.screens.max(by: {
+               $0.frame.intersection(rect).area < $1.frame.intersection(rect).area
+           }) {
+            var top = CGPoint(x: origin.x, y: primary.frame.maxY - screen.visibleFrame.maxY)
+            if let lifted = AXValueCreate(.cgPoint, &top) {
+                AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, lifted)
+                AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, dimensions)
+                AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, position)
+            }
+        }
+        // If the app still hasn't taken the size, try once more shortly.
+        if !isRetry, retryTask == nil, Self.size(of: window) != size {
+            retryTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(250))
+                guard let self, !Task.isCancelled else { return }
+                self.retryTask = nil
+                _ = self.place(isRetry: true)
+            }
+        }
         return true
+    }
+
+    private static func size(of window: AXUIElement) -> CGSize? {
+        var value: AnyObject?
+        guard AXUIElementCopyAttributeValue(window, kAXSizeAttribute as CFString, &value) == .success,
+              let value, CFGetTypeID(value) == AXValueGetTypeID()
+        else { return nil }
+        var size = CGSize.zero
+        return AXValueGetValue(value as! AXValue, .cgSize, &size) ? size : nil
     }
 
     private static func mainWindow(of pid: pid_t) -> AXUIElement? {
@@ -363,4 +387,8 @@ final class NativeAppDocker {
         else { return nil }
         return (windows as? [AXUIElement])?.first
     }
+}
+
+private extension CGRect {
+    var area: CGFloat { isNull ? 0 : width * height }
 }

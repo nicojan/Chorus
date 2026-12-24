@@ -35,7 +35,7 @@ Write plain, direct, active, concrete prose. No marketing gloss, no AI tells.
 - The project is generated from `project.yml` via XcodeGen. When you change build
   settings (for example a version bump), edit both `project.yml` and the
   `.pbxproj` so a later `xcodegen generate` stays consistent.
-- `xcodegen generate` reproduces the checked-in `.pbxproj` byte for byte, so add a new `.swift` file and run it; commit the regenerated project. To ship a file that is not under `Chorus/`, add a `sources:` entry with `buildPhase: resources`. A target-level `resources:` key is not XcodeGen's, and it ignores it silently. The installed XcodeGen also adds `buildArchitectures = "Automatic"` to `Chorus.xcscheme`; revert that file unless you meant to change the scheme.
+- `xcodegen generate` reproduces the checked-in `.pbxproj` byte for byte, so add a new `.swift` file and run it; commit the regenerated project. To ship a file that is not under `Chorus/`, add a `sources:` entry with `buildPhase: resources`. A target-level `resources:` key is not XcodeGen's, and it ignores it silently. The installed XcodeGen also adds `buildArchitectures = "Automatic"` to `Chorus.xcscheme`; revert that file unless you meant to change the scheme. Run it only from a folder named `Chorus`: it names the package's folder reference after the folder it runs in, so a worktree at `../Chorus-release` writes "Chorus-release" into the project file. Put worktrees at `../wt-<name>/Chorus`.
 - The minimum is macOS 15 and the code needs Xcode 26. Guard a macOS 26 symbol, such as `NSGlassEffectView` or `.glassEffect`, with `#available(macOS 26, *)`. A stored property holds it as a plain `NSView`, since it cannot name a type the deployment target lacks.
 - **Do not run the tests while a Debug Chorus is open.** They start a second copy on the same `Chorus-debug` data. Quit the Debug app first, or use `xcodebuild build-for-testing` and let CI run the suite. A test host can outlive its run. It shows up as a Debug Chorus whose parent is gone, launched with `-NSTreatUnknownArgumentsAsOpen NO`, and the next run then reports TEST FAILED with no failing test. Check with `pgrep -f "Debug/Chorus.app"` before each run and quit any copy you find.
 - **Run CI after every commit on a branch, not only before merging.** CI runs on macOS 15 and 26, and SwiftData acts differently on each (see below). CI starts by itself only on a pull request or a push to main. To run it on a branch with no PR, start it by hand: `gh workflow run test.yml --ref <branch>`.
@@ -167,3 +167,13 @@ When I say I am starting a new session, or ask to wrap up, update the docs first
 
 Skip a file when nothing about it changed, and say which ones you skipped.
 Public-facing text still goes through the humanizer loop above.
+
+## Text the app shows (English and Traditional Chinese)
+
+Every string a user can read needs a Traditional Chinese (`zh-Hant`, Taiwan terms) translation, and CI fails without one.
+
+- SwiftUI literals (`Text("…")`, `Button("…")`) are found by the compiler. Text typed as `String` is not: wrap it in `String(localized: "…")`, or in the engine `String(localized: "…", bundle: .module)`. Nothing catches a `String` you forget to wrap, or words inside an HTML or script literal (the error page's Try Again button), so check each new one.
+- Write whole sentences, one per case. Never build one from "is"/"are", "it"/"them" or a trailing "s". Join names, facts and sentences with `LocalizedText`.
+- After adding or changing text, build with `-derivedDataPath build/l10n`, run `python3 scripts/localization.py sync build/l10n`, translate the new entries, then run it again with `check`.
+- The app's strings are in `Chorus/Resources/Localizable.xcstrings`, the service list's in `ServiceCatalog.xcstrings`, and the engine's in `Resources/<language>.lproj/Localizable.strings` (the `en` file is written by the script).
+- Do not translate text that code compares: catalog categories, `rawValue`s, log text, or the "Personal" and "Work" names that `StoreInventory` uses to tell a fresh store from a real one.

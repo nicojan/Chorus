@@ -399,8 +399,8 @@ struct NotificationSettingsView: View {
     /// several space headers; every row binds to the same model object, so
     /// their toggles stay in sync.
     private func headerTitle(_ group: NotificationGrouping.Group) -> String {
-        if group.isGlobal { return "🌐  Global" }
-        guard let space = group.space else { return "Ungrouped" }
+        if group.isGlobal { return String(localized: "🌐  Global") }
+        guard let space = group.space else { return String(localized: "Ungrouped") }
         return "\(space.emoji)  \(space.name)"
     }
 
@@ -792,7 +792,7 @@ enum AppVersion {
     static func string(from info: [String: Any]?) -> String {
         let short = info?["CFBundleShortVersionString"] as? String ?? "—"
         let build = info?["CFBundleVersion"] as? String ?? "—"
-        return "Version \(short) (\(build))"
+        return String(localized: "Version \(short) (\(build))")
     }
 
     static var current: String {

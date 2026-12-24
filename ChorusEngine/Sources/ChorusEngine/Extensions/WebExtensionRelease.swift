@@ -78,27 +78,27 @@ public enum WebExtensionSourceError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .invalidSource:
-            return "This catalog entry has a bad source address."
+            return String(localized: "This catalog entry has a bad source address.", bundle: .module)
         case .rateLimited:
-            return "The publisher's server asked Chorus to wait. Chorus will try again later."
+            return String(localized: "The publisher's server asked Chorus to wait. Chorus will try again later.", bundle: .module)
         case .badResponse(404):
-            return "The publisher's server can't find this extension. It may have moved."
+            return String(localized: "The publisher's server can't find this extension. It may have moved.", bundle: .module)
         case .badResponse(let status):
-            return "The publisher's server answered with error \(status)."
+            return String(localized: "The publisher's server answered with error \(status).", bundle: .module)
         case .unreadableResponse:
-            return "Chorus couldn't read the publisher's answer."
+            return String(localized: "Chorus couldn't read the publisher's answer.", bundle: .module)
         case .noRelease:
-            return "The publisher has no release of this extension that Chorus can use."
+            return String(localized: "The publisher has no release of this extension that Chorus can use.", bundle: .module)
         case .noChecksum:
-            return "The publisher gave no checksum for this release, so Chorus can't check the download."
+            return String(localized: "The publisher gave no checksum for this release, so Chorus can't check the download.", bundle: .module)
         case .untrustedDownload:
-            return "Chorus didn't fetch the download: it is not on the publisher's own site."
+            return String(localized: "Chorus didn't fetch the download: it is not on the publisher's own site.", bundle: .module)
         case .tooLarge:
-            return "The download is larger than any extension Chorus expects, so Chorus stopped."
+            return String(localized: "The download is larger than any extension Chorus expects, so Chorus stopped.", bundle: .module)
         case .checksumMismatch:
-            return "The download doesn't match the publisher's checksum, so Chorus didn't install it."
+            return String(localized: "The download doesn't match the publisher's checksum, so Chorus didn't install it.", bundle: .module)
         case .versionMismatch:
-            return "The download's version differs from the release it came from. Chorus didn't install it."
+            return String(localized: "The download's version differs from the release it came from. Chorus didn't install it.", bundle: .module)
         }
     }
 }

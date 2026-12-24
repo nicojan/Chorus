@@ -78,9 +78,9 @@ struct ExtensionConfirmSheet: View {
     /// from; otherwise the manifest's version.
     private var versionLine: String? {
         if let pick = pending.catalog {
-            return "Version \(pick.version) \u{00B7} \(pick.entry.publisherLine)"
+            return String(localized: "Version \(pick.version)") + " \u{00B7} " + pick.entry.publisherLine
         }
-        return summary.version.map { "Version \($0)" }
+        return summary.version.map { String(localized: "Version \($0)") }
     }
 
     var body: some View {
@@ -116,7 +116,7 @@ struct ExtensionConfirmSheet: View {
                 }
             }
 
-            if let gap = pending.catalog?.entry.knownGaps {
+            if let gap = pending.catalog?.entry.localizedKnownGaps {
                 Label(gap, systemImage: "info.circle")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -132,7 +132,7 @@ struct ExtensionConfirmSheet: View {
             }
 
             if !summary.problems.isEmpty {
-                DisclosureGroup("WebKit reported \(summary.problems.count) problem\(summary.problems.count == 1 ? "" : "s")") {
+                DisclosureGroup(summary.problems.count == 1 ? "WebKit reported 1 problem" : "WebKit reported \(summary.problems.count) problems") {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(summary.problems, id: \.self) { Text($0).font(.caption) }
                     }

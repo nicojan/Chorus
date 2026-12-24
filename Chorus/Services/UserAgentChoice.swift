@@ -15,9 +15,9 @@ enum UserAgentChoice: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .standard: return "Default Safari"
-        case .mobile: return "iPhone (mobile layout)"
-        case .custom: return "Custom"
+        case .standard: return String(localized: "Default Safari")
+        case .mobile: return String(localized: "iPhone (mobile layout)")
+        case .custom: return String(localized: "Custom")
         }
     }
 

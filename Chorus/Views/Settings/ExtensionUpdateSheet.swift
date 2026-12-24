@@ -41,7 +41,7 @@ struct ExtensionUpdateSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 icon(for: record)
-                Text("Update \(record.name) to version \(update.version)?").font(.headline)
+                Text("Update \(manager.displayName(of: record)) to version \(update.version)?").font(.headline)
             }
             asks(update)
             Text("Chorus installs it the next time it starts.")
@@ -90,7 +90,7 @@ struct ExtensionUpdateSheet: View {
         let lines = (site.map { [$0] } ?? []) + WebExtensionPermissionText.lines(forPermissions: newPermissions)
         let quiet = newPermissions.filter { WebExtensionPermissionText.lines(forPermissions: [$0]).isEmpty }
         let unlisted = quiet + (site == nil ? newMatchPatterns : [])
-        let caption = unlisted.isEmpty ? nil : "It also asks for: \(unlisted.joined(separator: ", "))."
+        let caption = unlisted.isEmpty ? nil : String(localized: "It also asks for: \(LocalizedText.series(unlisted)).")
         return Asks(lines: lines, caption: caption)
     }
 
@@ -113,12 +113,12 @@ struct ExtensionUpdateSheet: View {
     /// this update still waits for an OK, meaning the save failed; a folder
     /// restaged or gone meanwhile closes quietly.
     private func answer(_ save: () -> Bool) {
-        let name = waiting?.record.name ?? ""
+        let name = waiting.map { manager.displayName(of: $0.record) } ?? ""
         let saved = save()
         let saveFailed = !saved && waiting != nil
         onClose()
         if saveFailed {
-            onError("Chorus couldn't update \(name)", "Chorus couldn't save its list of extensions, so nothing changed.")
+            onError(String(localized: "Chorus couldn't update \(name)"), String(localized: "Chorus couldn't save its list of extensions, so nothing changed."))
         }
     }
 

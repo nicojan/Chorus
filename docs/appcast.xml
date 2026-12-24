@@ -3,6 +3,83 @@
     <channel>
         <title>Chorus</title>
         <item>
+            <title>1.5.42</title>
+            <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.42</link>
+            <pubDate>Thu, 24 Dec 2026 14:42:04 +0800</pubDate>
+            <sparkle:version>55</sparkle:version>
+            <sparkle:shortVersionString>1.5.42</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<p>Chorus 1.5.42 adds Traditional Chinese (繁體中文).</p>
+<h3>New</h3>
+<ul>
+<li>You can now use Chorus in Traditional Chinese: menus, settings, alerts, tips and the service list. It follows your Mac's language. To set it for Chorus alone, open System Settings &gt; General &gt; Language &amp; Region and add Chorus under Applications. Each site inside Chorus still picks its own language, and some will switch to Chinese along with Chorus.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/nicojan/Chorus/releases/download/v1.5.42/Chorus-1.5.42.dmg" length="14211153" type="application/octet-stream" sparkle:edSignature="U3W4sBmJq1YOl90eTbCodJWGzcz3XQhDLV2Zi+RrC/BOGpwKIqYiJK+POlOYMBibzJ0DZJ1PBjeVphjVrl2XCA=="/>
+        </item>
+        <item>
+            <title>1.5.41</title>
+            <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.41</link>
+            <pubDate>Sat, 19 Dec 2026 17:01:34 +0800</pubDate>
+            <sparkle:version>54</sparkle:version>
+            <sparkle:shortVersionString>1.5.41</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<p>Chorus 1.5.41 brings back the missing buttons when you delete a space, adds a way to open a closed window from the Dock, and stops Return from removing an extension.</p>
+<h3>Fixed</h3>
+<ul>
+<li>If you had two or more other spaces, the question Chorus asks before it deletes a space left out some of its buttons, among them Delete Services Too and Cancel. macOS shows only the first few buttons of such a question and drops the rest. Chorus now shows every choice, with Delete Services Too in red.</li>
+<li>Once you closed the Chorus window with Command-W, the Dock offered no way to open it again: Show All Windows lists only windows that are open. The Dock menu now has Show Chorus Window. A click on the Dock icon also brings the window back, as before.</li>
+<li>Pressing Return when Chorus asked whether to remove an extension removed it, with its settings and everything it stored. Cancel is now the default button, so Return keeps the extension.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/nicojan/Chorus/releases/download/v1.5.41/Chorus-1.5.41.dmg" length="14132033" type="application/octet-stream" sparkle:edSignature="8wHrBpvHHkX1M8W2OnH87l+eDQRbYoVL2zfgvXSrq8r2EG77finG5wKhKcbd/Az89bPPxQIul6Zg0p5TIhIXDw=="/>
+        </item>
+        <item>
+            <title>1.5.40</title>
+            <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.40</link>
+            <pubDate>Sat, 12 Dec 2026 18:41:07 +0800</pubDate>
+            <sparkle:version>53</sparkle:version>
+            <sparkle:shortVersionString>1.5.40</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<p>Chorus 1.5.40 brings back pages that went blank and would not reload, and lets the developer send a short message to everyone who uses Chorus.</p>
+<h3>New</h3>
+<ul>
+<li>Chorus can show a short message from its developer when it opens, for news everyone using Chorus should hear. Later brings it back in three days, and Don't Show Again turns that message off. Chorus asks GitHub for it at each launch, with no cookies, and names no build or macOS version. GitHub sees your IP address, as it does for any request.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>A service could go blank and stay that way: you saw its scroll bars and nothing else. This happened when the part of macOS that draws web pages stalled. Reload did nothing, and only Home or quitting Chorus brought the page back. Chorus now finds a page that can no longer draw within a few minutes, even one you are not looking at, and loads it again. Reload checks for it too, and loads the page again in a few seconds.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/nicojan/Chorus/releases/download/v1.5.40/Chorus-1.5.40.dmg" length="14068708" type="application/octet-stream" sparkle:edSignature="IVKee3LfSwhS8OiLGCVHtq7Tw3jOD5lXaI0fbUXffsrioTO+w71viUGtnEZOXaMOl4SlYTr+zMJtpkmBPqjBCg=="/>
+        </item>
+        <item>
+            <title>1.5.39</title>
+            <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.39</link>
+            <pubDate>Wed, 09 Dec 2026 23:53:27 +0800</pubDate>
+            <sparkle:version>52</sparkle:version>
+            <sparkle:shortVersionString>1.5.39</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<p>Chorus 1.5.39 lets you do without spaces, and asks where a deleted space's services should go. It also asks for Accessibility at launch when a Mac app needs it, and pages that could not connect at startup now try again by themselves.</p>
+<h3>New</h3>
+<ul>
+<li>You can delete your last space. With no spaces, the rail shows your global services, and Add Service adds to them.</li>
+<li>When you delete a space, Chorus asks what to do with the services that are in no other space: move them to Global, move them to another space, or delete them with it. Moved services keep their sign-ins and their order.</li>
+<li>If a Mac app in Chorus still needs Accessibility, Chorus asks for it at launch. Continue opens System Settings at Accessibility with Chorus's icon beside the window: drag it into the list and turn it on.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>When Chorus started before your Mac's network was ready, as it often does at login or after waking, every service showed "Unable to connect" until you reloaded it. A page that could not connect now tries again by itself, and every such page tries at once when the network comes back.</li>
+<li>A Mac app shown in Chorus kept its old height when you dragged the Chorus window to a shorter display. Chorus now makes it fit.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/nicojan/Chorus/releases/download/v1.5.39/Chorus-1.5.39.dmg" length="14015423" type="application/octet-stream" sparkle:edSignature="typVd4AspqGtnrXOEyqoSOFMcEdYXZ35xtsO/FhoTC6BEoxSZpuJlnDdHkTUTI/V2/JefcftlNYh9odmtTf5AQ=="/>
+        </item>
+        <item>
             <title>1.5.38</title>
             <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.38</link>
             <pubDate>Sun, 06 Dec 2026 11:56:34 +0800</pubDate>

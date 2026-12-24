@@ -16,11 +16,16 @@ import SwiftData
 /// them, per service, in Edit Service.
 enum ServiceAdding {
     struct Destination: Equatable {
-        let spaceID: UUID
+        /// Nil when there is no space at all: the service is then global.
+        let spaceID: UUID?
         /// Shown in every space rather than in `spaceID`.
         var global: Bool = false
         /// Its own sign-in rather than the shared one.
         var separate: Bool = false
+
+        /// The space it goes in, or nil when it goes in the global group,
+        /// by choice or because no space exists.
+        var space: UUID? { global ? nil : spaceID }
     }
 
     /// The store the global services added from now on share.
@@ -32,7 +37,7 @@ enum ServiceAdding {
     /// The store a new service starts on.
     static func store(for destination: Destination) -> UUID {
         if destination.separate { return UUID() }
-        return destination.global ? globalStore : sharedStore(forSpace: destination.spaceID)
+        return destination.space.map(sharedStore(forSpace:)) ?? globalStore
     }
 
     /// The site a service is, for spotting a second copy: its catalog entry
@@ -90,16 +95,15 @@ enum ServiceAdding {
     /// set its store; this does not save.
     @MainActor
     static func place(_ service: ServiceInstance, at destination: Destination, context: ModelContext) -> Bool {
-        if destination.global {
+        guard let spaceID = destination.space else {
             RailEdits.appendGlobal(service, context: context)
             return true
         }
-        let spaceID = destination.spaceID
         guard let space = try? context.fetch(FetchDescriptor<Space>(
             predicate: #Predicate { $0.id == spaceID }
         )).first else { return false }
         let link = SpaceServiceLink(
-            sortOrder: RailEdits.nextOrder(in: .space(destination.spaceID), context: context),
+            sortOrder: RailEdits.nextOrder(in: .space(spaceID), context: context),
             space: space,
             service: service
         )

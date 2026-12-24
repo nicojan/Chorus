@@ -222,6 +222,8 @@ Test the build at the repo root, not the one in the Dock. The Dock opens `/Appli
    curl -s https://nicojan.github.io/Chorus/appcast.xml | grep -m1 "<title>1\."
    ```
 
+   A run can also fire and fail. On 1.5.39 the deploy step failed twice with "No artifacts named github-pages were found", though the upload step before it had passed. Re-running the run (`gh run rerun <id>`) published it.
+
    Installed apps pick up the update on their next scheduled check (or via
    Check for Updates…).
 

@@ -19,7 +19,9 @@ struct CatalogGridView: View {
         return catalog.entries.filter {
             $0.name.lowercased().contains(query) ||
             $0.category.lowercased().contains(query) ||
-            $0.description.lowercased().contains(query)
+            $0.description.lowercased().contains(query) ||
+            $0.localizedCategory.lowercased().contains(query) ||
+            $0.localizedDescription.lowercased().contains(query)
         }
     }
 
@@ -33,7 +35,7 @@ struct CatalogGridView: View {
             LazyVStack(alignment: .leading, spacing: 20) {
                 ForEach(groupedEntries, id: \.0) { category, entries in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(category)
+                        Text(ServiceCatalogEntry.localized(category))
                             .font(.subheadline)
                             .fontWeight(.semibold)
                             .foregroundStyle(.secondary)
@@ -92,7 +94,7 @@ private struct CatalogEntryButton: View {
         }
         .buttonStyle(.plain)
         .onHover { isHovering = $0 }
-        .help(entry.description)
+        .help(entry.localizedDescription)
         .accessibilityLabel("Add \(entry.name)")
         .task {
             // Fetch the bytes, not the image. NSImage is not Sendable in the
