@@ -54,6 +54,10 @@ final class ExtensionManager {
     /// not save. Restaging would delete the folder the running version uses.
     /// Memory only: the next launch tries the update again.
     @ObservationIgnored private var unsavedTrials: Set<UUID> = []
+    /// Extensions the launch's pages still wait for, and what lets them load;
+    /// see `startEnabled`.
+    @ObservationIgnored private var holdingPages: Set<UUID> = []
+    @ObservationIgnored private var letPagesLoad: (@MainActor () -> Void)?
 
     private struct Grants {
         let permissions: [String]
@@ -143,7 +147,20 @@ final class ExtensionManager {
     /// not push the others past WebKit's 5 s startup window. Update trials
     /// still run one at a time. The host's wait for a failed worker to be
     /// released holds even if the task running this is cancelled.
-    func startEnabled() async {
+    ///
+    /// `pagesMayLoad` is called once, when every extension has started or
+    /// failed, or is only waiting out that release. An update that will not
+    /// start then costs its own extension 12 s and not every service page,
+    /// which sat blank as long. The old version reaches the pages already
+    /// open when it starts; on macOS 15 and 26 a page may need a reload if
+    /// its first message to the extension came before that.
+    func startEnabled(pagesMayLoad: @escaping @MainActor () -> Void = {}) async {
+        // An earlier call's pages must not be forgotten.
+        releasePages(for: holdingPages)
+        holdingPages = Set(enabledIDs)
+        letPagesLoad = pagesMayLoad
+        // Whatever ended the starts, or kept them from beginning.
+        defer { releasePages(for: holdingPages) }
         // App-hosted tests build an AppState; they must not run the
         // developer's own extensions.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil || isTestLibrary else { return }
@@ -166,6 +183,15 @@ final class ExtensionManager {
         AppLogger.extensions.info("Started \(ids.count) extensions in \(elapsed, privacy: .public); \(notRunning) not running")
     }
 
+    /// Marks `ids` as no longer holding the launch's pages back, and lets the
+    /// pages load once none does.
+    private func releasePages(for ids: Set<UUID>) {
+        holdingPages = holdingPages.subtracting(ids)
+        guard holdingPages.isEmpty, let pages = letPagesLoad else { return }
+        letPagesLoad = nil
+        pages()
+    }
+
     /// `runStart(id)` as a main-actor closure, for the launch's task group.
     private func startOperation(_ id: UUID) -> @MainActor @Sendable () async -> Void {
         { await self.runStart(id) }
@@ -185,7 +211,10 @@ final class ExtensionManager {
     /// when one is ready. Ends the start `beginStart` counted.
     private func runStart(_ id: UUID, isNewlyAdded: Bool = false) async {
         // Before the availability guard, so the count balances on any OS.
-        defer { endStart(id) }
+        defer {
+            endStart(id)
+            releasePages(for: [id])
+        }
         // A start that owns this id's trial will load it.
         guard #available(macOS 15.4, *), let host,
               record(id)?.isEnabled == true, !trialPending.contains(id) else { return }
@@ -195,6 +224,7 @@ final class ExtensionManager {
         // this load does nothing. Turned off or removed during the trial: the
         // trial used up the cancellation, so stop rather than load the old one.
         guard let current = record(id), current.isEnabled else { return }
+        if host.isWaitingForWorkerRelease(id) { releasePages(for: [id]) }
         do {
             try await host.load(current, library: library, isNewlyAdded: isNewlyAdded)
             failures = failures.filter { $0.key != id }

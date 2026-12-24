@@ -112,7 +112,14 @@ final class ExtensionLaunchTests: XCTestCase {
         let host = try XCTUnwrap(manager.host)
 
         let began = ContinuousClock.now
-        let starting = Task { @MainActor in await manager.startEnabled() }
+        var pagesAfter: [Duration] = []
+        var ranWhenPagesLoaded: [Bool] = []
+        let starting = Task { @MainActor in
+            await manager.startEnabled {
+                pagesAfter.append(ContinuousClock.now - began)
+                ranWhenPagesLoaded = [b.id, c.id].map(manager.isRunning)
+            }
+        }
         var othersRanAfter: Duration?
         var aSeenBusy = false
         var aWentIdle = false
@@ -131,6 +138,9 @@ final class ExtensionLaunchTests: XCTestCase {
         XCTAssertTrue(aBack, "A's old version never ran")
         // Well under A's 12 s wait, with room for a slow runner.
         XCTAssertLessThan(try XCTUnwrap(othersRanAfter, "B and C never ran"), .seconds(8), "B and C waited for A")
+        XCTAssertEqual(pagesAfter.count, 1, "the pages are let go once")
+        XCTAssertLessThan(try XCTUnwrap(pagesAfter.first), .seconds(8), "every service page sat blank for A's wait")
+        XCTAssertEqual(ranWhenPagesLoaded, [true, true], "the pages waited for the extensions that could start")
         XCTAssertTrue(aSeenBusy)
         XCTAssertFalse(aWentIdle, "A stayed busy until it ran again")
         XCTAssertEqual(saved(a.id)?.skippedVersion, "2.0")

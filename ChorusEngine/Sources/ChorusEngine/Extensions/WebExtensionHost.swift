@@ -451,6 +451,12 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         }?.localizedDescription
     }
 
+    /// Whether a load of `id` now would first wait for WebKit to let go of a
+    /// failed background, for up to 12 s.
+    public func isWaitingForWorkerRelease(_ id: UUID) -> Bool {
+        failedWorkerReleases[id].map { $0 > .now } ?? false
+    }
+
     /// Waits until WebKit has let go of the worker of an earlier context of
     /// `id` whose background failed; see `failedWorkerReleaseDelay`. Without
     /// this, the old version loaded right after a rollback ran with no
