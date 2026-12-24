@@ -28,9 +28,11 @@
 		230144499E6BE9FD41C03338 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7458024AA17BF508D4807018 /* ContentView.swift */; };
 		27E1865FA1BB65766DBDB808 /* WhatsNew.swift in Sources */ = {isa = PBXBuildFile; fileRef = 464C332182D96B75A17F363C /* WhatsNew.swift */; };
 		27F748301E07C3A6B2509AF0 /* ServiceHealthDot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 777CAB3291B475814A876834 /* ServiceHealthDot.swift */; };
+		2B1724BF9CCB63FB8B7E2E2A /* PageIconFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F27F7E11694D21F10D1B62 /* PageIconFetcher.swift */; };
 		2D9A102388157D9B3C660F70 /* ServiceCatalogEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3506A7D95472D8F3E822A39 /* ServiceCatalogEntry.swift */; };
 		2DC3D62F3B04AC2E5562FD53 /* RemoveExtensionQuestionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EF2976D44710831E7BF0ECF /* RemoveExtensionQuestionTests.swift */; };
 		2F451ACA439BF45BF2F58CE5 /* ConnectionRetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1647769589E8EC1C38A70D30 /* ConnectionRetryTests.swift */; };
+		2F75439BAD63C8A85B3E206D /* PageIconTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C74D098236028081123C5295 /* PageIconTests.swift */; };
 		3047D7319F96D9895287FB49 /* CountPulseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A57E5D591EBF1C07CB81460D /* CountPulseTests.swift */; };
 		30F2487A1BC701C49D19A237 /* GroupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF1B76F1DCF6AD0DC9CD9FEB /* GroupTests.swift */; };
 		31DE59572FF52C55FF5D1170 /* SpinningArcTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A18DC8BE4A80CCF628333913 /* SpinningArcTests.swift */; };
@@ -269,7 +271,9 @@
 		B71EE82DCC8428040B3FCA57 /* AddServicePlacementPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddServicePlacementPage.swift; sourceTree = "<group>"; };
 		B83288702B2872FF2E575430 /* ExtensionsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionsSettingsView.swift; sourceTree = "<group>"; };
 		C64F12C73B467B3DD2E697E7 /* ServiceCatalog.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = ServiceCatalog.xcstrings; sourceTree = "<group>"; };
+		C74D098236028081123C5295 /* PageIconTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageIconTests.swift; sourceTree = "<group>"; };
 		C92757B3F5ED5AA8A5F30A4F /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		C9F27F7E11694D21F10D1B62 /* PageIconFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageIconFetcher.swift; sourceTree = "<group>"; };
 		CA55A0E026084DC20071FBCE /* QuickSwitcherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickSwitcherView.swift; sourceTree = "<group>"; };
 		CA77C4C73BEB532F6AC1C339 /* AppRelauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRelauncher.swift; sourceTree = "<group>"; };
 		D01CC2330887CF5293843BF3 /* IconThumbnail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconThumbnail.swift; sourceTree = "<group>"; };
@@ -374,6 +378,7 @@
 				06F91EDD3C2858890FA0B343 /* NativeAppSupport.swift */,
 				3BEC6FCF1B60E1B9CD89A3A2 /* NotificationManager.swift */,
 				A81455BBBD65D1115E9A8DA3 /* OutsideLinkDefault.swift */,
+				C9F27F7E11694D21F10D1B62 /* PageIconFetcher.swift */,
 				3E445F3C06431DE77892E682 /* RailEdits.swift */,
 				EC87946B5AEAD323DA191E29 /* ServiceAdding.swift */,
 				E30F23AFD0B5D81AF103BF37 /* ServiceCatalog.swift */,
@@ -618,6 +623,7 @@
 				4878D7EAAB3DCB48557A9984 /* GlobalPlacementTests.swift */,
 				FF1B76F1DCF6AD0DC9CD9FEB /* GroupTests.swift */,
 				35C939BCDFF9FA6375FD2B0C /* LocalizationTests.swift */,
+				C74D098236028081123C5295 /* PageIconTests.swift */,
 				07521B53363878D0066BEA7F /* QuitRecordTests.swift */,
 				9685F17CCE71FDC093EBA783 /* RailTests.swift */,
 				5EF2976D44710831E7BF0ECF /* RemoveExtensionQuestionTests.swift */,
@@ -794,6 +800,7 @@
 				BAEE46A4791ABB6963914A5D /* NativeAppSupport.swift in Sources */,
 				FC24793EEE444C3F48F17559 /* NotificationManager.swift in Sources */,
 				A96CBF7ECCEC4F44B5A6351E /* OutsideLinkDefault.swift in Sources */,
+				2B1724BF9CCB63FB8B7E2E2A /* PageIconFetcher.swift in Sources */,
 				D892E75CE5BE0A055B6A8498 /* PageStorageLog.swift in Sources */,
 				53C0B5A438EDC6C98FE081AB /* QuickSwitcherView.swift in Sources */,
 				2060383BBB7763440315E22D /* QuitRecord.swift in Sources */,
@@ -864,6 +871,7 @@
 				DA30DDBA2100841126D77F95 /* GlobalPlacementTests.swift in Sources */,
 				30F2487A1BC701C49D19A237 /* GroupTests.swift in Sources */,
 				435C717CA2F1B47F038475EE /* LocalizationTests.swift in Sources */,
+				2F75439BAD63C8A85B3E206D /* PageIconTests.swift in Sources */,
 				E80A466D432A4BF3B9A928ED /* QuitRecordTests.swift in Sources */,
 				BA1476755637D56C12D39BC0 /* RailTests.swift in Sources */,
 				2DC3D62F3B04AC2E5562FD53 /* RemoveExtensionQuestionTests.swift in Sources */,

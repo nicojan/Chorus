@@ -46,4 +46,15 @@ enum IconThumbnail {
         guard CGImageDestinationFinalize(destination) else { return nil }
         return output as Data
     }
+
+    /// How wide a stored icon is, read from its header: 0 with no icon, and the
+    /// most there is for an SVG, which is sharp at any size.
+    static func width(of icon: Data?) -> Int {
+        guard let icon else { return 0 }
+        guard let source = CGImageSourceCreateWithData(icon as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int
+        else { return .max }
+        return width
+    }
 }

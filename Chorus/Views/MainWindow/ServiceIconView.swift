@@ -90,7 +90,7 @@ struct ServiceIconSquare: View {
             Image(nsImage: nsImage)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
-        } else if let brand = brandAssetName {
+        } else if let brand = Self.brandAssetName(for: instance) {
             // Bundled brand mark. Monochrome logos are template assets and tint
             // to .primary so they stay visible in dark mode; colored logos are
             // "original" assets and ignore the tint.
@@ -114,7 +114,7 @@ struct ServiceIconSquare: View {
     /// The bundled brand asset for this service (`brand-<catalogEntryID>`), or
     /// nil when there's no catalog match or no bundled icon — falling through to
     /// the fetched favicon and then the letter tile.
-    private var brandAssetName: String? {
+    static func brandAssetName(for instance: ServiceInstance) -> String? {
         guard let id = instance.catalogEntryID else { return nil }
         let name = "brand-\(id)"
         return NSImage(named: name) != nil ? name : nil
