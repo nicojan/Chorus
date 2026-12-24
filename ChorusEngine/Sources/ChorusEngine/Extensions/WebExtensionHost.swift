@@ -550,7 +550,7 @@ extension WebExtensionHost: WKWebExtensionControllerDelegate {
 
     public func webExtensionController(_ controller: WKWebExtensionController, presentActionPopup action: WKWebExtension.Action, for context: WKWebExtensionContext, completionHandler: @escaping ((any Error)?) -> Void) {
         guard let popover = action.popupPopover else {
-            return completionHandler(WebExtensionAdapterError.unsupported(String(localized: "this popup", bundle: .module)))
+            return completionHandler(WebExtensionAdapterError.popupUnavailable)
         }
         let anchor = recordID(of: context).flatMap { anchors[$0]?.view }
             ?? activeTab?.webView

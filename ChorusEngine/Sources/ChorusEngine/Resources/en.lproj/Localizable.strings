@@ -2,13 +2,15 @@
 "%@ needs its Mac app for this, and macOS lets only Safari reach it." = "%@ needs its Mac app for this, and macOS lets only Safari reach it.";
 "Add items to the menu you get with a right click" = "Add items to the menu you get with a right click";
 "An extension" = "An extension";
+"An extension can't close a service in Chorus." = "An extension can't close a service in Chorus.";
+"An extension can't close the Chorus window." = "An extension can't close the Chorus window.";
 "Block or change what pages load" = "Block or change what pages load";
 "Cancel" = "Cancel";
 "Change privacy settings" = "Change privacy settings";
 "Chorus can open a folder, a .zip, a .crx or an .xpi file." = "Chorus can open a folder, a .zip, a .crx or an .xpi file.";
 "Chorus can't find that file." = "Chorus can't find that file.";
 "Chorus couldn't unpack the archive. %@" = "Chorus couldn't unpack the archive. %@";
-"Chorus does not support %@." = "Chorus does not support %@.";
+"Chorus does not support this popup." = "Chorus does not support this popup.";
 "Chorus stopped reloading it automatically to avoid a loop. You can try again, or switch to another service." = "Chorus stopped reloading it automatically to avoid a loop. You can try again, or switch to another service.";
 "Copy text to the clipboard" = "Copy text to the clipboard";
 "Extension" = "Extension";
@@ -45,4 +47,3 @@
 "Unable to connect" = "Unable to connect";
 "Use more of Chorus's features" = "Use more of Chorus's features";
 "list.separator" = ", ";
-"this popup" = "this popup";

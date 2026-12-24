@@ -123,4 +123,12 @@ jobs:
               missing=1
             fi
           done
+          # Without these folders the app shows English and nothing fails.
+          app=build/release-check/Build/Products/Release/Chorus.app/Contents/Resources
+          for f in "$app"/zh-Hant.lproj/{Localizable,ServiceCatalog,InfoPlist}.strings "$res/zh-Hant.lproj/Localizable.strings"; do
+            if [ ! -s "$f" ]; then
+              echo "::error::${f#build/release-check/Build/Products/Release/} is missing from the Release app"
+              missing=1
+            fi
+          done
           exit $missing
