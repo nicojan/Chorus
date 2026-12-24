@@ -97,7 +97,7 @@ Public means Chorus calls it, or a WebKit or AppKit protocol requires it. Nothin
 - `DarkReaderSupport`: `world`, `DarkInjection`, `injection(themed:appDark:)`.
 - `ContentBlockerManager`: `init(adResource:annoyanceResource:isEnabled:annoyanceEnabled:)`, `isEnabled`, `annoyanceEnabled`, `onReady`, `enabledLists()`, `start()`.
 - `DownloadCenter`: `init()`, `items` with `Item` and `State`, `serviceName`, `hasRunning`, `overallFraction`, `finish`, `cancel`, `clearFinished`, `reveal`, `open`.
-- `NetworkMonitor`: `init()`, `isOnline`, `onChange`.
+- `NetworkMonitor`: `init()`, `isOnline`, `onChange`, `onRouteChange`.
 - `AppLogger`: `general`, `dataStore`, `webView`, `notifications`, `favicon`, `badges`, `ui`.
 - `UserAgentProvider`: `safariDefault`, `mobileSafari`.
 - `withDeadline(seconds:fallback:_:)`, `WriteSettle` (`init(quietWindow:)`, `observe(pending:stamp:at:)`), and `IndexedDBFiles` (`Stamp`, `storeDirectory(for:bundleID:)`, `stamp(under:)`).
@@ -133,6 +133,7 @@ Engine versions are Chorus's own release tags, `v1.5.32` and on. SwiftPM reads `
 
 List every change to the public API here, under the release that ships it, including additions. Another app reads this before moving its pin.
 
+- **Next release**: Adds `NetworkMonitor.onRouteChange`, called when the Mac stays online but by another way (a VPN, Ethernet in place of Wi-Fi). Call `WebViewPool.retryFailedConnections()` from it, as from `onChange`. That method now retries every page on "Unable to connect", also one whose try is already under way or that failed for a reason no timer retries. A failed secure connection (-1200) now counts as a connection failure, and after about ten minutes a page tries every five minutes instead of every 30 seconds.
 - **1.5.42**: No change to the public API. The package now sets `defaultLocalization: "en"` and carries `en.lproj` and `zh-Hant.lproj`, so the engine's own text (the crash and connection pages, download errors, extension prompts) shows in Traditional Chinese in an app that supports it. An app with no `zh-Hant` localization of its own keeps English.
 - **1.5.40**: Adds `WebViewPool.startRenderStallMonitor()`. Call it once at launch. Every two minutes it reads the app's own log for pages whose web content process can no longer draw, and ends each such process. The coordinator's crash recovery then loads the page in a new process and does not count it toward the crash page. WebKit logs this state as `FailedToAcquireBufferSpan`, after its GPU process stalls. A page in that state still runs scripts, so the check that Reload already ran passed it. `WebViewCoordinator.reload(_:fallbackURL:)` now also reads the log and ends the page's process when the log names it. Without the monitor, pages behave as before.
 - **1.5.39**: Adds `WebViewPool.retryFailedConnections()`, which at once reloads every page that shows "Unable to connect" because it could not reach the server. Call it when the network comes back. Each such page also tries again by itself, after 2, 4, 8 and 16 seconds and then every 30, until it loads or someone goes elsewhere.
