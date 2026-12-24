@@ -940,6 +940,9 @@ public final class WebViewPool {
     @discardableResult
     public static func closeOwnPage(_ webView: WKWebView) async -> Bool {
         webView.stopLoading()
+        // A delegate would take the ended process for a crash and load again.
+        webView.navigationDelegate = nil
+        webView.uiDelegate = nil
         PageScript.abandonPending(for: webView)
         return await endProcessIfStuck(webView)?.value ?? false
     }

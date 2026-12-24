@@ -260,16 +260,21 @@ final class TransientBadgeFetcher {
         onViewMade?(webView)
         webView.load(URLRequest(url: url))
 
-        let best = await boundedSettle(for: target, webView: webView)
+        let (best, timedOut) = await boundedSettle(for: target, webView: webView)
+        // A read cut short says nothing about the page, so it must not count
+        // toward parking: a sleep and a network drop would park a healthy one.
+        let wasCutShort = isPaused || Task.isCancelled || isNoLongerWanted(target)
         // Where the load actually ended up, read before the teardown clears it.
         let landedURL = webView.url
 
         // Dropping the view is not enough. A page that hangs can leave its
         // process at 100% of a core, and each sweep added one more (issue
         // #56). The store counts as in use until this returns.
-        let wasStuck = await WebViewPool.closeOwnPage(webView)
+        await WebViewPool.closeOwnPage(webView)
 
-        noteOutcome(for: target.id, requestedHost: url.host, landedURL: landedURL, badge: best, wasStuck: wasStuck)
+        if !wasCutShort {
+            noteOutcome(for: target.id, requestedHost: url.host, landedURL: landedURL, badge: best, timedOut: timedOut)
+        }
 
         // Raise-only: a transient view torn down after a bounded window can't tell
         // "authenticated inbox, 0 unread" from "auth wall / didn't hydrate" — both
@@ -287,6 +292,14 @@ final class TransientBadgeFetcher {
         )
     }
 
+    /// The user opened the service, so its live poll has the badge, or it was
+    /// deleted or moved to another sign-in since this fetch began.
+    private func isNoLongerWanted(_ target: Target) -> Bool {
+        if hasLiveWebView?(target.id) == true { return true }
+        guard let current = currentDataStoreIdentifier else { return false }
+        return current(target.id) != target.dataStoreIdentifier
+    }
+
     // MARK: - Services the sweep leaves alone
 
     /// Judges whether a finished fetch looks like a sign-in wall, or its page
@@ -300,13 +313,13 @@ final class TransientBadgeFetcher {
     /// badge; one that needs interactive sign-in gets redirected to the identity
     /// provider and yields nothing. Anything else clears the run, so a service
     /// that recovers on its own is never parked.
-    private func noteOutcome(for id: UUID, requestedHost: String?, landedURL: URL?, badge: Int, wasStuck: Bool) {
+    private func noteOutcome(for id: UUID, requestedHost: String?, landedURL: URL?, badge: Int, timedOut: Bool) {
         let isWall = AuthWallResolver.looksLikeSignInWall(
             requestedHost: requestedHost,
             landedURL: landedURL,
             badge: badge
         )
-        guard isWall || (wasStuck && badge == 0) else {
+        guard isWall || (timedOut && badge == 0) else {
             authWallStrikes[id] = nil
             return
         }
@@ -316,7 +329,7 @@ final class TransientBadgeFetcher {
         authWalledIDs.insert(id)
         authWallStrikes[id] = nil
         AppLogger.badges.info(
-            "Badge sweep parked \(id): \(wasStuck ? "stopped answering" : "redirected") at \(landedURL?.host ?? "?") with no count; skipping until it is opened"
+            "Badge sweep parked \(id): \(timedOut ? "stopped answering" : "redirected") at \(landedURL?.host ?? "?") with no count; skipping until it is opened"
         )
     }
 
@@ -355,44 +368,42 @@ final class TransientBadgeFetcher {
     }
 
     /// Runs the settle loop but guarantees a return within a hard watchdog window,
-    /// even though `WKWebView.evaluateJavaScript` is not cancellation-aware and can
-    /// park indefinitely on a wedged web-content process. If the watchdog wins, the
-    /// settle task is abandoned (it holds its own web-view reference and is reaped
-    /// when the call finally returns or the process dies) and we return 0 — so one
-    /// hung page can't leak into blocking the whole sweep.
-    private func boundedSettle(for target: Target, webView: WKWebView) async -> Int {
+    /// since a stuck page never answers a read. If the watchdog wins it cancels
+    /// the loop, which ends the read it waits on, and reports the page as not
+    /// answering, with any count read before that.
+    private func boundedSettle(for target: Target, webView: WKWebView) async -> (count: Int, timedOut: Bool) {
         let watchdog = Duration.seconds(settleTimeout + 2)
+        let reading = BadgeReading()
         let work = Task { @MainActor [weak self] in
-            await self?.runSettleLoop(for: target, webView: webView) ?? 0
+            await self?.runSettleLoop(for: target, webView: webView, into: reading)
         }
         // `work` is a task of its own, so a pause has to be passed on to it.
-        // Cancelling it also ends a read that a stuck page never answers.
-        return await withTaskCancellationHandler {
-            await withCheckedContinuation { (continuation: CheckedContinuation<Int, Never>) in
+        let timedOut = await withTaskCancellationHandler {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
                 let once = BadgeFetchResumeGate()
                 Task { @MainActor in
-                    let best = await work.value
-                    if once.take() { continuation.resume(returning: best) }
+                    await work.value
+                    if once.take() { continuation.resume(returning: false) }
                 }
                 Task { @MainActor in
                     try? await Task.sleep(for: watchdog)
                     if once.take() {
                         work.cancel()
-                        continuation.resume(returning: 0)
+                        continuation.resume(returning: true)
                     }
                 }
             }
         } onCancel: {
             work.cancel()
         }
+        return (reading.best, timedOut)
     }
 
     /// Polls title + DOM badge once per tick until a positive count appears (then
-    /// a short grace to let a climbing count stabilize) or the timeout. Returns
-    /// the highest count seen. Bails early — handing back what it has — if paused,
+    /// a short grace to let a climbing count stabilize) or the timeout. Leaves
+    /// the highest count seen in `reading`. Bails early — handing back what it has — if paused,
     /// cancelled, or the service gained a live web view.
-    private func runSettleLoop(for target: Target, webView: WKWebView) async -> Int {
-        var best = 0
+    private func runSettleLoop(for target: Target, webView: WKWebView, into reading: BadgeReading) async {
         let hardDeadline = Date().addingTimeInterval(settleTimeout)
         var deadline = hardDeadline
 
@@ -400,11 +411,13 @@ final class TransientBadgeFetcher {
             try? await Task.sleep(for: pollTick)
             // A cancelled sleep returns immediately; the guard below stops the loop
             // from spinning delay-free.
-            guard !isPaused, !Task.isCancelled else { return best }
+            guard !isPaused, !Task.isCancelled else { return }
             // The user opened it — hand the badge to the live poll, don't write.
-            if hasLiveWebView?(target.id) == true { return 0 }
             // Deleted, or moved to another sign-in: nobody wants this count.
-            if let current = currentDataStoreIdentifier, current(target.id) != target.dataStoreIdentifier { return 0 }
+            if isNoLongerWanted(target) {
+                reading.best = 0
+                return
+            }
             if Date() >= deadline { break }
 
             // Authoritative source: the DOM selector when the service defines one
@@ -414,20 +427,19 @@ final class TransientBadgeFetcher {
             if let js = target.badgeJS {
                 if let result = try? await PageScript.evaluate(js, in: webView) {
                     if let intResult = result as? Int {
-                        best = max(best, intResult)
+                        reading.best = max(reading.best, intResult)
                     } else if let stringResult = result as? String, let parsed = Int(stringResult) {
-                        best = max(best, parsed)
+                        reading.best = max(reading.best, parsed)
                     }
                 }
             } else if let title = (try? await PageScript.evaluate("document.title", in: webView)) as? String {
-                best = max(best, NotificationManager.extractBadgeCount(from: title))
+                reading.best = max(reading.best, NotificationManager.extractBadgeCount(from: title))
             }
 
-            if best > 0 {
+            if reading.best > 0 {
                 deadline = min(Date().addingTimeInterval(stabilizeGrace), hardDeadline)
             }
         }
-        return best
     }
 
     /// A deliberately minimal configuration: the service's authenticated data
@@ -464,6 +476,13 @@ final class TransientBadgeFetcher {
         webView.customUserAgent = target.userAgent ?? UserAgentProvider.safariDefault
         return webView
     }
+}
+
+/// The highest count one fetch has read so far, kept outside the read loop so
+/// the watchdog can still hand it back when the page then hangs.
+@MainActor
+private final class BadgeReading {
+    var best = 0
 }
 
 /// Ensures a continuation is resumed exactly once when two racers (the settle

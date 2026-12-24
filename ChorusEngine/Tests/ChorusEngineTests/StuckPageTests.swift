@@ -298,6 +298,34 @@ final class StuckPageTests: XCTestCase {
         pool.removeWebView(for: s.id)
     }
 
+    /// A page the app loaded itself: closing it ends its process when the page
+    /// is stuck, and says so.
+    func testClosingAStuckPageOfTheAppsOwnEndsItsProcess() async throws {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        let webView = WKWebView(frame: .zero, configuration: config)
+        try await loadStuckPage(in: webView)
+        let stuckPID = try XCTUnwrap(pid(of: webView))
+
+        let ended = await WebViewPool.closeOwnPage(webView)
+
+        XCTAssertTrue(ended)
+        let deadline = Date().addingTimeInterval(5)
+        while kill(stuckPID, 0) == 0, Date() < deadline { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertNotEqual(kill(stuckPID, 0), 0, "the process is gone while the view is still held")
+        _ = webView
+    }
+
+    func testClosingAWorkingPageOfTheAppsOwnLeavesItsProcess() async throws {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        let webView = WKWebView(frame: .zero, configuration: config)
+        webView.loadHTMLString("<html><body>fine</body></html>", baseURL: URL(string: "https://example.com/"))
+        try await waitForLoad(webView)
+        let ended = await WebViewPool.closeOwnPage(webView)
+        XCTAssertFalse(ended)
+    }
+
     /// Cancelling a read on a stuck page ends it, so a stopped poll lets go of
     /// its web view too.
     func testCancellingAReadOnAStuckPageEndsIt() async throws {
