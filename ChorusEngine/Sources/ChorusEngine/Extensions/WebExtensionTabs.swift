@@ -8,8 +8,8 @@ enum WebExtensionAdapterError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unsupported(let what): return "Chorus does not support \(what)."
-        case .pageGone: return "The page is no longer open."
+        case .unsupported(let what): return String(localized: "Chorus does not support \(what).", bundle: .module)
+        case .pageGone: return String(localized: "The page is no longer open.", bundle: .module)
         }
     }
 }

@@ -653,7 +653,7 @@ public final class NotificationMessageHandler: NSObject, WKScriptMessageHandler,
     let hideTextCheck: @Sendable () -> Bool
 
     /// The body of a notification whose text is hidden.
-    static let hiddenBody = "New notification"
+    static let hiddenBody = String(localized: "New notification", bundle: .module)
 
     /// What a notification shows. Normally the page's title and body, with the
     /// service's name as the subtitle (the page writes the title and body, so
@@ -664,7 +664,7 @@ public final class NotificationMessageHandler: NSObject, WKScriptMessageHandler,
         pageTitle: String, pageBody: String, serviceLabel: String?, hideText: Bool
     ) -> (title: String, body: String, subtitle: String) {
         if hideText {
-            return (title: serviceLabel ?? "Notification", body: hiddenBody, subtitle: "")
+            return (title: serviceLabel ?? String(localized: "Notification", bundle: .module), body: hiddenBody, subtitle: "")
         }
         return (
             title: String(pageTitle.prefix(maxTitleLength)),

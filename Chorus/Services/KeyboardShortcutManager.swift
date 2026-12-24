@@ -56,7 +56,8 @@ struct KeyboardShortcutCommands: Commands {
     @Binding var selectedServiceID: UUID?
     @Binding var selectedSpaceID: UUID?
     let railLayout: RailLayout
-    let getServicesForSpace: (UUID) -> [ServiceInstance]
+    /// The rail's services; nil (no space) gives the global services alone.
+    let getServicesForSpace: (UUID?) -> [ServiceInstance]
     let getAllServiceDestinations: () -> [ServiceShortcutDestination]
     let getSpaces: () -> [Space]
 
@@ -107,8 +108,7 @@ struct KeyboardShortcutCommands: Commands {
             return
         }
 
-        guard let spaceID = selectedSpaceID else { return }
-        let services = getServicesForSpace(spaceID)
+        let services = getServicesForSpace(selectedSpaceID)
         guard index < services.count else { return }
         selectedServiceID = services[index].id
     }
@@ -125,8 +125,7 @@ struct KeyboardShortcutCommands: Commands {
             return
         }
 
-        guard let spaceID = selectedSpaceID else { return }
-        let services = getServicesForSpace(spaceID)
+        let services = getServicesForSpace(selectedSpaceID)
         guard !services.isEmpty else { return }
 
         let currentIndex = services.firstIndex(where: { $0.id == selectedServiceID }) ?? 0

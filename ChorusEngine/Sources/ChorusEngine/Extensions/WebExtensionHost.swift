@@ -50,6 +50,8 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     /// turning the extension off or removing it.
     @ObservationIgnored private var loading: Set<UUID> = []
     @ObservationIgnored private var cancelledLoads: Set<UUID> = []
+    /// Calls waiting for a load of an id to end; see `waitForLoadToEnd`.
+    @ObservationIgnored private var loadEndWaits: [UUID: [CheckedContinuation<Void, Never>]] = [:]
     /// Loads waiting for an extension's background to start.
     /// Each resumes with the background's failure text, or nil when it
     /// started, timed out or was unloaded.
@@ -182,7 +184,7 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         let webExtension = try await Self.makeExtension(source, library: library)
         let permissions = webExtension.requestedPermissions.map(\.rawValue).sorted()
         return WebExtensionSummary(
-            name: webExtension.displayName ?? "Extension",
+            name: webExtension.displayName ?? String(localized: "Extension", bundle: .module),
             version: webExtension.displayVersion ?? webExtension.version,
             summary: webExtension.displayDescription,
             icon: webExtension.icon(for: CGSize(width: 64, height: 64)),
@@ -194,11 +196,13 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         )
     }
 
-    /// Starts an extension with the grants in its record. A background that
-    /// fails to start is only logged: the extension still runs.
-    /// `isNewlyAdded` marks the first start of an extension just added; see
-    /// `defersSitesUntilBackgroundStarts`.
-    public func load(_ record: WebExtensionRecord, library: WebExtensionLibrary, isNewlyAdded: Bool = false) async throws {
+    /// Starts an extension with the grants in its record. Returns true when
+    /// this call left it running, and false when it was already running or
+    /// starting, or was unloaded meanwhile. A background that fails to start is
+    /// only logged: the extension still runs. `isNewlyAdded` marks the first
+    /// start of an extension just added; see `defersSitesUntilBackgroundStarts`.
+    @discardableResult
+    public func load(_ record: WebExtensionRecord, library: WebExtensionLibrary, isNewlyAdded: Bool = false) async throws -> Bool {
         try await load(record, library: library, grantingAccess: true, isNewlyAdded: isNewlyAdded)
     }
 
@@ -344,10 +348,16 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         // and this one then reads the package as it is and runs the guards.
         // Only a load that starts the background waits.
         if grantingAccess { await waitForFailedWorkerRelease(record.id) }
+        // A load called off by a turn-off still counts as loading until it
+        // returns. Turned down for that, an extension switched off and on
+        // again stayed on in the list with nothing running.
+        while cancelledLoads.contains(record.id), loading.contains(record.id) {
+            await waitForLoadToEnd(record.id)
+        }
         guard contexts[record.id] == nil, !loading.contains(record.id) else { return false }
         loading.insert(record.id)
         cancelledLoads.remove(record.id)
-        defer { loading.remove(record.id) }
+        defer { endLoad(record.id) }
         let webExtension = try await Self.makeExtension(record.source, library: library)
         // Turned off or removed while WebKit read it, or loaded by another
         // call in the meantime.
@@ -482,6 +492,21 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         }
     }
 
+    /// Returns once the load of `id` under way now has returned.
+    private func waitForLoadToEnd(_ id: UUID) async {
+        guard loading.contains(id) else { return }
+        await withCheckedContinuation { continuation in
+            loadEndWaits = loadEndWaits.merging([id: [continuation]], uniquingKeysWith: +)
+        }
+    }
+
+    private func endLoad(_ id: UUID) {
+        loading.remove(id)
+        let waits = loadEndWaits[id] ?? []
+        loadEndWaits = loadEndWaits.filter { $0.key != id }
+        waits.forEach { $0.resume() }
+    }
+
     public func unload(_ id: UUID) {
         if loading.contains(id) { cancelledLoads.insert(id) }
         endBackgroundWait(id)
@@ -505,9 +530,14 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     /// the storage APIs (settings, a cached vault), and its pages' own site
     /// data (IndexedDB, local storage) under its fixed origin. An extension
     /// that is not running is loaded for this with no access to any page.
-    /// Returns false when the storage-API data could not be reached, because
-    /// the extension's files are gone or damaged.
+    /// A start still under way is called off first. Returns false when the
+    /// storage-API data could not be reached, because the extension's files
+    /// are gone or damaged.
     public func removeStoredData(for record: WebExtensionRecord, library: WebExtensionLibrary) async -> Bool {
+        while loading.contains(record.id) {
+            unload(record.id)
+            await waitForLoadToEnd(record.id)
+        }
         let wasRunning = contexts[record.id] != nil
         if !wasRunning {
             _ = try? await load(record, library: library, grantingAccess: false)
@@ -661,7 +691,7 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         let tab = webView.flatMap { tabsByView[ObjectIdentifier($0)] }
         return order.compactMap { id in
             guard running.contains(id), let context = contexts[id], let action = context.action(for: tab) else { return nil }
-            let label = action.label.isEmpty ? (context.webExtension.displayName ?? "Extension") : action.label
+            let label = action.label.isEmpty ? (context.webExtension.displayName ?? String(localized: "Extension", bundle: .module)) : action.label
             return WebExtensionToolbarItem(
                 id: id,
                 label: label,
@@ -724,7 +754,7 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         ExtensionPageWindow.open(
             url: url,
             configuration: configuration,
-            title: context.webExtension.displayName ?? "Extension Settings"
+            title: context.webExtension.displayName ?? String(localized: "Extension Settings", bundle: .module)
         )
     }
 }
@@ -758,21 +788,23 @@ extension WebExtensionHost: WKWebExtensionControllerDelegate {
 
     public func webExtensionController(_ controller: WKWebExtensionController, promptForPermissions permissions: Set<WKWebExtension.Permission>, in tab: (any WKWebExtensionTab)?, for extensionContext: WKWebExtensionContext, completionHandler: @escaping (Set<WKWebExtension.Permission>, Date?) -> Void) {
         let lines = WebExtensionPermissionText.lines(forPermissions: permissions.map(\.rawValue))
-        ask(extensionContext, lines: lines.isEmpty ? ["Use more of Chorus's features"] : lines) { allowed in
+        ask(extensionContext, lines: lines.isEmpty ? [String(localized: "Use more of Chorus's features", bundle: .module)] : lines) { allowed in
             completionHandler(allowed ? permissions : [], nil)
         }
     }
 
     public func webExtensionController(_ controller: WKWebExtensionController, promptForPermissionToAccess urls: Set<URL>, in tab: (any WKWebExtensionTab)?, for extensionContext: WKWebExtensionContext, completionHandler: @escaping (Set<URL>, Date?) -> Void) {
         let hosts = urls.compactMap(\.host).sortedUnique()
-        let line = hosts.isEmpty ? "Read and change more sites" : "Read and change pages on \(hosts.joined(separator: ", "))"
+        let line = hosts.isEmpty
+            ? String(localized: "Read and change more sites", bundle: .module)
+            : String(localized: "Read and change pages on \(WebExtensionPermissionText.listed(hosts))", bundle: .module)
         ask(extensionContext, lines: [line]) { allowed in
             completionHandler(allowed ? urls : [], nil)
         }
     }
 
     public func webExtensionController(_ controller: WKWebExtensionController, promptForPermissionMatchPatterns matchPatterns: Set<WKWebExtension.MatchPattern>, in tab: (any WKWebExtensionTab)?, for extensionContext: WKWebExtensionContext, completionHandler: @escaping (Set<WKWebExtension.MatchPattern>, Date?) -> Void) {
-        let line = WebExtensionPermissionText.siteLine(forMatchPatterns: matchPatterns.map(\.string)) ?? "Read and change more sites"
+        let line = WebExtensionPermissionText.siteLine(forMatchPatterns: matchPatterns.map(\.string)) ?? String(localized: "Read and change more sites", bundle: .module)
         ask(extensionContext, lines: [line]) { allowed in
             completionHandler(allowed ? matchPatterns : [], nil)
         }
@@ -784,7 +816,7 @@ extension WebExtensionHost: WKWebExtensionControllerDelegate {
 
     public func webExtensionController(_ controller: WKWebExtensionController, presentActionPopup action: WKWebExtension.Action, for context: WKWebExtensionContext, completionHandler: @escaping ((any Error)?) -> Void) {
         guard let popover = action.popupPopover else {
-            return completionHandler(WebExtensionAdapterError.unsupported("this popup"))
+            return completionHandler(WebExtensionAdapterError.unsupported(String(localized: "this popup", bundle: .module)))
         }
         let anchor = recordID(of: context).flatMap { anchors[$0]?.view }
             ?? activeTab?.webView
@@ -805,9 +837,9 @@ extension WebExtensionHost: WKWebExtensionControllerDelegate {
     }
 
     private static func nativeAppError(_ context: WKWebExtensionContext) -> NSError {
-        let name = context.webExtension.displayName ?? "This extension"
+        let name = context.webExtension.displayName ?? String(localized: "This extension", bundle: .module)
         return NSError(domain: "Chorus.WebExtension", code: 1, userInfo: [
-            NSLocalizedDescriptionKey: "\(name) needs its Mac app for this, and macOS lets only Safari reach it.",
+            NSLocalizedDescriptionKey: String(localized: "\(name) needs its Mac app for this, and macOS lets only Safari reach it.", bundle: .module),
         ])
     }
 
@@ -820,7 +852,7 @@ extension WebExtensionHost: WKWebExtensionControllerDelegate {
         // An extension's own page (a welcome or settings page) can only load
         // with the extension's configuration, so it gets a window of its own.
         if url.scheme == context.baseURL.scheme, let configuration = context.webViewConfiguration {
-            ExtensionPageWindow.open(url: url, configuration: configuration, title: context.webExtension.displayName ?? "Extension")
+            ExtensionPageWindow.open(url: url, configuration: configuration, title: context.webExtension.displayName ?? String(localized: "Extension", bundle: .module))
             return
         }
         onOpenURL?(url)
@@ -854,7 +886,7 @@ extension WebExtensionHost: WKWebExtensionControllerDelegate {
 
     private func ask(_ context: WKWebExtensionContext, lines: [String], completion: @escaping (Bool) -> Void) {
         guard let prompt = onPermissionPrompt else { return completion(false) }
-        let name = context.webExtension.displayName ?? "An extension"
+        let name = context.webExtension.displayName ?? String(localized: "An extension", bundle: .module)
         Task { @MainActor in
             completion(await prompt(name, lines))
         }

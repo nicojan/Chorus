@@ -137,13 +137,13 @@ struct SetupArchive: Codable, Equatable {
         var errorDescription: String? {
             switch self {
             case .tooLarge:
-                return "The file is too large to be a Chorus setup."
+                return String(localized: "The file is too large to be a Chorus setup.")
             case .notASetupFile:
-                return "Chorus doesn't recognize this as a setup file."
+                return String(localized: "Chorus doesn't recognize this as a setup file.")
             case .newerVersion:
-                return "A newer version of Chorus made this file. Update Chorus, then try again."
+                return String(localized: "A newer version of Chorus made this file. Update Chorus, then try again.")
             case .invalid(let reason):
-                return "The setup file is damaged: \(reason)."
+                return String(localized: "The setup file is damaged: \(reason).")
             }
         }
     }
@@ -226,52 +226,52 @@ struct SetupArchive: Codable, Equatable {
     }
 
     private func validate() throws {
-        guard spaces.count <= Limit.spaces else { throw ReadError.invalid("too many spaces") }
-        guard services.count <= Limit.services else { throw ReadError.invalid("too many services") }
+        guard spaces.count <= Limit.spaces else { throw ReadError.invalid(String(localized: "too many spaces")) }
+        guard services.count <= Limit.services else { throw ReadError.invalid(String(localized: "too many services")) }
         for service in services {
-            guard Self.isWebURL(service.url) || NativeApp.bundleID(fromServiceURL: service.url) != nil else { throw ReadError.invalid("a service has an address that isn't a web page") }
+            guard Self.isWebURL(service.url) || NativeApp.bundleID(fromServiceURL: service.url) != nil else { throw ReadError.invalid(String(localized: "a service has an address that isn't a web page")) }
             // Docking Chorus inside itself resizes its own window in a loop and
             // hides it on every switch. Adding by hand refuses it too.
             if let bundleID = NativeApp.bundleID(fromServiceURL: service.url), NativeApp.isChorus(bundleID: bundleID) {
-                throw ReadError.invalid("a service is Chorus itself")
+                throw ReadError.invalid(String(localized: "a service is Chorus itself"))
             }
             guard service.label.count <= Limit.textLength, service.url.count <= Limit.textLength,
                   (service.userAgent?.count ?? 0) <= Limit.textLength
-            else { throw ReadError.invalid("a service has a name or address longer than Chorus allows") }
-            guard (service.customIconData?.count ?? 0) <= Limit.iconBytes else { throw ReadError.invalid("a service icon is too large") }
-            guard (service.customCSS?.utf8.count ?? 0) <= Limit.cssBytes else { throw ReadError.invalid("a service's CSS is too large") }
+            else { throw ReadError.invalid(String(localized: "a service has a name or address longer than Chorus allows")) }
+            guard (service.customIconData?.count ?? 0) <= Limit.iconBytes else { throw ReadError.invalid(String(localized: "a service icon is too large")) }
+            guard (service.customCSS?.utf8.count ?? 0) <= Limit.cssBytes else { throw ReadError.invalid(String(localized: "a service's CSS is too large")) }
         }
         for space in spaces {
             guard space.name.count <= Limit.textLength, space.emoji.count <= Limit.textLength
-            else { throw ReadError.invalid("a space has a name longer than Chorus allows") }
+            else { throw ReadError.invalid(String(localized: "a space has a name longer than Chorus allows")) }
             for member in space.members where !services.indices.contains(member.service) {
-                throw ReadError.invalid("a space lists a service that isn't in the file")
+                throw ReadError.invalid(String(localized: "a space lists a service that isn't in the file"))
             }
             let spaceMembers = Set(space.members.map(\.service))
             let globals = Set(globalServices ?? [])
             var grouped = Set<Int>()
             for group in space.groups ?? [] {
-                guard group.members.count >= 2 else { throw ReadError.invalid("a group has fewer than two services") }
-                guard (group.name?.count ?? 0) <= Limit.textLength else { throw ReadError.invalid("a group has a name longer than Chorus allows") }
+                guard group.members.count >= 2 else { throw ReadError.invalid(String(localized: "a group has fewer than two services")) }
+                guard (group.name?.count ?? 0) <= Limit.textLength else { throw ReadError.invalid(String(localized: "a group has a name longer than Chorus allows")) }
                 for index in group.members {
-                    guard services.indices.contains(index) else { throw ReadError.invalid("a group lists a service that isn't in the file") }
-                    guard spaceMembers.contains(index) else { throw ReadError.invalid("a group lists a service that isn't in its space") }
-                    guard !globals.contains(index) else { throw ReadError.invalid("a group lists a global service") }
-                    guard grouped.insert(index).inserted else { throw ReadError.invalid("a service is in more than one group") }
+                    guard services.indices.contains(index) else { throw ReadError.invalid(String(localized: "a group lists a service that isn't in the file")) }
+                    guard spaceMembers.contains(index) else { throw ReadError.invalid(String(localized: "a group lists a service that isn't in its space")) }
+                    guard !globals.contains(index) else { throw ReadError.invalid(String(localized: "a group lists a global service")) }
+                    guard grouped.insert(index).inserted else { throw ReadError.invalid(String(localized: "a service is in more than one group")) }
                 }
             }
         }
         for index in globalServices ?? [] where !services.indices.contains(index) {
-            throw ReadError.invalid("the global list names a service that isn't in the file")
+            throw ReadError.invalid(String(localized: "the global list names a service that isn't in the file"))
         }
         let sharedIndices = Array((sharedSignIns ?? []).joined())
         for index in sharedIndices where !services.indices.contains(index) {
-            throw ReadError.invalid("a shared sign-in names a service that isn't in the file")
+            throw ReadError.invalid(String(localized: "a shared sign-in names a service that isn't in the file"))
         }
         // A service sits in one group at most; two groups naming it would
         // leave it in whichever came last and quietly split the first.
         guard Set(sharedIndices).count == sharedIndices.count else {
-            throw ReadError.invalid("a service is in more than one shared sign-in")
+            throw ReadError.invalid(String(localized: "a service is in more than one shared sign-in"))
         }
     }
 

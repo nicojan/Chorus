@@ -20,28 +20,28 @@ enum FeatureTips {
         var title: Text { Text("Try another layout") }
         var message: Text? { Text("Put your services in a bar along the top, or list every space down the left.") }
         var image: Image? { Image(systemName: "rectangle.split.3x1") }
-        var actions: [Action] { [Action(id: "show", title: "Show Layouts")] }
+        var actions: [Action] { [Action(id: "show", title: String(localized: "Show Layouts"))] }
     }
 
     struct MacApp: Tip {
         var title: Text { Text("Add a Mac app") }
         var message: Text? { Text("An app with no web version, like LINE, can sit here with the rest.") }
         var image: Image? { Image(systemName: "macwindow") }
-        var actions: [Action] { [Action(id: "show", title: "Show Me")] }
+        var actions: [Action] { [Action(id: "show", title: String(localized: "Show Me"))] }
     }
 
     struct QuickSwitcher: Tip {
         var title: Text { Text("Jump to any service") }
         var message: Text? { Text("Press ⌘K and type part of its name.") }
         var image: Image? { Image(systemName: "magnifyingglass") }
-        var actions: [Action] { [Action(id: "show", title: "Try It")] }
+        var actions: [Action] { [Action(id: "show", title: String(localized: "Try It"))] }
     }
 
     struct ServiceSettings: Tip {
         var title: Text { Text("Settings for each service") }
         var message: Text? { Text("Right-click a service to mute it, or choose Edit Service to hide its badge or change its theme.") }
         var image: Image? { Image(systemName: "slider.horizontal.3") }
-        var actions: [Action] { [Action(id: "show", title: "Show Me")] }
+        var actions: [Action] { [Action(id: "show", title: String(localized: "Show Me"))] }
     }
 
     static let layout = Layout()

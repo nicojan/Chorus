@@ -146,6 +146,7 @@ extension AppState {
         context.delete(service)
 
         guard context.saveOrRollBack("delete service") else { return }
+        noteIfEmptiedOnPurpose()
 
         webViewPool.removeWebView(for: serviceID)
         markDataStoreOrphaned(dataStoreIdentifier)
@@ -263,21 +264,60 @@ extension AppState {
     /// The services that are in this space and no other, which deleting it
     /// deletes too, with their sign-ins (see `deleteSpace`).
     func servicesOnlyIn(space spaceID: UUID) -> [ServiceInstance] {
-        let links = (try? modelContainer.mainContext.fetch(FetchDescriptor<SpaceServiceLink>())) ?? []
-        let ends = links.compactMap(\.liveEnds)
-        let here = ends.filter { $0.space.id == spaceID }.map(\.service)
-        return here.filter { service in !ends.contains { $0.service.id == service.id && $0.space.id != spaceID } }
+        SpaceDeletion.strandedServices(inSpace: spaceID, context: modelContainer.mainContext).map(\.service)
+    }
+
+    /// Moves the services that are in this space and no other out of it, then
+    /// deletes the space. Services also in other spaces stay there, as with
+    /// any delete. Nothing is deleted if a move fails: the services moved so
+    /// far stay where they went, and the space stays with the rest. Returns
+    /// nil when the space is gone, or the label of the service that could not
+    /// be moved (empty when the destination itself was refused).
+    @discardableResult
+    func deleteSpace(_ spaceID: UUID, keepingServicesIn destination: SpaceDeletionDestination) -> String? {
+        let context = modelContainer.mainContext
+        let leaving = Set(SpaceDeletion.strandedServices(inSpace: spaceID, context: context).map(\.service.id))
+        // A service that was showing goes where it went, as a moved one does.
+        let followed = selectedSpaceID == spaceID ? selectedServiceID.flatMap { leaving.contains($0) ? $0 : nil } : nil
+
+        let result = SpaceDeletion.moveStrandedServices(outOf: spaceID, to: destination, context: context)
+        // The new place may be muted when the old one was not; this holds for
+        // the ones that went before a failure too.
+        for serviceID in result.moved { refreshBadgeState(for: serviceID) }
+        if let stoppedAt = result.stoppedAt { return stoppedAt }
+
+        guard deleteSpace(spaceID) else { return "" }
+        if let followed {
+            if case .space(let targetID) = destination { selectedSpaceID = targetID }
+            selectedServiceID = followed
+        }
+        return nil
     }
 
     /// What deleting a space takes with it, said plainly. The old wording,
     /// "Services in this space won't be deleted", was untrue for every service
     /// in no other space.
-    nonisolated static func deleteSpaceMessage(goingWithIt names: [String]) -> String {
+    nonisolated static func deleteSpaceMessage(
+        goingWithIt names: [String],
+        hasServices: Bool = true,
+        hasOtherSpaces: Bool = true
+    ) -> String {
+        guard hasServices else { return String(localized: "It has no services.") }
         guard !names.isEmpty else {
-            return "Its services are in other spaces too, so they stay there."
+            return String(localized: "Its services are in other spaces too, so they stay there.")
         }
-        let one = names.count == 1
-        return "\(listed(names)) \(one ? "is" : "are") in no other space, so deleting it deletes \(one ? "it" : "them") too. Services that are also in other spaces stay there."
+        // Whole sentences, one per case: a translation cannot be built from
+        // English pronouns and verb endings.
+        switch (names.count == 1, hasOtherSpaces) {
+        case (true, true):
+            return String(localized: "\(listed(names)) is in no other space. Move it to Global or another space to keep its sign-in, or delete it with this space. Services that are also in other spaces stay there.")
+        case (true, false):
+            return String(localized: "\(listed(names)) is in no other space. Move it to Global to keep its sign-in, or delete it with this space. Services that are also in other spaces stay there.")
+        case (false, true):
+            return String(localized: "\(listed(names)) are in no other space. Move them to Global or another space to keep their sign-ins, or delete them with this space. Services that are also in other spaces stay there.")
+        case (false, false):
+            return String(localized: "\(listed(names)) are in no other space. Move them to Global to keep their sign-ins, or delete them with this space. Services that are also in other spaces stay there.")
+        }
     }
 
     // MARK: - Moves that need a yes
@@ -314,23 +354,28 @@ extension AppState {
         }
         guard let service = moveSubject(move) else { return nil }
         let partners = signInPartners(of: service.id).map(\.label)
-        let shared = partners.isEmpty ? "" : " It still shares them with \(Self.listed(partners))."
         // A Mac app has no cookies to carry.
-        let message = service.nativeAppBundleID != nil
-            ? "\(service.label) opens the same app from there."
-            : "\(service.label) keeps its sign-in, so its cookies come with it.\(shared)"
+        var sentences: [String]
+        if service.nativeAppBundleID != nil {
+            sentences = [String(localized: "\(service.label) opens the same app from there.")]
+        } else {
+            sentences = [String(localized: "\(service.label) keeps its sign-in, so its cookies come with it.")]
+            if !partners.isEmpty {
+                sentences.append(String(localized: "It still shares them with \(Self.listed(partners))."))
+            }
+        }
         switch move {
         case .intoSpace(_, let spaceID, _), .globalIntoSpace(_, let spaceID, _):
             let spaces = (try? modelContainer.mainContext.fetch(FetchDescriptor<Space>(predicate: #Predicate { $0.id == spaceID }))) ?? []
             guard let space = spaces.first else { return nil }
-            return RailMovePrompt(title: "Move \(service.label) to \(space.name)?", message: message, confirm: "Move")
+            return RailMovePrompt(title: String(localized: "Move \(service.label) to \(space.name)?"), message: LocalizedText.sentences(sentences), confirm: String(localized: "Move"))
         case .groupIntoSpace:
             return nil
         case .intoGlobal:
             return RailMovePrompt(
-                title: "Show \(service.label) in every space?",
-                message: message + " It leaves the spaces it is in now.",
-                confirm: "Show in Every Space"
+                title: String(localized: "Show \(service.label) in every space?"),
+                message: LocalizedText.sentences(sentences + [String(localized: "It leaves the spaces it is in now.")]),
+                confirm: String(localized: "Show in Every Space")
             )
         }
     }
@@ -357,42 +402,41 @@ extension AppState {
         sharingSignIn partners: [String],
         spaceName: String
     ) -> RailMovePrompt {
-        let title = name.map { "Move \($0) to \(spaceName)?" } ?? "Move these services to \(spaceName)?"
+        let title = name.map { String(localized: "Move \($0) to \(spaceName)?") } ?? String(localized: "Move these services to \(spaceName)?")
         let web = members.filter { !$0.isMacApp }.map(\.label)
         let apps = members.filter(\.isMacApp).map(\.label)
-        var sentences = ["\(listed(members.map(\.label))) move together."]
+        var sentences = [String(localized: "\(listed(members.map(\.label))) move together.")]
         if !web.isEmpty {
             if apps.isEmpty && web.count > 1 {
-                sentences.append("Each keeps its sign-in, so its cookies come with it.")
+                sentences.append(String(localized: "Each keeps its sign-in, so its cookies come with it."))
             } else if web.count == 1 {
-                sentences.append("\(web[0]) keeps its sign-in, so its cookies come with it.")
+                sentences.append(String(localized: "\(web[0]) keeps its sign-in, so its cookies come with it."))
             } else {
-                sentences.append("\(listed(web)) keep their sign-ins, so their cookies come with them.")
+                sentences.append(String(localized: "\(listed(web)) keep their sign-ins, so their cookies come with them."))
             }
         }
         if !apps.isEmpty {
             if web.isEmpty && apps.count > 1 {
-                sentences.append("Each opens the same app from there.")
+                sentences.append(String(localized: "Each opens the same app from there."))
             } else if apps.count == 1 {
-                sentences.append("\(apps[0]) opens the same app from there.")
+                sentences.append(String(localized: "\(apps[0]) opens the same app from there."))
             } else {
-                sentences.append("\(listed(apps)) open the same apps from there.")
+                sentences.append(String(localized: "\(listed(apps)) open the same apps from there."))
             }
         }
         if !partners.isEmpty, !web.isEmpty {
             sentences.append(
                 partners.count == 1
-                    ? "\(partners[0]) stays where it is and still uses the same cookies."
-                    : "\(listed(partners)) stay where they are and still use the same cookies."
+                    ? String(localized: "\(partners[0]) stays where it is and still uses the same cookies.")
+                    : String(localized: "\(listed(partners)) stay where they are and still use the same cookies.")
             )
         }
-        return RailMovePrompt(title: title, message: sentences.joined(separator: " "), confirm: "Move")
+        return RailMovePrompt(title: title, message: LocalizedText.sentences(sentences), confirm: String(localized: "Move"))
     }
 
     /// "A", "A and B", "A, B and C".
     nonisolated static func listed(_ names: [String]) -> String {
-        guard names.count > 1 else { return names.first ?? "" }
-        return names.dropLast().joined(separator: ", ") + " and " + (names.last ?? "")
+        LocalizedText.list(names)
     }
 
     /// Carries out a confirmed move. A service that was showing goes with the

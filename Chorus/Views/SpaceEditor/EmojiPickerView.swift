@@ -58,7 +58,7 @@ struct EmojiPickerView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 2) {
                 if !recentEmojis.isEmpty {
-                    categoryTab(id: "recent", icon: "clock", label: "Recent")
+                    categoryTab(id: "recent", icon: "clock", label: String(localized: "Recent"))
                 }
                 ForEach(EmojiData.categories) { category in
                     categoryTab(id: category.id, icon: category.icon, label: category.name)
@@ -106,7 +106,7 @@ struct EmojiPickerView: View {
                         }
                     } else {
                         if !recentEmojis.isEmpty {
-                            emojiSection(id: "recent", title: "Recent", emojis: recentEmojis.map { EmojiItem($0) })
+                            emojiSection(id: "recent", title: String(localized: "Recent"), emojis: recentEmojis.map { EmojiItem($0) })
                         }
                         ForEach(EmojiData.categories) { category in
                             emojiSection(id: category.id, title: category.name, emojis: category.emojis)

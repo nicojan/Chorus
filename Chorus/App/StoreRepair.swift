@@ -142,6 +142,29 @@ enum StoreRepair {
         return scalarInt(db, "SELECT COUNT(*) FROM \(spaceTable);")
     }
 
+    /// Spaces plus global services in the store at `url`, read-only, or nil
+    /// when the file is missing or has no space table. The user may delete
+    /// every space and keep global services, so those count as their data. A
+    /// service in no space and not global is an orphan, and a store holding
+    /// only orphans counts as empty: that is what a migration that dropped the
+    /// spaces leaves behind. A store older than global services counts its
+    /// spaces alone, as it always did.
+    static func contentCount(at url: URL) -> Int? {
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        guard let db = StoreInventory.openReadOnly(url) else { return nil }
+        defer { sqlite3_close(db) }
+        let hasSpaces = scalarInt(db, """
+            SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='\(spaceTable)';
+            """) ?? 0
+        guard hasSpaces == 1, let spaces = scalarInt(db, "SELECT COUNT(*) FROM \(spaceTable);") else { return nil }
+        let hasGlobalColumn = scalarInt(db, """
+            SELECT COUNT(*) FROM pragma_table_info('\(serviceTable)') WHERE name='ZISGLOBAL';
+            """) ?? 0
+        guard hasGlobalColumn == 1 else { return spaces }
+        let globals = scalarInt(db, "SELECT COUNT(*) FROM \(serviceTable) WHERE ZISGLOBAL = 1;") ?? 0
+        return spaces + globals
+    }
+
     // MARK: - Restore from snapshot
 
     /// A pre-migration snapshot judged safe to restore from, plus what the
@@ -157,7 +180,7 @@ enum StoreRepair {
     }
 
     /// True when the snapshot at `url` is safe to restore from: it opens, passes
-    /// `PRAGMA integrity_check`, and holds at least one `Space`. Reads only.
+    /// `PRAGMA integrity_check`, and holds at least one space or service. Reads only.
     ///
     /// Opens via `StoreInventory.openReadOnly` rather than its own connection,
     /// so this integrity check gets the same WAL-header/no-`-wal` fallback as
@@ -165,7 +188,7 @@ enum StoreRepair {
     /// connection is exactly as meaningful as one over a plain read-only
     /// connection, so nothing about what this check proves changes.
     static func snapshotHasUsableData(at url: URL) -> Bool {
-        guard (spaceCount(at: url) ?? 0) > 0 else { return false }
+        guard (contentCount(at: url) ?? 0) > 0 else { return false }
 
         guard let db = StoreInventory.openReadOnly(url) else { return false }
         defer { sqlite3_close(db) }

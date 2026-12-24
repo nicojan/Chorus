@@ -79,23 +79,7 @@ struct SpaceStripView: View {
                 SpaceEditorSheet(editingSpace: space, selectedSpaceID: $selectedSpaceID)
                     .coveredWhenLocked()
             }
-            .confirmationDialog(
-                "Delete \(confirmingDeleteSpace?.name ?? "space")?",
-                isPresented: Binding(
-                    get: { confirmingDeleteSpace != nil },
-                    set: { if !$0 { confirmingDeleteSpace = nil } }
-                ),
-                titleVisibility: .visible
-            ) {
-                Button("Delete", role: .destructive) {
-                    if let space = confirmingDeleteSpace {
-                        deleteSpace(space)
-                    }
-                    confirmingDeleteSpace = nil
-                }
-            } message: {
-                Text(AppState.deleteSpaceMessage(goingWithIt: confirmingDeleteSpace.map { appState.servicesOnlyIn(space: $0.id).map(\.label).sorted() } ?? []))
-            }
+            .spaceDeletionDialog($confirmingDeleteSpace)
     }
 
     private var content: some View {
@@ -250,13 +234,9 @@ struct SpaceStripView: View {
             Button("Edit Space...") {
                 editingSpace = space
             }
-            // No delete when this is the only space: the app has no valid state
-            // with zero spaces (AppState.deleteSpace also refuses).
-            if spaces.count > 1 {
-                Divider()
-                Button("Delete Space", role: .destructive) {
-                    confirmingDeleteSpace = space
-                }
+            Divider()
+            Button("Delete Space", role: .destructive) {
+                confirmingDeleteSpace = space
             }
         }
     }
@@ -418,15 +398,6 @@ struct SpaceStripView: View {
         else { return }
         withAnimation(reorderAnimation) { _ = appState.reorderRail(moved, in: .spaces) }
     }
-
-    private func deleteSpace(_ space: Space) {
-        // Routes through AppState so services that lived only in this space are
-        // reclaimed (web view torn down + data store scheduled for removal)
-        // instead of becoming invisible orphans. It also deletes the join rows
-        // itself rather than trusting the cascade rule, which macOS 14 does not
-        // honour (see CLAUDE.md), and fixes up the selection.
-        appState.deleteSpace(space.id)
-    }
 }
 
 private struct SpaceButton: View {
@@ -454,7 +425,7 @@ private struct SpaceButton: View {
             }
         }
         .buttonStyle(.plain)
-        .help(isMuted ? "\(space.name) (muted)" : space.name)
+        .help(isMuted ? String(localized: "\(space.name) (muted)") : space.name)
         .onHover { hovering in
             isHovering = hovering
         }
@@ -533,10 +504,10 @@ private struct SpaceButton: View {
     private var accessibilityLabelText: String {
         var parts = [space.name]
         if badgeCount > 0 {
-            parts.append(badgeCount == 1 ? "1 unread" : "\(badgeCount) unread")
+            parts.append(badgeCount == 1 ? String(localized: "1 unread") : String(localized: "\(badgeCount) unread"))
         }
-        if isMuted { parts.append("muted") }
-        return parts.joined(separator: ", ")
+        if isMuted { parts.append(String(localized: "muted")) }
+        return LocalizedText.details(parts)
     }
 
     private var fillStyle: AnyShapeStyle {
