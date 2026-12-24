@@ -578,7 +578,7 @@ struct PrivacySettingsView: View {
                     }
                 ))
 
-                Text("Chorus fetches each service's icon from that service's own site. When a site serves none, this asks Google for one, which tells Google the hostname — including a private or self-hosted one. Off by default; services without an icon show their initial instead.")
+                Text("Chorus gets each service's icon from that service's own site, or from the address its page gives for one. When it finds none, this asks Google for one, which tells Google the hostname, even a private or self-hosted one. Off by default. Services without an icon show their initial instead.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

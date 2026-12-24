@@ -414,8 +414,7 @@ struct AddServiceSheet: View {
             guard let data else { return }
             let desc = FetchDescriptor<ServiceInstance>(predicate: #Predicate { $0.id == serviceID })
             guard let svc = try? modelContext.fetch(desc).first else { return }
-            svc.fetchedIconData = data
-            svc.faviconFetchedAt = Date()
+            svc.storeFetchedIcon(data)
             do {
                 try modelContext.save()
             } catch {

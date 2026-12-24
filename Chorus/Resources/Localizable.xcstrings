@@ -1845,22 +1845,22 @@
         }
       }
     },
-    "Chorus fetches each service's icon from that service's own site. When a site serves none, this asks Google for one, which tells Google the hostname — including a private or self-hosted one. Off by default; services without an icon show their initial instead." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chorus 會從每個服務自己的網站取得圖像。網站沒有提供時，這個選項會向 Google 查詢，Google 因此會知道主機名稱，包括私人或自行架設的主機。預設為關閉；沒有圖像的服務會顯示名稱的第一個字。"
-          }
-        }
-      }
-    },
     "Chorus frees a service's memory and CPU while it runs in the background. The one you're viewing always stays loaded. \"Never\" also keeps calls and notifications working in the background, at the cost of more memory." : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "服務在背景執行時，Chorus 會釋放它的記憶體和 CPU。你正在看的服務一律保持載入。選擇「永不」可讓通話和通知在背景繼續運作，但會使用更多記憶體。"
+          }
+        }
+      }
+    },
+    "Chorus gets each service's icon from that service's own site, or from the address its page gives for one. When it finds none, this asks Google for one, which tells Google the hostname, even a private or self-hosted one. Off by default. Services without an icon show their initial instead." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 會從每個服務自己的網站，或從其網頁指定的位址取得圖像。找不到時，這個選項會向 Google 查詢，Google 因此會知道主機名稱，包括私人或自行架設的主機。預設為關閉。沒有圖像的服務會顯示名稱的第一個字。"
           }
         }
       }

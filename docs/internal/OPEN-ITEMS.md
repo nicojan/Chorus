@@ -51,6 +51,7 @@ Before Plus can switch on:
 4. ~~Release 1.5.40, then publish the Plus message.~~ Published 2026-12-15 (`f86a65d` on main): the example text with `maxVersion` 1.5.40, and `testThePublishedFileIsValid` checks the file decodes. Pages serves it byte for byte, and a Debug build fetched and showed it. **If a release without Plus ships before step 5, raise `maxVersion` to that version.** Raised to 1.5.41 on 2026-12-19, with the Invite a Friend text Nico approved that day: "I've been using Chorus to have all my socials in one Mac window, with my personal stuff separate from work. If you install it before Chorus Plus comes out, you get every feature free." Nico checked the Messages draft on 1.5.41 (2026-12-24). `maxVersion` raised to 1.5.42 the same day. On release day 1.5.40 was 14 of the 48 copies that checked in (29%; 48% of those reporting a version). Give people time to invite friends before step 5. On 2026-12-17, part way through the day, 33 of 49 copies were on 1.5.40 (67%).
    - Move to Global in the delete-space dialog stays ungated (Nico, 2026-12-19): it is the safe way out when a space is deleted.
 5. Flip `shipsEnabled`, publish the README text and release.
+6. Open question from Nico, 2026-12-24: how many Macs may one license cover? Today any number: the license is a signed token checked offline, with no device in it, and the Polar keys have no activation limit. Only a refunded order stops working. Recommended: no enforced limit, and say "for all the Macs you use" in the copy. A limit needs a server call that names each Mac, which ends "nothing about you is sent", for a US$3 to US$10 app under MIT. If he wants one: 5 Macs, with a way to remove an old one, built before Plus goes on sale. A license posted in public can be stopped by adding its order to the refund list.
 
 ## Shipped in 1.5.42: Traditional Chinese (PR #70); the checks at the end are still open
 
@@ -70,36 +71,37 @@ The app and the engine have `zh-Hant` translations in Taiwan terms (`feat/zh-han
 - Left in English: the developer message (its file has no language field), the first space names Personal and Work (Chorus compares them to tell a new store from a real one), emoji search words, the README and the release notes.
 - To check: Gmail's badge script reads the English "Inbox ... unread" label. With Gmail in Chinese it falls back to counting the unread rows on screen, and only while the inbox is open, so the badge may be low or old. Found by reading `ServiceCatalog.json`, not seen live. Tried 2026-12-17: both Gmail services in the Debug data are signed out, so there was no inbox to read. A likely fix that needs no English: find the sidebar link by its address (`a[href$="#inbox"]` inside `[role=navigation]`) and read the number in its label. Before building it, check in a signed-in Gmail set to Chinese that exactly one such link carries the count; Gmail's logo also links to `#inbox`. LinkedIn Messaging, the only other service with a badge script, uses a CSS class and no English text.
 
+- 2026-12-24: with #55, #57, #79 and #80 on main, main was merged into `feat/chorus-plus`, which now holds Plus and the catalog in Chinese (895 strings, 788 app tests). `integrate/plus-catalog-zh-hant` has the same files and has done its job.
 - 2026-12-19: `integrate/plus-zh-hant` merged into `feat/chorus-plus`, then main (`ea524f8`); 826 strings translated, CI green on 15 and 26 (run 50469727465). `feat/chorus-plus` then merged into `integrate/plus-catalog-zh-hant` (`a23980e`), and the extension names fixed there (`d82f69a`): `ExtensionManager.displayName(of:)`, the running extension's own name or else the saved one, now names it in the row, its More menu, the Remove question and its error, and the Update sheet (Nico's rule of 2026-12-19). 894 strings translated. `integrate/plus-zh-hant` is spent.
 
 ## Open: what to watch for in the #62 and #55/#57 by-hand checks (code read 2026-12-19)
 
 A read-only review of the code before Nico tests by hand; WebKit behaviours named here are inferred. Nico had not run either check by 2026-12-24.
 
-**The code findings are fixed on branches, each with a failing test first (2026-12-24, Nico's yes). None is merged.**
+**The code findings are fixed and on main (merged 2026-12-24), each with a failing test first; no release has them yet.**
 
-- PR #74 `fix/offline-retry-gaps` → main (the #62 findings). The network coming back or changing (a VPN, Ethernet for Wi-Fi, held for 2 s) retries every page on "Unable to connect", also one whose try hangs on the old connection or that failed for another network reason. -1200 counts as a connection failure. After about ten minutes the timer goes to every five minutes. Log lines carry the service id and error code. The race that left the dot up on a page that had loaded was real, and is fixed. A try starts over from before its redirects, since a sign-in's address works once.
-- PR #75 `fix/remove-starting-extension` → main. Remove during a start left the data behind; this is in every release since 1.5.38, not only the catalog. Also fixed: an extension turned off and on again while starting stayed on without running. It and #74 both edit CHANGELOG [Unreleased] and the top of the ENGINE.md list, so the second to land conflicts there: keep both entries.
-- PR #76 `fix/flaky-open-page-test` → `fix/extension-followups`. The macOS 26 flake was the test's: its stand-in for the background start never started it, so the page's message woke the worker, and WebKit before 27 can drop a message sent then. On a macOS 26 runner the old test failed 3 of 40 runs, always "no reply", and the new one 0 of 40. It also drops a macOS 27.2 pin that 27.3 broke.
-- PR #77 `fix/rollback-launch-hold` → `fix/extension-followups`. A failed update blanked every service page for 12.6 s at launch (measured); now only its own extension waits. On 15 and 26 a page already open may need a reload before that extension answers it.
-- PR #78 `fix/dropped-grant-update` → `fix/extension-followups`. What an extension gave up while running is no new ask at its next update. It is not granted again either.
+- PR #74 (`070a366`, the #62 findings). The network coming back or changing (a VPN, Ethernet for Wi-Fi, held for 2 s) retries every page on "Unable to connect", also one whose try hangs on the old connection or that failed for another network reason. -1200 counts as a connection failure. After about ten minutes the timer goes to every five minutes. Log lines carry the service id and error code. The race that left the dot up on a page that had loaded was real, and is fixed. A try starts over from before its redirects, since a sign-in's address works once.
+- PR #75 (`03f6c61`). Remove during a start left the data behind; this is in every release since 1.5.38, not only the catalog. Also fixed: an extension turned off and on again while starting stayed on without running. All three of its parts are in the catalog's load path (`runStart`, `WebExtensionHost.load`, `removeStoredData`); a qa-reviewer read them after the merge.
+- PRs #76, #77 and #78, through PR #57. #76: the macOS 26 flake was the test's (its stand-in for the background start never started it). #77: a failed update blanked every service page for 12.6 s at launch; now only its own extension waits. On 15 and 26 a page already open may need a reload before that extension answers it. #78: what an extension gave up while running is no new ask at its next update.
 
-**When #75 meets the catalog line, take all three of its parts by hand**: the `started` check before the unload (there in `runStart`, not `start`), the wait for a called-off load in `WebExtensionHost.load`, and the wait in `removeStoredData`. Keep its `ExtensionManagerTests` too. With only some of them, a removal can leave data behind or unload the extension while its data is being deleted. The catalog's host differs (`requireBackground`, the failed-worker wait), so the merge will conflict there. With Plus, `startEnabled` returns early when `mayRun()` is false: `pagesMayLoad` must still be called, which #77's `defer` at the top does as long as it stays above that guard.
+**Open, PR #81 `fix/cancel-waiting-load` → main. Merge it before any release that has the catalog.** Found in review of the merge, in the catalog's own code, so in no release. After a background fails, the next start waits up to 12 s for WebKit, and a turn-off or a removal in that time did not reach it: a staged update then ran with its switch off until Chorus quit, and a removed Safari extension started again and could store data nobody would delete. Each load now gives up if its extension was turned off or removed while it waited. Three tests, red first; CI green on 15 and 26 (run 51554073152).
+
+**Merging main into `feat/chorus-plus` can drop Plus gates with no conflict.** On 2026-12-24 git merged `ExtensionCatalogSection`, `ExtensionRow` and `ExtensionRowStatus` cleanly and lost their gates, since main had the same files without them. After a merge that touches Settings > Extensions, check that each of `withPlus`, `isHeld` and `HeldForPlusSection` is still used.
 
 PR #62 (offline launch, in 1.5.39). How it works: a page that fails with one of eight network errors (-1009, -1005, -1003, -1004, -1001, -1006, -1018, -1020) retries after 2, 4, 8 and 16 s, then every 30 s; when the network comes back, pages with a retry pending reload at once.
 - Watch: with Wi-Fi off, `/usr/bin/log show --info --last 5m --predicate 'subsystem == "com.nicojan.Chorus"'` should show `Paused polling` for network unreachable. If it does not, the Mac still sees another route (Ethernet, a Thunderbolt bridge), and only the slower backoff runs.
 - Watch: after Wi-Fi on, `Resuming polling`, and pages loaded within about 2 s. A page that needs 10 to 30 s means the immediate retry missed it.
-- Watch: no red dot left on a service that has plainly loaded, and Reload on one that had failed stays on its page (the race is fixed in #74).
+- Watch: no red dot left on a service that has plainly loaded, and Reload on one that had failed stays on its page.
 - Watch: whether a page shows Chorus's "Unable to connect" or the site's own offline screen. WhatsApp, Gmail and Slack may load from their own offline cache, and then Chorus's retry never runs.
 - Code findings, fixed in #74: going back online retries only pages with a retry armed, and -1200 (what a captive portal usually gives for HTTPS) is not in the list; a VPN coming up or a switch from Wi-Fi to Ethernet fires nothing; a host that never resolves retries every 30 s forever; no log line marks a retry.
 
-PRs #55 and #57 (extension catalog).
+PRs #55 and #57 (extension catalog). Both on main since 2026-12-24 (`73f90bd`, `d036be7`) on Nico's yes, before he had run this check, so run it before the release that ships them.
 - Watch: Get Proton Pass shows its permissions and sites in the confirm sheet; the log (`category == "Extensions"`) shows `Loaded extension Proton Pass` and `Started N extensions`.
 - Watch: a popup stuck on a spinner or saying it could not start.
 - Watch: fill one login on a service page that was already open when Proton Pass was added, without reloading.
 - Watch: Raindrop's popup shows the account after sign-in, and the saved bookmark appears on app.raindrop.io.
-- Watch: until #75 is in, wait 10 s after adding before Remove. A Remove sooner can say "couldn't reach the settings it stored" and leave the data, a Proton session included. Get it again after a Remove: it should start signed out.
-- Watch: the name on the row, in the Remove question and in the Update sheet match (fixed on the integration branch, not on #55/#57 themselves).
+- Watch: Get it again after a Remove: it should start signed out. A Remove within seconds of the add should work too (#75).
+- Watch: the name on the row, in the Remove question and in the Update sheet match.
 - The first-message fix (`c755a99`) does not run on macOS 27, so a test on this Mac cannot confirm it; CI on 15 and 26 covers it.
 - Code findings, fixed in #75, #77 and #78: Remove within about 10 s of an add, a launch or a turn-on leaves the stored data behind with a wrong alert; a failed update can hold every service page blank for 12 s or more at launch; a permission the extension dropped comes back as a new ask at the next update.
 
@@ -125,14 +127,20 @@ Build 55, tag `v1.5.42` on `d4d0578`. DMG 14,211,153 bytes, sha256 `e62f6e10…c
 
 ### Still open from 1.5.42
 
-- CI's Release check looks for four engine files and no `zh-Hant.lproj`. Add both folders (the app's and the engine bundle's) to that step in `test.yml`.
-- `WebExtensionTabs.swift:97` and `:134` put an English fragment ("closing a service from an extension") into a translated sentence. The error goes to the extension, so a user rarely sees it.
-- `LocalizationTests` does not pin that `zh-Hans` gets English.
+All three small ones are done in PR #79 (merged 2026-12-24, `6f979c6`): CI's Release step looks for both `zh-Hant.lproj` folders, the two extension errors are whole translated sentences, and `LocalizationTests` pins that Simplified Chinese gets English. It also translates and rewords an archive error the catalog had left in English.
 
-### New issues on GitHub, not looked into (2026-12-24)
+### New issues on GitHub
 
-- #69: Slack shows no badge in the rail until you open the service (two reporters; Teams and Gmail work for one of them).
+- #69: Slack shows no badge in the rail until you open the service (two reporters; Teams and Gmail work for one of them). Read 2026-12-24, not built. Slack has no `badgeJS`, so Chorus reads the page title, and only a number in brackets before the first " - ". Slack's web title has no such number (from memory: "general (Channel) - Acme - 2 new items - Slack"; check it in a signed-in Slack). Recommended: a `badgeJS` for Slack that adds up the red mention counts in its sidebar and returns null until the sidebar is there. Ferdium's recipe finds them at `.p-channel_sidebar__channel--unread:not(.p-channel_sidebar__channel--muted) .p-channel_sidebar__badge`; credit Ferdium. It needs one look at a signed-in Slack with an unread mention, so Nico or a reporter has to help.
 - #73: deep links to a service, to open one from Raycast. Plus already handles `chorus://` links on `feat/chorus-plus`, so a link to a service must not clash with `chorus://activate`.
+
+## Next release, 1.5.43: on main, not released (2026-12-24)
+
+Nico said to wait and add the icon fix. In it: #74, #75, the extension catalog (#55, #57, with #76 to #78), #79 and #80. **It is not a small release any more: the catalog is on main, and nobody has run its by-hand check.** Before releasing: merge #81, run the Proton Pass and Raindrop check above, raise `maxVersion` in `docs/announcement.json`, and ask Nico whether the catalog should ship free before Plus. Everyone who has Chorus by then keeps it for free.
+
+- PR #80 (`77ab72f`): a service Nico added for Uber kept its letter. Uber answers Chorus's request for an icon with 403, 404 or 406 on nearly every address; the page itself loads and names icons anyone can fetch. `PageIconFetcher` reads them after the page loads. It takes them only for a service with no icon or one under 32 px, never from another site or a sign-in page. Tried live, signed out: m.uber.com 150 px, ubereats.com 32 px, the auth.uber.com sign-in page 16 px (that page is now skipped, so riders.uber.com gets its icon after sign-in). Which address Nico used is not known.
+- Same PR: icons were refreshed only at launch. Chorus now also looks once a day for icons over a week old; when a site refuses, its page may replace the icon. An icon the user chose is never replaced.
+- App Store icons for services: considered 2026-12-24 and not built. A lookup tells Apple which services someone runs, a web address does not map to one app, and the site's touch icon is usually the same art.
 
 ## Released: 1.5.41 on 2026-12-19, three questions fixed
 

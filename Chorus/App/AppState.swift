@@ -684,6 +684,7 @@ final class AppState {
         let firstLaunch = UserDefaults.standard.string(forKey: Self.lastRunVersionKey) == nil
         let didUpdate = Self.recordLaunchVersionAndCheckUpdate()
         fetchMissingAndStaleFavicons(force: didUpdate)
+        startDailyIconRefresh()
         fetchCatalogIcons(force: didUpdate)
         preloadAfterExtensions()
         startTransientBadgeFetcher()
@@ -3733,6 +3734,9 @@ final class AppState {
         webViewPool.reattachContentBlocker()
     }
 
+    /// Finds an icon in a service's own page when Chorus could not fetch one.
+    @ObservationIgnored private lazy var pageIcons = PageIconFetcher(context: modelContainer.mainContext)
+
     private func setupHibernationCallbacks() {
         // Let the pool classify chat services (which it can't, since the category
         // lives in the catalog) so BOTH its sweeps — the idle timer and the LRU
@@ -3746,6 +3750,9 @@ final class AppState {
         webViewPool.onNavigationFinished = { [weak self] serviceID in
             guard let self,
                   let webView = self.webViewPool.liveWebView(for: serviceID) else { return }
+            Task { @MainActor [pageIcons = self.pageIcons, weak pool = self.webViewPool] in
+                await pageIcons.pageFinished(for: serviceID) { pool?.liveWebView(for: serviceID) }
+            }
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 await self.notificationManager.pollNow(
@@ -3920,6 +3927,18 @@ final class AppState {
         }
     }
 
+    /// Chorus can stay open for weeks, so it looks for week-old icons once a
+    /// day and not only at launch.
+    private func startDailyIconRefresh() {
+        Task { [weak self] in
+            while true {
+                try? await Task.sleep(for: .seconds(24 * 60 * 60))
+                guard let self else { return }
+                self.fetchMissingAndStaleFavicons()
+            }
+        }
+    }
+
     /// Fetches favicons for services that have none cached, and refreshes
     /// stale favicons (older than 7 days). Runs in a background Task to avoid
     /// blocking app launch.
@@ -3953,20 +3972,22 @@ final class AppState {
         // Capture IDs before the Task — model objects may be deleted during await
         let fetchEntries = needsFetch.map { (id: $0.id, url: $0.url, hadIcon: $0.fetchedIconData != nil) }
 
-        Task {
+        Task { [pageIcons, weak pool = webViewPool] in
+            var refused: [UUID] = []
             for entry in fetchEntries {
                 let data = await FaviconFetcher.shared.fetchFavicon(for: entry.url)
+                // No answer at all says nothing about the icon: the Mac may have
+                // just woken, with no network yet. Leave it for the next try.
+                if data == nil, await !FaviconFetcher.shared.siteAnswers(entry.url) { continue }
                 // Re-fetch the model — it may have been deleted while we were awaiting
                 let entryID = entry.id
                 let descriptor = FetchDescriptor<ServiceInstance>(predicate: #Predicate { $0.id == entryID })
                 guard let service = try? context.fetch(descriptor).first else { continue }
 
-                if let data {
-                    service.fetchedIconData = data
-                }
-                // Stamp on every attempt, success or failure, so a service whose
-                // favicon can't be fetched backs off instead of retrying every
-                // launch (a nil icon with a recent timestamp is "recently tried").
+                if let data { service.storeFetchedIcon(data) } else { refused.append(entryID) }
+                // Stamp a refusal too, so a service whose site gives no icon
+                // backs off instead of being asked at every launch (a nil icon
+                // with a recent timestamp is "recently tried").
                 service.faviconFetchedAt = Date()
             }
             do {
@@ -3975,6 +3996,12 @@ final class AppState {
             } catch {
                 AppLogger.dataStore.error("Failed to save refreshed favicons: \(error.localizedDescription)")
                 context.rollback()
+            }
+            // A site that refuses Chorus's request may still name an icon in
+            // its page. Without this, such an icon would never be refreshed.
+            refused.forEach(pageIcons.siteRefused)
+            for id in refused where pool?.liveWebView(for: id) != nil {
+                await pageIcons.pageFinished(for: id) { pool?.liveWebView(for: id) }
             }
         }
     }
@@ -4066,8 +4093,7 @@ final class AppState {
                         let entryID = entry.id
                         let desc = FetchDescriptor<ServiceInstance>(predicate: #Predicate { $0.id == entryID })
                         guard let service = try? context.fetch(desc).first else { continue }
-                        service.fetchedIconData = data
-                        service.faviconFetchedAt = Date()
+                        service.storeFetchedIcon(data)
                     }
                     do {
                         try context.save()

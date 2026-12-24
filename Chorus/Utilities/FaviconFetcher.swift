@@ -9,7 +9,7 @@ actor FaviconFetcher {
     /// host can be a private one (a self-hosted Mattermost, an internal mail
     /// server) typed into "Add service". Every other source in this file is
     /// fetched from the service's own host, so this is the one third party in
-    /// the path. `AppState` pushes the preference in on load and on change.
+    /// the path, bar the icons a page itself names on another host. `AppState` pushes the preference in on load and on change.
     private var googleFallbackEnabled = false
 
     func setGoogleFallbackEnabled(_ enabled: Bool) {
@@ -96,6 +96,49 @@ actor FaviconFetcher {
         }
 
         return nil
+    }
+
+    /// Whether the site answers at all, whatever it says. Tells a site that
+    /// refuses to give its icon from a Mac that is offline.
+    func siteAnswers(_ urlString: String) async -> Bool {
+        guard let url = URL(string: urlString) else { return false }
+        let request = URLRequest(url: url, timeoutInterval: 10)
+        guard let (_, response) = try? await Self.session.bytes(for: request, delegate: Self.redirectGuard) else { return false }
+        return response is HTTPURLResponse
+    }
+
+    /// The icon to keep of those a loaded page names (see `PageIconFetcher`).
+    func fetchIcon(from links: [IconLink]) async -> Data? {
+        await Self.bestIcon(of: links) { link in
+            guard let url = URL(string: link.url), Self.isFetchableIconURL(url),
+                  let data = await self.fetchURL(link.url)?.data
+            else { return nil }
+            return await self.storable(data)
+        }
+    }
+
+    /// The first icon that loads and is large enough, in the order given, or
+    /// else the largest that loads.
+    nonisolated static func bestIcon(of links: [IconLink], load: @Sendable (IconLink) async -> Data?) async -> Data? {
+        var best: Data?
+        for link in links {
+            guard let icon = await load(link) else { continue }
+            if IconThumbnail.width(of: icon) >= ServiceInstance.smallestGoodIcon { return icon }
+            if IconThumbnail.width(of: icon) > IconThumbnail.width(of: best) { best = icon }
+        }
+        return best
+    }
+
+    /// The size a link promises, or nil when it is not an icon link. An SVG is
+    /// sharp at any size, so it goes first. A touch icon with no size counts as
+    /// 180, the size sites draw it at, so it goes before a favicon that may be 16.
+    nonisolated static func iconSize(rel: String, sizes: String, url: URL) -> Int? {
+        let tokens = Set(rel.lowercased().split(whereSeparator: \.isWhitespace).map(String.init))
+        let isTouchIcon = tokens.contains("apple-touch-icon") || tokens.contains("apple-touch-icon-precomposed")
+        guard isTouchIcon || tokens.contains("icon") else { return nil }
+        if sizes.lowercased().contains("any") || url.pathExtension.lowercased() == "svg" { return .max }
+        let declared = largestIconSize(from: sizes)
+        return declared == 0 && isTouchIcon ? 180 : declared
     }
 
     /// Whether an icon URL parsed from page HTML is safe to fetch: http/https
@@ -243,6 +286,14 @@ actor FaviconFetcher {
     /// guard only ever sees the first URL. Stateless, so one shared instance.
     private static let redirectGuard = FaviconRedirectGuard()
 
+    /// A request's own timeout counts only silence, so a host that sends a byte
+    /// now and then could hold a fetch open for good. This one ends in 30 s.
+    private static let session: URLSession = {
+        let configuration = URLSessionConfiguration.default
+        configuration.timeoutIntervalForResource = 30
+        return URLSession(configuration: configuration)
+    }()
+
     /// A fetched body together with the URL it was finally served from, which
     /// differs from the requested one whenever a redirect was followed. The
     /// caller needs the final URL to resolve a document's relative icon hrefs.
@@ -259,7 +310,7 @@ actor FaviconFetcher {
             // Stream so we can stop at the cap instead of buffering an unbounded
             // response all at once (memory DoS via an oversized favicon/HTML body).
             // The per-task delegate re-checks each redirect target (SSRF guard).
-            let (bytes, response) = try await URLSession.shared.bytes(for: request, delegate: Self.redirectGuard)
+            let (bytes, response) = try await Self.session.bytes(for: request, delegate: Self.redirectGuard)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
                 return nil
             }
