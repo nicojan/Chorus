@@ -328,10 +328,13 @@ final class LocalPageServer: @unchecked Sendable {
     private let silentConnections: Int
     /// Where "/" sends the browser, if anywhere.
     private let redirect: String?
+    private let body: String
     private let requested = OSAllocatedUnfairLock(initialState: [String]())
 
-    init(port: NWEndpoint.Port, silentConnections: Int = 0, redirectsTo redirect: String? = nil) {
+    init(port: NWEndpoint.Port, silentConnections: Int = 0, redirectsTo redirect: String? = nil,
+         body: String = "<html><body>up</body></html>") {
         self.port = port
+        self.body = body
         self.silentConnections = silentConnections
         self.redirect = redirect
     }
@@ -372,7 +375,7 @@ final class LocalPageServer: @unchecked Sendable {
         params.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: port)
         let listener = try NWListener(using: params)
         self.listener = listener
-        listener.newConnectionHandler = { [queue, requested, silentConnections, redirect] connection in
+        listener.newConnectionHandler = { [queue, requested, silentConnections, redirect, body] connection in
             connection.start(queue: queue)
             connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { data, _, _, _ in
                 guard let data else { return connection.cancel() }
@@ -387,7 +390,6 @@ final class LocalPageServer: @unchecked Sendable {
                     return connection.send(content: Data(answer.utf8), completion: .contentProcessed { _ in connection.cancel() })
                 }
                 guard number > silentConnections else { return }
-                let body = "<html><body>up</body></html>"
                 let response = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)"
                 connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in
                     connection.cancel()

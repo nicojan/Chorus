@@ -9,11 +9,14 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 - Settings > Extensions now lists extensions we tried in Chorus: Bitwarden, Proton Pass, uBlock Origin Lite, Consent-O-Matic, Simple Translate, To DeepL, Obsidian Web Clipper, Raindrop.io, Read Aloud, SponsorBlock, DeArrow and Return YouTube Dislike. Click Get and Chorus downloads the extension from its publisher, on GitHub or addons.mozilla.org, checks the file, and shows what it will be able to do before it goes on. Chorus looks for new versions when it opens and once a day after that, and installs a new version the next time it starts. If a new version asks for more than you allowed, it waits for your OK on the extension's row. Turn off "Update extensions automatically" to update by hand instead. If a new version won't start, Chorus keeps the one you had and doesn't offer that version again. If you added one of these yourself, from a file or with a Mac app, its row says so and doesn't offer a second copy. Chorus doesn't update the copy you added. To ask for another extension, click "Suggest an Extension", which opens a form on GitHub.
 
+## [1.5.43] - 2026-12-25
+
 ### Fixed
 
+- Gmail, when signed out in a space you hadn't opened, could slow your whole Mac. Every three minutes Chorus loaded it to count unread mail, and each time could leave behind a hung process that used a full CPU core. Chorus now ends a page that stops answering. After two such checks in a row it leaves that service alone until you open it.
+- After a network problem, a service could stay on "Unable to connect", or keep its orange dot after its page had loaded. Chorus now also tries a page again when a Wi-Fi sign-in page got in the way, when you turn on a VPN, and when your Mac moves from Wi-Fi to Ethernet. If a server stays down for ten minutes, Chorus asks it every five minutes instead of every 30 seconds.
 - If you removed an extension within a few seconds of adding it or turning it on, Chorus could say it couldn't reach the settings it stored, and left them on your Mac. Chorus now deletes them.
 - An extension you turned off and on again while it was starting could stay switched on without running. It now starts.
-- After a network problem, a service could stay on "Unable to connect", or keep its orange dot after its page had loaded. Chorus now also tries a page again when a Wi-Fi sign-in page got in the way, when you turn on a VPN, and when your Mac moves from Wi-Fi to Ethernet. If a server stays down for ten minutes, Chorus asks it every five minutes instead of every 30 seconds.
 - A service whose site refuses Chorus's request for its icon, such as Uber, showed a letter. Chorus now uses the icon the page names once it loads.
 - Chorus refreshed service icons only when it started. It now also looks once a day for icons more than a week old. It never replaces an icon you chose yourself.
 
