@@ -145,6 +145,7 @@
 		F1E3E4A757954012789BD79D /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = F63EF11A2754495AEB09C97E /* Sparkle */; };
 		F252B7BF335E3F4DC10E2D4C /* ExtensionManager+Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F91191B72D7AABE45E4B1D0B /* ExtensionManager+Catalog.swift */; };
 		F369648B855D9C624FE11F7C /* FerdiumGapsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25154F5D22DA7EE91EE5629A /* FerdiumGapsTests.swift */; };
+		F42E75BDF58FC8EDD0E557A2 /* SlackBadgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A06E553619650DA6A11A9B8B /* SlackBadgeTests.swift */; };
 		F485F694BEA64C6EDA2CD167 /* SheetQuit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29C26C37D627ADE04B904988 /* SheetQuit.swift */; };
 		F709F5524B2146C260A0BCB0 /* BadgeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 706D85D3C09C182826CD4EBA /* BadgeManager.swift */; };
 		F830D462B91D7D7291512AE1 /* ExtensionPermissionPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69440138A0D3BA9EE846094B /* ExtensionPermissionPrompt.swift */; };
@@ -254,6 +255,7 @@
 		9D811CC9D75730152E17859C /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		9DD5F8F7C2450C88FA1A3886 /* EditServiceSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditServiceSheet.swift; sourceTree = "<group>"; };
 		9EDCAF66B6DD05BA3A244E9E /* EmojiData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiData.swift; sourceTree = "<group>"; };
+		A06E553619650DA6A11A9B8B /* SlackBadgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlackBadgeTests.swift; sourceTree = "<group>"; };
 		A18DC8BE4A80CCF628333913 /* SpinningArcTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpinningArcTests.swift; sourceTree = "<group>"; };
 		A57E5D591EBF1C07CB81460D /* CountPulseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountPulseTests.swift; sourceTree = "<group>"; };
 		A6CCFAE0F53BA8609148D7DE /* ExtensionInstallSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionInstallSheets.swift; sourceTree = "<group>"; };
@@ -628,6 +630,7 @@
 				9685F17CCE71FDC093EBA783 /* RailTests.swift */,
 				5EF2976D44710831E7BF0ECF /* RemoveExtensionQuestionTests.swift */,
 				FE5EE9E12645C01E926701B1 /* SignInSharingTests.swift */,
+				A06E553619650DA6A11A9B8B /* SlackBadgeTests.swift */,
 				7CC243589A3ABE54D63FBD55 /* SpaceDeletionTests.swift */,
 				A18DC8BE4A80CCF628333913 /* SpinningArcTests.swift */,
 				E7F6622E313027CCFE7EA483 /* WebSurfaceTests.swift */,
@@ -876,6 +879,7 @@
 				BA1476755637D56C12D39BC0 /* RailTests.swift in Sources */,
 				2DC3D62F3B04AC2E5562FD53 /* RemoveExtensionQuestionTests.swift in Sources */,
 				3887C76A1F694AF9B197C9C6 /* SignInSharingTests.swift in Sources */,
+				F42E75BDF58FC8EDD0E557A2 /* SlackBadgeTests.swift in Sources */,
 				6EBC35BCC8D903B8FBCCEFA2 /* SpaceDeletionTests.swift in Sources */,
 				31DE59572FF52C55FF5D1170 /* SpinningArcTests.swift in Sources */,
 				9A0520E87ACAE8A56BC23625 /* WebSurfaceTests.swift in Sources */,

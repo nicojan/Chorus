@@ -20,6 +20,10 @@ struct ServiceCatalogEntry: Codable, Identifiable, Hashable {
     /// doesn't make the user look away. Optional so entries without the key still
     /// decode (nil → not presence-sensitive).
     let presenceSensitive: Bool?
+    /// True when `badgeJS` reads the page title rather than what is on screen
+    /// (Slack). A title stays right in the background, so a zero read there may
+    /// clear the badge. Optional so entries without the key still decode.
+    let badgeReadsTitle: Bool?
 
     /// The category and the description in the language in use. They come from
     /// ServiceCatalog.json, so the compiler never sees them: their translations
