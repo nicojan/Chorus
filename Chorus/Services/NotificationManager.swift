@@ -123,12 +123,17 @@ final class NotificationManager {
         // selector may not have hydrated, so a background read of 0 stays
         // raise-only (won't clear). A title-based service reads its (reliable)
         // title with the normal clearing behavior.
-        let hasSelector = catalogEntry?.badgeJS != nil
+        let mayClear = backgroundReadMayClear(catalogEntry)
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(30))
             guard let manager = weakSelf(), let webView = weakWebView(), !Task.isCancelled else { break }
-            await manager.pollPrimaryCount(webView: webView, instanceID: instanceID, isMuted: isMuted(), showBadge: showBadge(), catalogEntry: catalogEntry, resetToZero: !hasSelector)
+            await manager.pollPrimaryCount(webView: webView, instanceID: instanceID, isMuted: isMuted(), showBadge: showBadge(), catalogEntry: catalogEntry, resetToZero: mayClear)
         }
+    }
+
+    /// Whether a zero read while the service is off screen may clear its badge.
+    nonisolated static func backgroundReadMayClear(_ entry: ServiceCatalogEntry?) -> Bool {
+        entry?.badgeJS == nil || entry?.badgeReadsTitle == true
     }
 
     func stopPolling(for instanceID: UUID) {

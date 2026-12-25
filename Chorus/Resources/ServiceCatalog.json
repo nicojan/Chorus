@@ -40,7 +40,8 @@
         "name": "Slack",
         "url": "https://app.slack.com/client",
         "category": "Messaging",
-        "badgeJS": "(()=>{const c='.p-channel_sidebar__channel';if(!document.querySelector(c))return null;let n=0;for(const b of document.querySelectorAll(c+'--unread:not('+c+'--muted) .p-channel_sidebar__badge')){const m=b.textContent.replace(/,/g,'').match(/\\d+/);n+=m?parseInt(m[0],10):1}return n})()",
+        "badgeJS": "(()=>{const t=document.title;if(!/.+ - Slack(?= |$)/.test(t))return null;const m=t.match(/(?:^| - )(\\d[\\d.,\\s]*?)\\s?(?:new items?|neues? Elemente?|nuevos? elementos?|elementos? nuevos?|nouvel élément|nouveaux éléments|nuov[oi] element[oi]|個の新しいアイテム|개의 새 항목|novos? ite(?:m|ns)|个新项目|個新項目) - Slack(?= |$)/);return m?parseInt(m[1].replace(/\\D/g,''),10):0})()",
+        "badgeReadsTitle": true,
         "userAgent": null,
         "description": "Team messaging and collaboration"
     },
