@@ -132,7 +132,9 @@ final class AppState {
     /// Drives the Find-in-Page overlay in WebContentView. Toggled by Cmd-F.
     var findInPageVisible = false
     /// Whether the menu bar status item (`MenuBarExtra`) is shown.
-    var showMenuBarExtra = false
+    private(set) var showMenuBarExtra = false
+    /// Where the user asked Chorus to show itself.
+    @ObservationIgnored private var presenceMode = AppPresenceMode.dock
 
     /// The head of the camera/microphone permission-prompt queue, or nil when no
     /// prompt is showing. Drives the alert in ContentView. Only ever set on the
@@ -3612,13 +3614,14 @@ final class AppState {
 
         let resolvedShowBadge = prefs?.showBadgeCountInDock ?? true
         let resolvedPresenceMode = prefs?.appPresenceMode ?? .dock
+        presenceMode = resolvedPresenceMode
         showMenuBarExtra = resolvedPresenceMode.showsInMenuBar
         Task { @MainActor in
             // Launch AppKit-facing setup is now safe (past the init runloop tick).
             // Flip the flag first so the DND `didSet`s become live from here on.
             self.isLaunchComplete = true
             self.badgeManager.showBadgeCountInDock = resolvedShowBadge
-            AppPresenceManager().apply(mode: resolvedPresenceMode)
+            self.applyDockIcon()
             // Apply any active quiet-hours schedule now, then keep it current.
             self.refreshEffectiveDoNotDisturb()
             self.startQuietHoursTimer()
@@ -3644,11 +3647,28 @@ final class AppState {
         })
     }
 
+    /// SwiftUI reports that the menu bar icon went away, because the user
+    /// dragged it off or hid it in System Settings. In "Menu bar only" it was
+    /// the only way into Chorus, so the Dock icon comes back until the next
+    /// launch. SwiftUI also writes the value it already has; that is ignored.
+    func menuBarIconPresenceChanged(to shown: Bool) {
+        guard shown != showMenuBarExtra else { return }
+        showMenuBarExtra = shown
+        applyDockIcon()
+    }
+
+    /// Shows the Dock icon when the mode asks for it, or when there is no menu
+    /// bar icon to reach Chorus by.
+    private func applyDockIcon() {
+        AppPresenceManager().apply(mode: showMenuBarExtra ? presenceMode : .dock)
+    }
+
     /// Applies the chosen Dock / menu bar presence mode to both the SwiftUI
     /// `MenuBarExtra` and AppKit's activation policy.
     func applyPresenceMode(_ mode: AppPresenceMode) {
+        presenceMode = mode
         showMenuBarExtra = mode.showsInMenuBar
-        AppPresenceManager().apply(mode: mode)
+        applyDockIcon()
     }
 
     /// Re-evaluates the effective Light/Dark appearance and, when it actually

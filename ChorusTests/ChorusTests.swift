@@ -7638,4 +7638,39 @@ final class ChorusTests: XCTestCase {
         XCTAssertFalse(state.showMenuBarExtra)
     }
 
+    /// SwiftUI tells the app when the user drags the icon off the menu bar. In
+    /// "Menu bar only" that icon is the only way in, so the Dock icon comes back.
+    @MainActor
+    func testRemovingTheOnlyIconBringsBackTheDockIcon() {
+        let state = AppState()
+        defer { state.applyPresenceMode(.dock) }
+        state.applyPresenceMode(.menuBar)
+        XCTAssertEqual(NSApp.activationPolicy(), .accessory)
+        state.menuBarIconPresenceChanged(to: false)
+        XCTAssertFalse(state.showMenuBarExtra)
+        XCTAssertEqual(NSApp.activationPolicy(), .regular)
+
+        state.applyPresenceMode(.menuBar)
+        XCTAssertTrue(state.showMenuBarExtra, "choosing the menu bar again puts the icon back")
+        XCTAssertEqual(NSApp.activationPolicy(), .accessory)
+    }
+
+    /// SwiftUI may write the value it already has. That is not the user
+    /// removing the icon.
+    @MainActor
+    func testRepeatedMenuBarIconWritesChangeNothing() {
+        let state = AppState()
+        defer { state.applyPresenceMode(.dock) }
+        state.applyPresenceMode(.menuBar)
+        state.menuBarIconPresenceChanged(to: true)
+        XCTAssertTrue(state.showMenuBarExtra)
+        XCTAssertEqual(NSApp.activationPolicy(), .accessory)
+    }
+
+    /// Closing the window keeps Chorus running, with or without a menu bar icon.
+    @MainActor
+    func testClosingTheLastWindowDoesNotQuit() {
+        let delegate: NSApplicationDelegate = ChorusAppDelegate()
+        XCTAssertEqual(delegate.applicationShouldTerminateAfterLastWindowClosed?(NSApp), false)
+    }
 }

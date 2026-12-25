@@ -143,6 +143,13 @@ final class ChorusAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Chorus runs on with its window closed, for badges and notifications.
+    /// Without this, SwiftUI may quit an app whose only scene is a `Window`
+    /// and whose menu bar icon is hidden.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let start = ContinuousClock.now
         let reason = SheetQuit.reason ?? .other
