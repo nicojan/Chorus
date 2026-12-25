@@ -3,6 +3,27 @@
     <channel>
         <title>Chorus</title>
         <item>
+            <title>1.5.43</title>
+            <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.43</link>
+            <pubDate>Fri, 25 Dec 2026 14:50:24 +0800</pubDate>
+            <sparkle:version>56</sparkle:version>
+            <sparkle:shortVersionString>1.5.43</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<p>Chorus 1.5.43 stops a signed-out Gmail from slowing your Mac, gets services back after a network problem, and fixes missing service icons.</p>
+<h3>Fixed</h3>
+<ul>
+<li>Gmail, when signed out in a space you hadn't opened, could slow your whole Mac. Every three minutes Chorus loaded it to count unread mail, and each time could leave behind a hung process that used a full CPU core. Chorus now ends a page that stops answering. After two such checks in a row it leaves that service alone until you open it.</li>
+<li>After a network problem, a service could stay on "Unable to connect", or keep its orange dot after its page had loaded. Chorus now also tries a page again when a Wi-Fi sign-in page got in the way, when you turn on a VPN, and when your Mac moves from Wi-Fi to Ethernet. If a server stays down for ten minutes, Chorus asks it every five minutes instead of every 30 seconds.</li>
+<li>If you removed an extension within a few seconds of adding it or turning it on, Chorus could say it couldn't reach the settings it stored, and left them on your Mac. Chorus now deletes them.</li>
+<li>An extension you turned off and on again while it was starting could stay switched on without running. It now starts.</li>
+<li>A service whose site refuses Chorus's request for its icon, such as Uber, showed a letter. Chorus now uses the icon the page names once it loads.</li>
+<li>Chorus refreshed service icons only when it started. It now also looks once a day for icons more than a week old. It never replaces an icon you chose yourself.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/nicojan/Chorus/releases/download/v1.5.43/Chorus-1.5.43.dmg" length="14292769" type="application/octet-stream" sparkle:edSignature="Q6lveBtByFvyU4r9EWrkBtv+bVimydDCS8w6/LpE/IluC8qw8Qnf/0ReCemoHem1T32boHE5c6Q82bdPkNG5Ag=="/>
+        </item>
+        <item>
             <title>1.5.42</title>
             <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.42</link>
             <pubDate>Thu, 24 Dec 2026 14:42:04 +0800</pubDate>
