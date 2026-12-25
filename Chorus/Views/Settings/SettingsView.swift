@@ -94,7 +94,7 @@ struct GeneralSettingsView: View {
     // `Window("Chorus", id: "main")`. The recovery sheet is only attached to
     // the main window, so setting `isShowingStoreRecovery` from here alone
     // would attach it behind Settings — or, if the user had closed the main
-    // window (the MenuBarExtra keeps the app alive), attach it to nothing at
+    // window (Chorus runs on without it), attach it to nothing at
     // all, latching the flag `true` with no sheet visible. `openWindow(id:)`
     // on a `Window` (a singleton scene, not a `WindowGroup`) brings that
     // existing window to the front rather than creating a duplicate — or
@@ -125,7 +125,7 @@ struct GeneralSettingsView: View {
                     get: { prefs.appPresenceMode },
                     set: { mode in
                         ensurePrefs().appPresenceMode = mode
-                        presenceManager.apply(mode: mode)
+                        appState.applyPresenceMode(mode)
                         save("app presence mode")
                     }
                 )) {
