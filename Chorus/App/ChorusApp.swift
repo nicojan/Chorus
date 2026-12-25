@@ -183,7 +183,10 @@ struct ChorusApp: App {
             }
         }
 
-        MenuBarExtra("Chorus", systemImage: "square.grid.2x2") {
+        MenuBarExtra("Chorus", systemImage: "square.grid.2x2", isInserted: Binding(
+            get: { appState.showMenuBarExtra },
+            set: { appState.menuBarIconPresenceChanged(to: $0) }
+        )) {
             MenuBarView()
                 .environment(appState)
                 .modelContainer(appState.modelContainer)
