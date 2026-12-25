@@ -362,11 +362,32 @@ final class LocalPageServer: @unchecked Sendable {
             }
             probe.start(queue: queue)
         }
-        probe.cancel()
+        // `cancel` returns before the port is free. Wait until it is, or the
+        // server that takes the port next can fail with "address in use".
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            probe.stateUpdateHandler = { state in
+                guard case .cancelled = state else { return }
+                probe.stateUpdateHandler = nil
+                continuation.resume()
+            }
+            probe.cancel()
+        }
         return port
     }
 
+    /// Another process may still hold the port for a moment, so an address in
+    /// use is tried again for up to two seconds.
     func start() async throws {
+        for _ in 0..<20 {
+            do { return try await startOnce() } catch NWError.posix(.EADDRINUSE) {
+                listener?.cancel()
+                try await Task.sleep(for: .milliseconds(100))
+            }
+        }
+        try await startOnce()
+    }
+
+    private func startOnce() async throws {
         let params = NWParameters.tcp
         params.allowLocalEndpointReuse = true
         params.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: port)
