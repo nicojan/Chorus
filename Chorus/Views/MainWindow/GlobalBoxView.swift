@@ -52,7 +52,8 @@ struct GlobalBoxView<Row: View>: View {
             HeightCap(height: max(0, maxHeight - 2 * ChorusCard.railPadding)) {
                 ViewThatFits(in: .vertical) {
                     stack
-                    FadingVerticalScrollView { stack }
+                    FadingVerticalScrollView { stack.padding(BadgeOverhang.room) }
+                        .padding(-BadgeOverhang.room)
                 }
             }
         } else {
