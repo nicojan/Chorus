@@ -26,6 +26,7 @@ public final class InAppBrowserWindow: NSObject, WKNavigationDelegate, WKUIDeleg
     private let window: NSWindow
     private let webView: WKWebView
     private var titleObservation: NSKeyValueObservation?
+    private var onClose: ((WKWebView) -> Void)?
 
     /// Opens `url` in a new in-app browser window. Callers gate the scheme (see
     /// `WebViewCoordinator.shouldOpenInAppBrowser`); only http/https should reach
@@ -34,14 +35,38 @@ public final class InAppBrowserWindow: NSObject, WKNavigationDelegate, WKUIDeleg
         openWindows.insert(InAppBrowserWindow(url: url))
     }
 
-    private init(url: URL) {
+    /// Opens a site an extension works with, such as the one it signs in on,
+    /// in the extensions' own `store` and with their `controller`: the
+    /// extension then shares the sign-in, and its scripts run in the page.
+    /// `onOpen` runs before the page loads.
+    @available(macOS 15.4, *)
+    static func openForExtension(
+        _ url: URL,
+        store: WKWebsiteDataStore,
+        controller: WKWebExtensionController,
+        onOpen: (WKWebView) -> Void,
+        onClose: @escaping (WKWebView) -> Void
+    ) {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = store
+        config.webExtensionController = controller
+        let browser = InAppBrowserWindow(url: url, configuration: config, onOpen: onOpen)
+        browser.onClose = onClose
+        openWindows.insert(browser)
+    }
+
+    private convenience init(url: URL) {
         // An ephemeral (non-persistent) store per window: external browsing stays
         // out of the services' per-service sessions AND leaves nothing on disk, so
         // each throwaway link window starts clean and two of them can't be
         // correlated through a shared cookie jar.
-        let size = NSRect(x: 0, y: 0, width: 1100, height: 800)
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
+        self.init(url: url, configuration: config)
+    }
+
+    private init(url: URL, configuration config: WKWebViewConfiguration, onOpen: (WKWebView) -> Void = { _ in }) {
+        let size = NSRect(x: 0, y: 0, width: 1100, height: 800)
         config.userContentController.addUserScript(UserScriptManager.windowSizeScript)
         webView = WKWebView(frame: size, configuration: config)
         // WebKit's default agent makes Google and others call the browser
@@ -81,6 +106,7 @@ public final class InAppBrowserWindow: NSObject, WKNavigationDelegate, WKUIDeleg
             object: window
         )
 
+        onOpen(webView)
         webView.load(URLRequest(url: url))
     }
 
@@ -92,6 +118,8 @@ public final class InAppBrowserWindow: NSObject, WKNavigationDelegate, WKUIDeleg
     @objc private func windowWillClose(_ notification: Notification) {
         titleObservation?.invalidate()
         titleObservation = nil
+        onClose?(webView)
+        onClose = nil
         webView.navigationDelegate = nil
         webView.uiDelegate = nil
         NotificationCenter.default.removeObserver(
@@ -150,6 +178,11 @@ public final class InAppBrowserWindow: NSObject, WKNavigationDelegate, WKUIDeleg
             WebViewCoordinator.openExternally(url)
         }
         return .cancel
+    }
+
+    /// `window.close()` from the page, which a sign-in page may call when done.
+    public func webViewDidClose(_ webView: WKWebView) {
+        window.close()
     }
 
     /// `window.open` inside the in-app browser loads in the same window rather

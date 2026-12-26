@@ -9,23 +9,27 @@ import WebKit
 /// Same lifecycle rules as `InAppBrowserWindow`: a strong reference held in a
 /// set, `isReleasedWhenClosed = false`, cleanup on `willClose`.
 @MainActor
-final class ExtensionPageWindow: NSObject, WKUIDelegate {
+final class ExtensionPageWindow: NSObject, WKNavigationDelegate, WKUIDelegate {
     private static var openWindows: Set<ExtensionPageWindow> = []
 
     private let window: NSWindow
     private let webView: WKWebView
+    /// Takes a web address the page links to. WebKit refuses to load one in
+    /// this window, and without this the click did nothing.
+    private let onLeave: (URL) -> Void
 
     /// Opens `url`, or brings an open window showing it to the front.
-    static func open(url: URL, configuration: WKWebViewConfiguration, title: String) {
+    static func open(url: URL, configuration: WKWebViewConfiguration, title: String, onLeave: @escaping (URL) -> Void) {
         if let existing = openWindows.first(where: { $0.webView.url == url }) {
             existing.window.makeKeyAndOrderFront(nil)
             NSApp.activate()
             return
         }
-        openWindows.insert(ExtensionPageWindow(url: url, configuration: configuration, title: title))
+        openWindows.insert(ExtensionPageWindow(url: url, configuration: configuration, title: title, onLeave: onLeave))
     }
 
-    private init(url: URL, configuration: WKWebViewConfiguration, title: String) {
+    private init(url: URL, configuration: WKWebViewConfiguration, title: String, onLeave: @escaping (URL) -> Void) {
+        self.onLeave = onLeave
         let size = NSRect(x: 0, y: 0, width: 760, height: 620)
         webView = WKWebView(frame: size, configuration: configuration)
         window = NSWindow(
@@ -35,6 +39,7 @@ final class ExtensionPageWindow: NSObject, WKUIDelegate {
             defer: false
         )
         super.init()
+        webView.navigationDelegate = self
         webView.uiDelegate = self
         #if DEBUG
         webView.isInspectable = true
@@ -55,9 +60,30 @@ final class ExtensionPageWindow: NSObject, WKUIDelegate {
     }
 
     @objc private func windowWillClose(_ notification: Notification) {
+        webView.navigationDelegate = nil
         webView.uiDelegate = nil
         NotificationCenter.default.removeObserver(self, name: NSWindow.willCloseNotification, object: window)
         Task { @MainActor in Self.openWindows.remove(self) }
+    }
+
+    /// Links out, such as a welcome page's "Continue with Google". One for a
+    /// new window has no target frame.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+        guard let url = navigationAction.request.url,
+              navigationAction.targetFrame?.isMainFrame != false,
+              Self.isWeb(url) else { return .allow }
+        onLeave(url)
+        return .cancel
+    }
+
+    /// What is left: another of the extension's own pages in a new window.
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = navigationAction.request.url { onLeave(url) }
+        return nil
+    }
+
+    private static func isWeb(_ url: URL) -> Bool {
+        ["http", "https"].contains(url.scheme?.lowercased())
     }
 
     /// `window.close()` from the page, which settings pages use for a Done

@@ -419,7 +419,7 @@ final class ExtensionManager {
             host.unload(id)
             // Loads the extension from its folder to reach its data, so the
             // folders go after this.
-            dataRemoved = await host.removeStoredData(for: record, library: library)
+            dataRemoved = await host.removeStoredData(for: record, library: library, others: records)
         }
         // A list that did not save still names the folders; the launch sweep
         // takes them once a later save drops the record.

@@ -19,16 +19,16 @@ enum WebExtensionAdapterError: LocalizedError {
 }
 
 /// A service page, or a tab inside a service, as an extension sees it: one
-/// browser tab. Chorus's services all count as tabs of one window.
+/// browser tab. A page in a window an extension opened has no service. Chorus's services all count as tabs of one window.
 @available(macOS 15.4, *)
 @MainActor
 final class WebExtensionTab: NSObject, WKWebExtensionTab {
     weak var webView: WKWebView?
-    let serviceID: UUID
+    let serviceID: UUID?
     weak var host: WebExtensionHost?
     private var observations: [NSKeyValueObservation] = []
 
-    init(webView: WKWebView, serviceID: UUID, host: WebExtensionHost) {
+    init(webView: WKWebView, serviceID: UUID?, host: WebExtensionHost) {
         self.webView = webView
         self.serviceID = serviceID
         self.host = host
@@ -93,12 +93,19 @@ final class WebExtensionTab: NSObject, WKWebExtensionTab {
     }
 
     func activate(for context: WKWebExtensionContext, completionHandler: @escaping (Error?) -> Void) {
-        host?.onActivateService?(serviceID)
+        if let serviceID {
+            host?.onActivateService?(serviceID)
+        } else {
+            NSApp.activate()
+            webView?.window?.makeKeyAndOrderFront(nil)
+        }
         completionHandler(nil)
     }
 
     func close(for context: WKWebExtensionContext, completionHandler: @escaping (Error?) -> Void) {
-        completionHandler(WebExtensionAdapterError.cannotCloseService)
+        guard serviceID == nil else { return completionHandler(WebExtensionAdapterError.cannotCloseService) }
+        webView?.window?.close()
+        completionHandler(nil)
     }
 }
 

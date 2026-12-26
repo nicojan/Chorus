@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import Chorus
 @testable import ChorusEngine
@@ -16,6 +17,12 @@ final class ExtensionCatalogTests: XCTestCase {
     /// Catches a typo the lossy decode would hide, and a renamed id.
     func testBundledCatalogHasTheTwelveCheckedEntries() {
         XCTAssertEqual(catalog.entries.map(\.id), pinnedIDs)
+    }
+
+    func testEveryEntryHasABundledIcon() {
+        for entry in catalog.entries {
+            XCTAssertNotNil(NSImage(named: entry.iconAssetName), "\(entry.id): run scripts/catalog_extension_icons.py")
+        }
     }
 
     func testNoDarkReaderOrViolentmonkey() {
