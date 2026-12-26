@@ -1,5 +1,13 @@
 # Open items
 
+## Open: three pull requests from Nico's extension check (2026-12-26)
+
+- PR #88 (`fix/extension-sign-in`): extensions can sign in, and the catalog shows their icons. By hand on this Mac: Raindrop's Sign in, then a saved bookmark; a Proton Pass sign-in and one fill. Before macOS 27.3 WebKit keeps the cookie from the extension, so Raindrop's row says it needs 27.3.
+- `feat/extension-shortcuts`, on top of #88: extension keyboard shortcuts. By hand: Control-X saves a page to Raindrop; Command-Shift-L fills from Bitwarden while the app lock is off.
+- PR #89 (`feat/webkit-dark-mode`): on 27.3 a service set to a dark theme uses the engine behind Safari's Adaptive Dark Mode. By hand: compare it with Dark Reader on the real services, watch for a white flash as a page loads, and check that a service's open tabs follow the switch.
+
+WebKit features looked at on 2026-12-26 and not built: `WKWebpagePreferences.globalPrivacyControlEnabled` (27.0), a "don't sell my data" header as one switch in Privacy; `requestGeolocationPermissionForOrigin` in `WKUIDelegate` (27.0), a location question per service like the camera's; `WKWebView.fetchData`/`restoreData` (26.0), which could keep a page's session storage through hibernation.
+
 ## Released: 1.5.42 on 2026-12-24, Traditional Chinese
 
 Build 55, tag `v1.5.42` on `d4d0578`. DMG 14,211,153 bytes, sha256 `e62f6e10…c57f`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Built with `hdiutil`. Appcast `fc6a10d`, served by both feeds. Cask `f0c58e4` here, `6e93ec4` in the tap; `brew style`, `livecheck` and `audit` all passed. No What's New sheet, no schema change, no engine API change. CI on the release commit green on 15 and 26 (run 51524831889).
