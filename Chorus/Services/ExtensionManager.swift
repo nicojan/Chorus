@@ -419,7 +419,9 @@ final class ExtensionManager {
             host.unload(id)
             // Loads the extension from its folder to reach its data, so the
             // folders go after this.
-            dataRemoved = await host.removeStoredData(for: record, library: library, others: records)
+            // A list set aside may name more extensions, so the sites stay.
+            let others: (() -> [WebExtensionRecord])? = library.hasListSetAside ? nil : { [weak self] in self?.records ?? [record] }
+            dataRemoved = await host.removeStoredData(for: record, library: library, others: others)
         }
         // A list that did not save still names the folders; the launch sweep
         // takes them once a later save drops the record.

@@ -8,6 +8,8 @@ enum ExtensionShortcuts {
     /// ⌘⇧L is Lock Now, and Bitwarden's fill while the app lock is off.
     static func isTaken(_ event: NSEvent, in menu: NSMenu?) -> Bool {
         guard let menu, let key = event.characters(byApplyingModifiers: [])?.lowercased(), !key.isEmpty else { return false }
+        // Items go on and off as a menu opens, so bring them up to date.
+        menu.update()
         let modifiers = event.modifierFlags.intersection(shortcutModifiers)
         return menu.items.contains { item in
             if let submenu = item.submenu { return isTaken(event, in: submenu) }

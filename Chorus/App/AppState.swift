@@ -755,6 +755,7 @@ final class AppState {
         host.onOpenURL = { [weak self] url in
             self?.handleExternalLink(url, from: nil)
         }
+        host.canOpenWindows = { [weak self] in self?.isLocked != true }
         host.onActivateService = { [weak self] serviceID in
             self?.navigateToServiceFromNotification(serviceID)
         }
@@ -778,6 +779,8 @@ final class AppState {
               let host = extensions.host, host.isActive,
               // Not over a sheet or another window.
               let window = event.window, window === host.displayedPage?()?.window,
+              // Nor in Chorus's own fields, such as Find.
+              !(window.firstResponder is NSText),
               !ExtensionShortcuts.isTaken(event, in: NSApp.mainMenu) else { return false }
         return host.performCommand(for: event, order: extensions.enabledIDs)
     }

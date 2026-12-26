@@ -36,6 +36,7 @@ final class WebExtensionCommandTests: XCTestCase {
         defer { host.unload(record.id) }
 
         XCTAssertFalse(host.performCommand(for: try press("x", .command, code: 7), order: [record.id]))
+        XCTAssertFalse(host.performCommand(for: try press("X", [.control, .shift], code: 7), order: [record.id]), "an extra modifier is another shortcut")
         XCTAssertFalse(host.performCommand(for: try press("x", .control, code: 7), order: []), "an extension not listed hears nothing")
         XCTAssertTrue(host.performCommand(for: try press("x", .control, code: 7), order: [record.id]))
 

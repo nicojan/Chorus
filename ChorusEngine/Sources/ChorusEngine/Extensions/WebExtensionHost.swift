@@ -135,6 +135,9 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     /// Opens a URL an extension asked to open in a new tab or window. Chorus
     /// has no free-standing tabs, so it routes it like a link leaving a service.
     @ObservationIgnored public var onOpenURL: ((URL) -> Void)?
+    /// Whether an extension may open a window now; unset means yes. The app
+    /// says no while it is locked, since the window would show over the lock.
+    @ObservationIgnored public var canOpenWindows: (() -> Bool)?
     /// Brings a service to the front, for `tabs.update({active: true})`.
     @ObservationIgnored public var onActivateService: ((UUID) -> Void)?
     /// Asks the user about permissions an extension requests while running.
@@ -555,14 +558,18 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     /// are gone or damaged.
     ///
     /// Also signs out of the extension's own sites, unless one of `others`,
-    /// the extensions that stay, names the same site. With `others` empty,
-    /// nothing uses the shared store any more and all of it goes, a Google
-    /// sign-in made on the way included. Nil leaves the sites alone.
+    /// the extensions that stay, names the same site. `others` is read last,
+    /// so one added meanwhile counts. When it is empty, nothing uses the shared
+    /// store any more and all of it goes, a Google sign-in made on the way
+    /// included. Nil leaves the sites alone.
     public func removeStoredData(
         for record: WebExtensionRecord,
         library: WebExtensionLibrary,
-        others: [WebExtensionRecord]? = nil
+        others: (() -> [WebExtensionRecord])? = nil
     ) async -> Bool {
+        // An open page could sign in again after the clearing.
+        orderedTabs.filter { $0.openerID == record.id }.forEach { $0.webView?.window?.close() }
+        if let host = record.baseURL.host { ExtensionPageWindow.closeAll(on: host) }
         callOff(record.id)
         while loading.contains(record.id) {
             unload(record.id)
@@ -573,10 +580,11 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
             _ = try? await load(record, library: library, grantingAccess: false)
         }
         var reached = false
-        var domains: Set<String> = []
+        // Of an extension whose files are gone, only the grants are left.
+        var domains = Self.ownDomains(of: record.grantedMatchPatterns.compactMap { try? WKWebExtension.MatchPattern(string: $0) })
         if let context = contexts[record.id] {
             reached = true
-            domains = Self.ownDomains(of: context.webExtension)
+            domains = Self.ownDomains(of: context.webExtension.allRequestedMatchPatterns)
             let types = WKWebExtensionController.allExtensionDataTypes
             let dataRecord: WKWebExtension.DataRecord? = await withCheckedContinuation { continuation in
                 controller.fetchDataRecord(ofTypes: types, for: context) { continuation.resume(returning: $0) }
@@ -591,11 +599,11 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         // The extension is going, and its id with it.
         failedWorkerReleases = failedWorkerReleases.filter { $0.key != record.id }
         if let others {
-            domains = await domainsOnlyUsed(domains, others: others, library: library)
+            domains = await domainsOnlyUsed(domains, others: others(), library: library)
         } else {
             domains = []
         }
-        await removeSiteData(for: record, domains: domains, everything: others?.isEmpty == true)
+        await removeSiteData(for: record, domains: domains, everything: others?().isEmpty == true)
         return reached
     }
 
@@ -605,9 +613,9 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         var left = domains
         for other in others where !left.isEmpty {
             if let running = contexts[other.id]?.webExtension {
-                left = left.subtracting(Self.ownDomains(of: running))
+                left = left.subtracting(Self.ownDomains(of: running.allRequestedMatchPatterns))
             } else if let read = try? await Self.makeExtension(other.source, library: library) {
-                left = left.subtracting(Self.ownDomains(of: read))
+                left = left.subtracting(Self.ownDomains(of: read.allRequestedMatchPatterns))
             } else {
                 return []
             }
@@ -686,12 +694,12 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         openTab(webView, service: service)
     }
 
-    /// `service` is nil for a page in a window an extension opened.
-    private func openTab(_ webView: WKWebView, service: UUID?) {
+    /// `service` is nil for a page in a window the extension `opener` opened.
+    private func openTab(_ webView: WKWebView, service: UUID?, opener: UUID? = nil) {
         guard webView.configuration.webExtensionController === controller,
               tabsByView[ObjectIdentifier(webView)] == nil else { return }
         dropTabsWithoutPages()
-        let tab = WebExtensionTab(webView: webView, serviceID: service, host: self)
+        let tab = WebExtensionTab(webView: webView, serviceID: service, openerID: opener, host: self)
         tabsByView[ObjectIdentifier(webView)] = tab
         orderedTabs = orderedTabs + [tab]
         tab.startObserving { [weak self] tab, property in
@@ -777,9 +785,20 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     /// shortcut. Returns false when none does. The app calls this for a key
     /// press none of its own shortcuts use.
     public func performCommand(for event: NSEvent, order: [UUID]) -> Bool {
-        guard let context = order.lazy.compactMap({ self.contexts[$0] }).first(where: { $0.command(for: event) != nil }) else { return false }
-        syncActiveTab()
-        return context.performCommand(for: event)
+        // WebKit's own `command(for:)` also takes a press with extra modifiers:
+        // Control-X would run for Control-Shift-X.
+        let shortcutModifiers: NSEvent.ModifierFlags = [.command, .control, .option, .shift]
+        let modifiers = event.modifierFlags.intersection(shortcutModifiers)
+        guard let key = event.characters(byApplyingModifiers: [])?.lowercased(), !key.isEmpty else { return false }
+        for context in order.compactMap({ contexts[$0] }) {
+            guard let command = context.commands.first(where: {
+                $0.activationKey?.lowercased() == key && $0.modifierFlags.intersection(shortcutModifiers) == modifiers
+            }) else { continue }
+            syncActiveTab()
+            context.performCommand(command)
+            return true
+        }
+        return false
     }
 
     /// The view an extension's popup points at: its toolbar button.
@@ -924,6 +943,10 @@ extension WebExtensionHost: WKWebExtensionControllerDelegate {
             openOffscreenPage(url, context: context)
             return
         }
+        guard canOpenWindows?() ?? true else {
+            AppLogger.extensions.info("An extension asked for a window while none may open")
+            return
+        }
         // An extension's own page (a welcome or settings page) can only load
         // with the extension's configuration, so it gets a window of its own.
         if url.scheme == context.baseURL.scheme, let configuration = context.webViewConfiguration {
@@ -945,7 +968,7 @@ extension WebExtensionHost: WKWebExtensionControllerDelegate {
                 url,
                 store: store,
                 controller: controller,
-                onOpen: { openTab($0, service: nil) },
+                onOpen: { [weak self, opener = recordID(of: context)] in self?.openTab($0, service: nil, opener: opener) },
                 onClose: { [weak self] in self?.pageClosed($0) }
             )
             return
@@ -957,17 +980,31 @@ extension WebExtensionHost: WKWebExtensionControllerDelegate {
     /// Asking for every site names none.
     static func isOwnSite(_ url: URL, of webExtension: WKWebExtension) -> Bool {
         guard ["http", "https"].contains(url.scheme?.lowercased()), let host = url.host else { return false }
-        return ownDomains(of: webExtension).contains(WebViewCoordinator.captureRegistrableDomain(host))
+        return ownDomains(of: webExtension.allRequestedMatchPatterns).contains(siteDomain(of: host))
     }
 
-    /// The registrable domains of the sites named in the manifest.
-    private static func ownDomains(of webExtension: WKWebExtension) -> Set<String> {
-        let hosts = webExtension.allRequestedMatchPatterns.compactMap { pattern -> String? in
+    /// The registrable domains of the sites `patterns` name.
+    private static func ownDomains(of patterns: some Sequence<WKWebExtension.MatchPattern>) -> Set<String> {
+        let hosts = patterns.compactMap { pattern -> String? in
             guard !pattern.matchesAllHosts, let host = pattern.host else { return nil }
             let name = host.hasPrefix("*.") ? String(host.dropFirst(2)) : host
             return name.isEmpty || name.contains("*") ? nil : name
         }
-        return Set(hosts.map(WebViewCoordinator.captureRegistrableDomain))
+        return Set(hosts.map(siteDomain))
+    }
+
+    /// `host`'s registrable domain. An address stays whole, and a country
+    /// suffix the shared list lacks, such as `com.tw`, still counts as one:
+    /// taken for a site, it would make every `.com.tw` page the extension's.
+    static func siteDomain(of host: String) -> String {
+        let host = host.lowercased()
+        if host.contains(":") || host.allSatisfy({ $0.isNumber || $0 == "." }) { return host }
+        let labels = host.split(separator: ".")
+        let generic: Set<Substring> = ["com", "co", "net", "org", "edu", "gov", "ac", "or", "ne", "go", "gob", "idv"]
+        if labels.count >= 3, labels[labels.count - 1].count == 2, generic.contains(labels[labels.count - 2]) {
+            return labels.suffix(3).joined(separator: ".")
+        }
+        return WebViewCoordinator.captureRegistrableDomain(host)
     }
 
     /// The fragment `ExtensionCompatibility`'s `chrome.offscreen` puts on the

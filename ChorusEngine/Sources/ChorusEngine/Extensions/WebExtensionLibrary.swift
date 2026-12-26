@@ -73,6 +73,13 @@ public struct WebExtensionLibrary: Sendable {
         }
     }
 
+    /// Whether a list that would not read was moved aside. Its extensions still
+    /// have their data, though no record names them.
+    public var hasListSetAside: Bool {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+        return names.contains { $0.hasPrefix("extensions.unreadable-") }
+    }
+
     private func setListAside(_ error: Error) {
         let aside = directory.appending(path: "extensions.unreadable-\(Int(Date().timeIntervalSince1970)).json")
         do {
