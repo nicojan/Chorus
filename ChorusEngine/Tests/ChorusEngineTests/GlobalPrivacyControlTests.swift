@@ -12,6 +12,9 @@ final class GlobalPrivacyControlTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        // This runs after a skip too. Removing a store crashes in WebKit when
+        // nothing in the process has used WebKit yet (macOS 15 and 26).
+        guard GlobalPrivacyControl.isAvailable else { return }
         GlobalPrivacyControl.isOn = false
         pools = []
         // WebKit refuses while a page still holds the store, so it retries.
