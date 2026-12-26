@@ -752,7 +752,7 @@ struct AboutSettingsView: View {
             }
 
             Section("Dark theme") {
-                Text("Per-service dark theming uses Dark Reader.")
+                Text("A service's dark theme comes from WebKit on macOS 27.3 and later, and from Dark Reader on earlier versions.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Link("Dark Reader (MIT)", destination: darkReaderURL)

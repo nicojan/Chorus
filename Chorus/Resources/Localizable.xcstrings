@@ -452,6 +452,16 @@
         }
       }
     },
+    "A service's dark theme comes from WebKit on macOS 27.3 and later, and from Dark Reader on earlier versions." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 27.3 及以上版本，服務的深色主題由 WebKit 提供；更早的版本則使用 Dark Reader。"
+          }
+        }
+      }
+    },
     "About" : {
       "localizations" : {
         "zh-Hant" : {
@@ -4184,16 +4194,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "個別服務"
-          }
-        }
-      }
-    },
-    "Per-service dark theming uses Dark Reader." : {
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "個別服務的深色主題使用 Dark Reader。"
           }
         }
       }
