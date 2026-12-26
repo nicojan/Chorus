@@ -113,6 +113,8 @@ struct ExtensionCatalogRow: View {
                 ProgressView().controlSize(.small)
                 Text("Getting\u{2026}").foregroundStyle(.secondary)
             }
+        } else if let system = entry.minimumMacOS, !entry.isSupported() {
+            Text("Needs macOS \(system)").foregroundStyle(.secondary)
         } else {
             Button("Get", action: get)
                 .controlSize(.small)
