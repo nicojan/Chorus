@@ -25,12 +25,15 @@ enum WebExtensionAdapterError: LocalizedError {
 final class WebExtensionTab: NSObject, WKWebExtensionTab {
     weak var webView: WKWebView?
     let serviceID: UUID?
+    /// The extension whose window this page is in, when it is in one.
+    let openerID: UUID?
     weak var host: WebExtensionHost?
     private var observations: [NSKeyValueObservation] = []
 
-    init(webView: WKWebView, serviceID: UUID?, host: WebExtensionHost) {
+    init(webView: WKWebView, serviceID: UUID?, openerID: UUID? = nil, host: WebExtensionHost) {
         self.webView = webView
         self.serviceID = serviceID
+        self.openerID = openerID
         self.host = host
         super.init()
     }

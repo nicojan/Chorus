@@ -41,6 +41,63 @@ final class WebExtensionSignInTests: XCTestCase {
         XCTAssertFalse(WebExtensionHost.isOwnSite(URL(string: "https://example.com/")!, of: all))
     }
 
+    func testSiteDomains() throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        for (host, domain) in [("app.raindrop.io", "raindrop.io"), ("a.example.com.tw", "example.com.tw"), ("a.b.co.uk", "b.co.uk"),
+                               ("192.168.0.1", "192.168.0.1"), ("localhost", "localhost"), ("[::1]", "[::1]")] {
+            XCTAssertEqual(WebExtensionHost.siteDomain(of: host), domain)
+        }
+    }
+
+    /// Removing an extension signs out of its site, and of no other.
+    func testRemovalSignsOutOfTheSiteNoOtherExtensionNames() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let library = WebExtensionLibrary(directory: root.appending(path: "Library", directoryHint: .isDirectory))
+        func record(_ hosts: [String]) throws -> WebExtensionRecord {
+            WebExtensionRecord(source: .package(folder: try library.importPackage(from: folder(hosts: hosts, port: 1))), name: "Sign In",
+                               grantedPermissions: ["storage"], grantedMatchPatterns: hosts)
+        }
+        func gone(_ hosts: [String]) -> WebExtensionRecord {
+            WebExtensionRecord(source: .package(folder: UUID().uuidString), name: "Gone", grantedPermissions: [], grantedMatchPatterns: hosts)
+        }
+        let removed = try record(["https://api.example.com/*"])
+        let cases: [(String, WebExtensionRecord, [WebExtensionRecord]?, [String])] = [
+            ("another site's extension stays", removed, [try record(["https://example.org/*"])], ["example.org"]),
+            ("one that names the site stays, turned off", removed, [try record(["https://*.example.com/*"])], ["example.com", "example.org"]),
+            ("one that cannot be read stays", removed, [gone([])], ["example.com", "example.org"]),
+            ("the removed one's files are gone", gone(["https://api.example.com/*"]), [try record(["https://example.org/*"])], ["example.org"]),
+            ("the others are unknown", removed, nil, ["example.com", "example.org"]),
+        ]
+        for (name, record, others, left) in cases {
+            let storeID = UUID()
+            addTeardownBlock { @MainActor in await Self.removeStore(storeID) }
+            let store = WKWebsiteDataStore(forIdentifier: storeID)
+            for domain in ["example.com", "example.org"] {
+                let cookie = try XCTUnwrap(HTTPCookie(properties: [.name: "sid", .value: "1", .domain: domain, .path: "/",
+                                                                   .expires: Date(timeIntervalSinceNow: 3600)]))
+                await store.httpCookieStore.setCookie(cookie)
+            }
+            let host = WebExtensionHost(storageIdentifier: nil, websiteDataStore: store)
+            _ = await host.removeStoredData(for: record, library: library, others: others.map { list in { list } })
+            let cookies = await store.httpCookieStore.allCookies()
+            XCTAssertEqual(cookies.map(\.domain).sorted(), left, name)
+        }
+    }
+
+    func testNoWindowOpensWhileTheAppSaysNo() async throws {
+        guard #available(macOS 15.4, *) else { throw XCTSkip("Web extensions need macOS 15.4") }
+        let library = WebExtensionLibrary(directory: root.appending(path: "Library", directoryHint: .isDirectory))
+        let source = try folder(hosts: ["http://localhost/*"], port: 1)
+        let record = WebExtensionRecord(source: .package(folder: try library.importPackage(from: source)), name: "Sign In",
+                                        grantedPermissions: ["storage"], grantedMatchPatterns: ["http://localhost/*"])
+        let host = WebExtensionHost(storageIdentifier: nil)
+        try await host.load(record, library: library)
+        defer { host.unload(record.id) }
+        host.canOpenWindows = { false }
+        host.openRequestedPage(URL(string: "http://localhost:1/login"), context: try XCTUnwrap(host.contexts[record.id]))
+        XCTAssertTrue(host.orderedTabs.isEmpty)
+    }
+
     /// Clicks a link on the extension's own page, waits for the site to sign
     /// in, and checks that the extension's background is signed in too, then
     /// that removing the extension signs it out.
@@ -83,10 +140,14 @@ final class WebExtensionSignInTests: XCTestCase {
             XCTAssertEqual(who, "sid=abc", "the background is signed in")
         }
 
-        siteView.window?.close()
-        XCTAssertTrue(host.orderedTabs.isEmpty, "a closed window is no tab")
+        // A pop-up is a window of its own and can reach the page that opened it.
+        let popupSeen = try await siteView.callAsyncJavaScript(
+            "const popup = window.open('/who'); return popup !== null", contentWorld: .page) as? Bool
+        XCTAssertEqual(popupSeen, true)
+        XCTAssertEqual(host.orderedTabs.count, 2)
         host.unload(record.id)
-        _ = await host.removeStoredData(for: record, library: library, others: [])
+        _ = await host.removeStoredData(for: record, library: library, others: { [] })
+        XCTAssertTrue(host.orderedTabs.isEmpty, "the removal closed its windows")
         let cookies = await WKWebsiteDataStore(forIdentifier: storeID).httpCookieStore.allCookies()
         XCTAssertTrue(cookies.isEmpty, "\(cookies)")
     }

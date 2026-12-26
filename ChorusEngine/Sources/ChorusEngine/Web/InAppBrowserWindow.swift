@@ -26,6 +26,8 @@ public final class InAppBrowserWindow: NSObject, WKNavigationDelegate, WKUIDeleg
     private let window: NSWindow
     private let webView: WKWebView
     private var titleObservation: NSKeyValueObservation?
+    /// Set for an extension's window: told of each page it opens and closes.
+    private var onOpen: ((WKWebView) -> Void)?
     private var onClose: ((WKWebView) -> Void)?
 
     /// Opens `url` in a new in-app browser window. Callers gate the scheme (see
@@ -44,15 +46,14 @@ public final class InAppBrowserWindow: NSObject, WKNavigationDelegate, WKUIDeleg
         _ url: URL,
         store: WKWebsiteDataStore,
         controller: WKWebExtensionController,
-        onOpen: (WKWebView) -> Void,
+        onOpen: @escaping (WKWebView) -> Void,
         onClose: @escaping (WKWebView) -> Void
     ) {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = store
         config.webExtensionController = controller
-        let browser = InAppBrowserWindow(url: url, configuration: config, onOpen: onOpen)
-        browser.onClose = onClose
-        openWindows.insert(browser)
+        config.userContentController.addUserScript(UserScriptManager.windowSizeScript)
+        openWindows.insert(InAppBrowserWindow(url: url, configuration: config, onOpen: onOpen, onClose: onClose))
     }
 
     private convenience init(url: URL) {
@@ -62,12 +63,18 @@ public final class InAppBrowserWindow: NSObject, WKNavigationDelegate, WKUIDeleg
         // correlated through a shared cookie jar.
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
+        config.userContentController.addUserScript(UserScriptManager.windowSizeScript)
         self.init(url: url, configuration: config)
     }
 
-    private init(url: URL, configuration config: WKWebViewConfiguration, onOpen: (WKWebView) -> Void = { _ in }) {
+    /// `url` is nil for a pop-up, which WebKit loads itself.
+    private init(
+        url: URL?,
+        configuration config: WKWebViewConfiguration,
+        onOpen: ((WKWebView) -> Void)? = nil,
+        onClose: ((WKWebView) -> Void)? = nil
+    ) {
         let size = NSRect(x: 0, y: 0, width: 1100, height: 800)
-        config.userContentController.addUserScript(UserScriptManager.windowSizeScript)
         webView = WKWebView(frame: size, configuration: config)
         // WebKit's default agent makes Google and others call the browser
         // unsupported. The service web views and their popups carry Safari's.
@@ -79,6 +86,8 @@ public final class InAppBrowserWindow: NSObject, WKNavigationDelegate, WKUIDeleg
             defer: false
         )
         super.init()
+        self.onOpen = onOpen
+        self.onClose = onClose
 
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -87,7 +96,7 @@ public final class InAppBrowserWindow: NSObject, WKNavigationDelegate, WKUIDeleg
         // stop AppKit from also releasing it on close.
         window.isReleasedWhenClosed = false
         window.contentView = webView
-        window.title = url.host ?? "Chorus"
+        window.title = url?.host ?? "Chorus"
         window.center()
         window.makeKeyAndOrderFront(nil)
 
@@ -106,8 +115,8 @@ public final class InAppBrowserWindow: NSObject, WKNavigationDelegate, WKUIDeleg
             object: window
         )
 
-        onOpen(webView)
-        webView.load(URLRequest(url: url))
+        onOpen?(webView)
+        if let url { webView.load(URLRequest(url: url)) }
     }
 
     deinit {
@@ -186,13 +195,19 @@ public final class InAppBrowserWindow: NSObject, WKNavigationDelegate, WKUIDeleg
     }
 
     /// `window.open` inside the in-app browser loads in the same window rather
-    /// than spawning more.
+    /// than spawning more. In an extension's window it gets a real one: a
+    /// "Sign in with Google" pop-up reports back to the page that opened it.
     public func webView(
         _ webView: WKWebView,
         createWebViewWith configuration: WKWebViewConfiguration,
         for navigationAction: WKNavigationAction,
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
+        if let onOpen, let onClose {
+            let popup = InAppBrowserWindow(url: nil, configuration: configuration, onOpen: onOpen, onClose: onClose)
+            Self.openWindows.insert(popup)
+            return popup.webView
+        }
         if let url = navigationAction.request.url {
             webView.load(URLRequest(url: url))
         }

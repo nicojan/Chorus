@@ -28,6 +28,11 @@ final class ExtensionPageWindow: NSObject, WKNavigationDelegate, WKUIDelegate {
         openWindows.insert(ExtensionPageWindow(url: url, configuration: configuration, title: title, onLeave: onLeave))
     }
 
+    /// Closes the windows on `host`, an extension's own origin.
+    static func closeAll(on host: String) {
+        openWindows.filter { $0.webView.url?.host == host }.forEach { $0.window.close() }
+    }
+
     private init(url: URL, configuration: WKWebViewConfiguration, title: String, onLeave: @escaping (URL) -> Void) {
         self.onLeave = onLeave
         let size = NSRect(x: 0, y: 0, width: 760, height: 620)
@@ -70,10 +75,20 @@ final class ExtensionPageWindow: NSObject, WKNavigationDelegate, WKUIDelegate {
     /// new window has no target frame.
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
         guard let url = navigationAction.request.url,
-              navigationAction.targetFrame?.isMainFrame != false,
-              Self.isWeb(url) else { return .allow }
-        onLeave(url)
-        return .cancel
+              navigationAction.targetFrame?.isMainFrame != false else { return .allow }
+        if Self.isWeb(url) {
+            onLeave(url)
+            return .cancel
+        }
+        // This window saves no files. Loading one would replace the page, and
+        // there is no way back.
+        if navigationAction.shouldPerformDownload { return .cancel }
+        // `mailto:` and the like, on a click only; see `InAppBrowserWindow`.
+        if navigationAction.navigationType == .linkActivated, WebViewCoordinator.isSafeForExternalOpen(url) {
+            WebViewCoordinator.openExternally(url)
+            return .cancel
+        }
+        return .allow
     }
 
     /// What is left: another of the extension's own pages in a new window.
