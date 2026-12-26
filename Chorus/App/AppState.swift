@@ -765,6 +765,24 @@ final class AppState {
         host.onGrantsChanged = { [weak self] id, permissions, patterns in
             self?.extensions.updateGrants(id, permissions: permissions, matchPatterns: patterns)
         }
+        // Kept for the app's life, like the host.
+        _ = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            MainActor.assumeIsolated { self?.runExtensionShortcut(event) == true } ? nil : event
+        }
+    }
+
+    /// Runs the extension shortcut pressed over a service page. False leaves
+    /// the press to Chorus and the page.
+    @available(macOS 15.4, *)
+    private func runExtensionShortcut(_ event: NSEvent) -> Bool {
+        guard ExtensionShortcuts.isCandidate(event), !isLocked,
+              let host = extensions.host, host.isActive,
+              // Not over a sheet or another window.
+              let window = event.window, window === host.displayedPage?()?.window,
+              // Nor in Chorus's own fields, such as Find.
+              !(window.firstResponder is NSText),
+              !ExtensionShortcuts.isTaken(event, in: NSApp.mainMenu) else { return false }
+        return host.performCommand(for: event, order: extensions.enabledIDs)
     }
 
     /// Quits and reopens Chorus so pages that were open before the first

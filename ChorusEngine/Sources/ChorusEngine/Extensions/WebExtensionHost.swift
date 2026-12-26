@@ -781,6 +781,26 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         context.performAction(for: tab)
     }
 
+    /// Runs the first extension in `order` that has the event's keyboard
+    /// shortcut. Returns false when none does. The app calls this for a key
+    /// press none of its own shortcuts use.
+    public func performCommand(for event: NSEvent, order: [UUID]) -> Bool {
+        // WebKit's own `command(for:)` also takes a press with extra modifiers:
+        // Control-X would run for Control-Shift-X.
+        let shortcutModifiers: NSEvent.ModifierFlags = [.command, .control, .option, .shift]
+        let modifiers = event.modifierFlags.intersection(shortcutModifiers)
+        guard let key = event.characters(byApplyingModifiers: [])?.lowercased(), !key.isEmpty else { return false }
+        for context in order.compactMap({ contexts[$0] }) {
+            guard let command = context.commands.first(where: {
+                $0.activationKey?.lowercased() == key && $0.modifierFlags.intersection(shortcutModifiers) == modifiers
+            }) else { continue }
+            syncActiveTab()
+            context.performCommand(command)
+            return true
+        }
+        return false
+    }
+
     /// The view an extension's popup points at: its toolbar button.
     public func setAnchor(_ view: NSView?, for id: UUID) {
         anchors[id] = view.map(WeakView.init)

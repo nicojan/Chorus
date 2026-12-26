@@ -183,7 +183,7 @@ Still open:
   Design, decisions, the checked sources, the build order and the by-hand results are in `docs/internal/EXTENSION-CATALOG.md`.
 - SponsorBlock logged one TypeError ("e is not an Object") after its popup closed.
 
-Known gaps: in-app browser windows get no extensions (their store is private); `tabs.create` returns no tab object; keyboard commands are not wired; no proxy for native messaging, and none is possible. Extension context-menu items do show (Bitwarden's appeared in the page's menu), so that line is gone from this list.
+Known gaps: in-app browser windows get no extensions (their store is private); `tabs.create` returns no tab object; no proxy for native messaging, and none is possible. Extension context-menu items do show (Bitwarden's appeared in the page's menu), so that line is gone from this list.
 
 ## Shipped in 1.5.38: Reload did nothing on a page whose process had hung (2026-11-27)
 

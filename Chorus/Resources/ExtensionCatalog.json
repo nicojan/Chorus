@@ -25,7 +25,7 @@
   "source":{"github":{"owner":"obsidianmd","repo":"obsidian-clipper","assetPattern":"obsidian-web-clipper-*-chrome.zip"}}},
  {"id":"raindrop","name":"Raindrop.io","category":"reading","licence":"MPL-2.0","testedVersion":"6.6.91","namesReadFrom":"6.6.91",
   "summary":"Saves the page you're on to your Raindrop.io bookmarks.",
-  "knownGaps":"Its keyboard shortcut doesn't work in Chorus.","minimumMacOS":"27.3",
+  "minimumMacOS":"27.3",
   "source":{"amo":{"slug":"raindropio"}}},
  {"id":"read-aloud","name":"Read Aloud","category":"reading","licence":"GPL-3.0","testedVersion":"1.84.1","namesReadFrom":"1.84.1",
   "summary":"Reads a page or the text you select out loud.",

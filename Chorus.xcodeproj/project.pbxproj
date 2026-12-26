@@ -72,6 +72,7 @@
 		6F665755ACCC652F1CC59CAC /* AddServicePlacementPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B71EE82DCC8428040B3FCA57 /* AddServicePlacementPage.swift */; };
 		701984CFE765170D8EAE50EE /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D811CC9D75730152E17859C /* MenuBarView.swift */; };
 		71E467BDECC180049BF6708B /* AppPresenceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1D24379DD182D4A7B6DD11 /* AppPresenceManager.swift */; };
+		72F9E5D78C2880A1FC69ACEC /* ExtensionShortcutsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66264BB61DEC00CD6067FDC4 /* ExtensionShortcutsTests.swift */; };
 		7597D8FC2B31233D86929C45 /* THIRD_PARTY_NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = 1B679EE1300566DA259FFF77 /* THIRD_PARTY_NOTICES.md */; };
 		75F4A24E64D8EC08C46DBE8C /* Announcement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F37455163E6F3BA39AEC4DB /* Announcement.swift */; };
 		75F8013BDA48F7902EB299E5 /* SpaceDeletionDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E498CBABCEB562744DEEEBF4 /* SpaceDeletionDialog.swift */; };
@@ -97,6 +98,7 @@
 		96AB65EE0864CCD84279C86D /* RailItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8D1ECB45C649A2DC43CECD5 /* RailItems.swift */; };
 		9912BDFEE290E93DC57ED3C7 /* DemoControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C2BEF1C847F26AD98EABF0 /* DemoControl.swift */; };
 		9A0520E87ACAE8A56BC23625 /* WebSurfaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7F6622E313027CCFE7EA483 /* WebSurfaceTests.swift */; };
+		9A7C8E68ED38A8707956CE90 /* ExtensionShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63D72A212AFE4A89E2CEB318 /* ExtensionShortcuts.swift */; };
 		9EDF307D989D199DE994D432 /* EditServiceSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DD5F8F7C2450C88FA1A3886 /* EditServiceSheet.swift */; };
 		A0831FDAD6AFD3EC9BABCE15 /* BadgeSweepStuckPageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F876D930A26532E1FC1E5FD1 /* BadgeSweepStuckPageTests.swift */; };
 		A22B72681582D92F92938917 /* WebToolbarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 538A1641C210F10E3CD43E14 /* WebToolbarView.swift */; };
@@ -232,6 +234,8 @@
 		6161E11C236922FC7AEFB3DF /* TrafficLights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficLights.swift; sourceTree = "<group>"; };
 		61D8B069E893E608C90E82EF /* GlobalPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalPlacement.swift; sourceTree = "<group>"; };
 		63600DD5EE558B052FFC8073 /* DownloadsButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadsButton.swift; sourceTree = "<group>"; };
+		63D72A212AFE4A89E2CEB318 /* ExtensionShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionShortcuts.swift; sourceTree = "<group>"; };
+		66264BB61DEC00CD6067FDC4 /* ExtensionShortcutsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionShortcutsTests.swift; sourceTree = "<group>"; };
 		67FC16493C168FFB5B6C7385 /* StoreInventory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreInventory.swift; sourceTree = "<group>"; };
 		69440138A0D3BA9EE846094B /* ExtensionPermissionPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionPermissionPrompt.swift; sourceTree = "<group>"; };
 		706D85D3C09C182826CD4EBA /* BadgeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgeManager.swift; sourceTree = "<group>"; };
@@ -380,6 +384,7 @@
 				9192053D387F927DD8039028 /* ExtensionManager.swift */,
 				F91191B72D7AABE45E4B1D0B /* ExtensionManager+Catalog.swift */,
 				69440138A0D3BA9EE846094B /* ExtensionPermissionPrompt.swift */,
+				63D72A212AFE4A89E2CEB318 /* ExtensionShortcuts.swift */,
 				EC808167B5872378903B29FB /* FailableDecodable.swift */,
 				24EE83C0600AFD4A12914883 /* HibernatedBadgePoller.swift */,
 				D2AC7E996360A4BC660FD194 /* KeyboardShortcutManager.swift */,
@@ -628,6 +633,7 @@
 				0BF65E92CC692B9A2A8EBDF5 /* ExtensionLaunchTests.swift */,
 				98D6477E92C87920116ECA9F /* ExtensionManagerTests.swift */,
 				5F435F75DBE8806EEB5EDA31 /* ExtensionRowStatusTests.swift */,
+				66264BB61DEC00CD6067FDC4 /* ExtensionShortcutsTests.swift */,
 				9525DEA55F86581C17A6E1AE /* ExtensionStagingTests.swift */,
 				27EB375EFD53279743961EC0 /* ExtensionTestSupport.swift */,
 				FF015A6E24F93B82407C6661 /* ExtensionUpdateSheetTests.swift */,
@@ -792,6 +798,7 @@
 				593E84E95051241E9BC3F2E1 /* ExtensionRow.swift in Sources */,
 				6E962D13BF1A15E96AD0EC43 /* ExtensionRowStatus.swift in Sources */,
 				A984916E00322B96FFFF45B6 /* ExtensionSettingsDialogs.swift in Sources */,
+				9A7C8E68ED38A8707956CE90 /* ExtensionShortcuts.swift in Sources */,
 				5BC9908C34219559D777CA32 /* ExtensionUpdateSheet.swift in Sources */,
 				0FC391341700AECCC5314406 /* ExtensionsSettingsView.swift in Sources */,
 				6BB67109A016C520FD65471F /* FailableDecodable.swift in Sources */,
@@ -880,6 +887,7 @@
 				82D6FDD5898997D70B6BF484 /* ExtensionLaunchTests.swift in Sources */,
 				946503C9D9D2089636EBB23C /* ExtensionManagerTests.swift in Sources */,
 				574D2E066D5F6F08667BDA8C /* ExtensionRowStatusTests.swift in Sources */,
+				72F9E5D78C2880A1FC69ACEC /* ExtensionShortcutsTests.swift in Sources */,
 				B3CAE679F056ABF3139FCCBF /* ExtensionStagingTests.swift in Sources */,
 				8FF134667003B4E85E81E2E6 /* ExtensionTestSupport.swift in Sources */,
 				FD465D722698C2ACDCA13387 /* ExtensionUpdateSheetTests.swift in Sources */,
