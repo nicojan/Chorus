@@ -1054,6 +1054,7 @@ public final class WebViewPool {
         config.websiteDataStore = dataStoreManager.dataStore(for: surface.dataStore)
         let prefs = WKWebpagePreferences()
         prefs.allowsContentJavaScript = true
+        GlobalPrivacyControl.apply(to: prefs)
         config.defaultWebpagePreferences = prefs
 
         // Let a video or a call go full screen.
@@ -1104,6 +1105,17 @@ public final class WebViewPool {
             for ruleList in lists {
                 controller.add(ruleList)
             }
+        }
+    }
+
+    /// Turns Global Privacy Control on or off for every page. Open pages, their
+    /// tabs and pop-ups, and link windows follow at their next load; nothing
+    /// reloads. Does nothing before macOS 27.
+    public func setGlobalPrivacyControl(_ isOn: Bool) {
+        GlobalPrivacyControl.isOn = isOn
+        let auxiliary = coordinators.values.flatMap(\.auxiliaryWebViews)
+        for webView in Array(webViews.values) + auxiliary + InAppBrowserWindow.openWebViews {
+            GlobalPrivacyControl.apply(to: webView)
         }
     }
 

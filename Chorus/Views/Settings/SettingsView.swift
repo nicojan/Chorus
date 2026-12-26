@@ -1,3 +1,4 @@
+import ChorusEngine
 import SwiftUI
 import SwiftData
 #if canImport(AppKit)
@@ -553,6 +554,7 @@ struct NotificationSettingsView: View {
 
 struct PrivacySettingsView: View {
     @Query private var preferences: [AppPreferences]
+    @AppStorage(AppState.globalPrivacyControlKey) private var globalPrivacyControl = false
     @Environment(\.modelContext) private var modelContext
     @Environment(AppState.self) private var appState
 
@@ -640,6 +642,19 @@ struct PrivacySettingsView: View {
                 Text("Hides cookie notices, newsletter pop-ups, floating share bars, and similar clutter. It's more aggressive than ad blocking and can occasionally hide something you wanted, so it's off by default.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+
+            if GlobalPrivacyControl.isAvailable {
+                Section("Global Privacy Control") {
+                    Toggle("Tell sites not to sell or share my data", isOn: $globalPrivacyControl)
+                        .onChange(of: globalPrivacyControl) { _, isOn in
+                            appState.webViewPool.setGlobalPrivacyControl(isOn)
+                        }
+
+                    Text("Sends a signal called Global Privacy Control to every site you open in Chorus. Some places, such as California, require many businesses to honor it. Elsewhere a site can ignore it. A page that is already open sends it from the next time it loads.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             Section("Camera & Microphone") {
