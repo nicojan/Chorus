@@ -903,3 +903,41 @@ struct FadingVerticalScrollView<Content: View>: View {
         .animation(.easeOut(duration: 0.15), value: fades)
     }
 }
+
+/// The bar's tabs once they outgrow it: a row that scrolls, with its trailing
+/// edge softened to say it runs on.
+struct FadingTabScrollView<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    /// How much of the trailing edge is softened.
+    private static var fadeFraction: CGFloat { 0.06 }
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            content
+                .padding(.vertical, BadgeOverhang.room)
+                .padding(.trailing, BadgeOverhang.room)
+        }
+        .mask(
+            LinearGradient(
+                stops: [
+                    .init(color: .black, location: 0),
+                    .init(color: .black, location: 1 - Self.fadeFraction),
+                    .init(color: .black.opacity(0.15), location: 1)
+                ],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+        )
+        // Hands the height back, so the tabs sit where the plain row puts them.
+        .padding(.vertical, -BadgeOverhang.room)
+    }
+}
+
+/// A corner badge hangs 5 points outside its cell (see `cornerBadge`), and a
+/// scroll view cuts off whatever leaves its bounds. A scroll view that hugs
+/// its cells pads its content by `room` and takes it back outside, so the
+/// badge shows whole and nothing moves. The extra point is for the pulse.
+enum BadgeOverhang {
+    static let room: CGFloat = 6
+}

@@ -12,6 +12,7 @@ All notable changes to Chorus are documented here. Format loosely follows
 ### Fixed
 
 - With Show Chorus in set to Dock only, the default, Chorus still showed its icon in the menu bar. It no longer does. To keep the icon, choose Both in Settings > General. jpagh found and fixed this (#59).
+- When a top bar had more services than it could fit, it cut off the tops of the unread badges. The badges now show in full. The same goes for a global services box in the sidebar that is long enough to scroll.
 
 ## [1.5.43] - 2026-12-25
 
