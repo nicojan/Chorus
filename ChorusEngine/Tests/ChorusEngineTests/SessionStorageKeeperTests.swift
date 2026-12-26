@@ -80,6 +80,19 @@ final class SessionStorageKeeperTests: XCTestCase {
         XCTAssertNil(pool.sessionStorage.keptBytes(for: surface.id))
     }
 
+    func testTheOldestGoesFirstPastTheTotal() async throws {
+        let first = makeSurface(), second = makeSurface()
+        try await writeDraft(in: pool.webView(for: first))
+        try await writeDraft(in: pool.webView(for: second))
+        pool.hibernate(first.id)
+        try await waitForKeptData(first.id)
+        let size = try XCTUnwrap(pool.sessionStorage.keptBytes(for: first.id))
+        pool.sessionStorage.maxTotalBytes = size + size / 2
+        pool.hibernate(second.id)
+        try await waitForKeptData(second.id)
+        XCTAssertNil(pool.sessionStorage.keptBytes(for: first.id))
+    }
+
     // MARK: - Helpers
 
     private func makeSurface() -> WebSurface {

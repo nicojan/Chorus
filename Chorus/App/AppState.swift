@@ -1530,6 +1530,8 @@ final class AppState {
         Task { @MainActor in
             let types = WKWebsiteDataStore.allWebsiteDataTypes()
             await store.removeData(ofTypes: types, modifiedSince: .distantPast)
+            // Again, for one that hibernated during the wait.
+            homes.forEach { pool.forgetSessionStorage(for: $0.id) }
             for home in homes {
                 // The service's own page goes home; its tabs reload, so none
                 // of them keeps showing a signed-in page.

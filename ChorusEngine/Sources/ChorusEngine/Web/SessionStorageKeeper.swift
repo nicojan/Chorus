@@ -16,6 +16,8 @@ final class SessionStorageKeeper {
     }
 
     private var kept: [UUID: Kept] = [:]
+    /// The ids in `kept`, oldest first.
+    private var order: [UUID] = []
     /// Which fetch may still store its answer. A wake, a removal or a cleared
     /// session takes the entry out, and a late answer is then dropped.
     private var fetches: [UUID: UUID] = [:]
@@ -24,12 +26,15 @@ final class SessionStorageKeeper {
     /// freed. WebKit's own limit is about 5 million characters per site.
     nonisolated static let maxBytes = 5_000_000
 
+    /// The most held for all pages together. Past it the oldest goes first.
+    var maxTotalBytes = 20_000_000
+
     /// Asks WebKit for the page's session storage. Call it right before the
     /// page is torn down; the answer arrives after, within milliseconds.
     func keep(_ webView: WKWebView, for id: UUID, store: WebSurface.DataStore) {
         guard #available(macOS 26, *) else { return }
         let fetch = UUID()
-        kept.removeValue(forKey: id)
+        forget(id)
         fetches[id] = fetch
         webView.fetchData(of: .sessionStorage) { [weak self] data, error in
             guard let self, self.fetches[id] == fetch else { return }
@@ -43,6 +48,10 @@ final class SessionStorageKeeper {
                 return
             }
             self.kept[id] = Kept(store: store, data: data)
+            self.order.append(id)
+            while let oldest = self.order.first, self.kept.values.reduce(0, { $0 + $1.data.count }) > self.maxTotalBytes {
+                self.forget(oldest)
+            }
             AppLogger.webView.info("Kept \(data.count) bytes of session storage for \(id)")
         }
     }
@@ -51,8 +60,9 @@ final class SessionStorageKeeper {
     /// the site's first script finds it (measured on 27.3). Data from another
     /// sign-in is dropped.
     func restore(into webView: WKWebView, for id: UUID, store: WebSurface.DataStore) {
-        fetches.removeValue(forKey: id)
-        guard #available(macOS 26, *), let kept = kept.removeValue(forKey: id), kept.store == store else { return }
+        let saved = kept[id]
+        forget(id)
+        guard #available(macOS 26, *), let kept = saved, kept.store == store else { return }
         webView.restoreData(kept.data) { error in
             if let error {
                 AppLogger.webView.warning("Session storage of \(id) not restored: \(error.localizedDescription)")
@@ -63,6 +73,7 @@ final class SessionStorageKeeper {
     func forget(_ id: UUID) {
         fetches.removeValue(forKey: id)
         kept.removeValue(forKey: id)
+        order.removeAll { $0 == id }
     }
 
     func keptBytes(for id: UUID) -> Int? { kept[id]?.data.count }
