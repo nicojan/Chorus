@@ -164,8 +164,11 @@ final class AppState {
         /// `.ask`), so the prompt copy names only what's in question — never more.
         let camAsked: Bool
         let micAsked: Bool
+        /// A location question. It asks about nothing else.
+        var locationAsked = false
 
         var kindLabel: String {
+            if locationAsked { return String(localized: "location") }
             switch (camAsked, micAsked) {
             case (true, true): return String(localized: "camera and microphone")
             case (false, true): return String(localized: "microphone")
@@ -202,6 +205,10 @@ final class AppState {
         let continuation: CheckedContinuation<Bool?, Never>
     }
     @ObservationIgnored private var mediaQueue: [PendingMediaEntry] = []
+
+    /// Whether a sheet is up, which a location question waits for. A test sets
+    /// its own: the test host's window can have a launch sheet open.
+    @ObservationIgnored var isSheetOpen: @MainActor () -> Bool = { SheetQuit.hasSheet }
 
     /// Bumped when a service's web view is rebuilt for an edit that only takes
     /// effect at creation time (custom CSS). WebContentView observes this and
@@ -792,6 +799,9 @@ final class AppState {
         webViewPool.mediaCapturePolicyProvider = { [weak self] serviceID, type, frame in
             await self?.resolveMediaPermission(serviceID: serviceID, type: type, frame: frame) ?? .deny
         }
+        webViewPool.locationPolicyProvider = { [weak self] serviceID, frame in
+            await self?.resolveLocationPermission(serviceID: serviceID, frame: frame) ?? .deny
+        }
         // Any teardown of a service's web view (hibernate, recreate, evict, or
         // remove) invalidates a pending prompt for it — deny + drain so a stale
         // prompt can't linger and block a later service's prompt.
@@ -873,6 +883,70 @@ final class AppState {
         }
     }
 
+    /// Resolves a service's location request, by the same rules as the camera's
+    /// with one difference: a request that comes at a bad time waits instead of
+    /// failing. WebKit keeps a page's answer until the page loads again, and
+    /// pages load in the background, so a refusal there would leave a map
+    /// without location when the user gets to it.
+    ///
+    /// Each pass reads the policy again, since another request of the same
+    /// service may have settled it during the wait.
+    func resolveLocationPermission(serviceID: UUID, frame: WKFrameInfo) async -> WKPermissionDecision {
+        let host = frame.securityOrigin.host
+        let isMainFrame = frame.isMainFrame
+        let pageIsUp = { [weak self] in
+            guard let webView = frame.webView, self?.fetchService(id: serviceID) != nil else { return false }
+            return !isMainFrame || webView.url?.host == host
+        }
+        while true {
+            guard fetchService(id: serviceID)?.locationPolicy != .deny,
+                  await waitUntilOnScreen(serviceID: serviceID, while: pageIsUp),
+                  let service = fetchService(id: serviceID), service.locationPolicy != .deny
+            else { return .deny }
+
+            let isTrusted = isCaptureFrameTrusted(frame, service: service)
+            if isTrusted, service.locationPolicy == .allow { return .grant }
+            if !isTrusted, Self.foreignCaptureOutcome(isMainFrame: isMainFrame, originHost: host) == .deny {
+                logMediaDenyUntrusted(frame, service: service)
+                return .deny
+            }
+            // A page asks as it loads, so the question can come up under an
+            // open sheet or over another question.
+            if isSheetOpen() {
+                try? await Task.sleep(for: .milliseconds(500))
+                continue
+            }
+            let allowed = await withCheckedContinuation { (continuation: CheckedContinuation<Bool?, Never>) in
+                enqueueMediaRequest(
+                    serviceID: serviceID, serviceLabel: service.label, originHost: isTrusted ? nil : host,
+                    camAsked: false, micAsked: false, locationAsked: true, continuation: continuation)
+            }
+            if let allowed { return allowed ? .grant : .deny }
+            // The lock took the question down: ask again after it. Anything
+            // else that clears a question (a quit, the page going away) ends it.
+            guard isLocked else { return .deny }
+        }
+    }
+
+    /// Returns true once the service is the one on screen and Chorus is
+    /// unlocked, or false if `isNeeded` turns false first. It checks that each
+    /// time the user switches service, locks or unlocks.
+    func waitUntilOnScreen(serviceID: UUID, while isNeeded: () -> Bool = { true }) async -> Bool {
+        while isNeeded() {
+            if !isLocked, webViewPool.activeServiceID == serviceID { return true }
+            await withCheckedContinuation { continuation in
+                withObservationTracking {
+                    _ = isLocked
+                    _ = webViewPool.activeServiceID
+                } onChange: {
+                    // Fires before the change lands; the hop reads it after.
+                    Task { @MainActor in continuation.resume() }
+                }
+            }
+        }
+        return false
+    }
+
     /// Appends a prompt to the queue and shows it if none is currently up.
     private func enqueueMediaRequest(
         serviceID: UUID,
@@ -880,11 +954,12 @@ final class AppState {
         originHost: String?,
         camAsked: Bool,
         micAsked: Bool,
+        locationAsked: Bool = false,
         continuation: CheckedContinuation<Bool?, Never>
     ) {
         let request = MediaPermissionRequest(
             id: UUID(), serviceLabel: serviceLabel, originHost: originHost,
-            camAsked: camAsked, micAsked: micAsked)
+            camAsked: camAsked, micAsked: micAsked, locationAsked: locationAsked)
         mediaQueue.append(PendingMediaEntry(
             request: request,
             serviceID: serviceID,
@@ -902,7 +977,23 @@ final class AppState {
         guard mediaQueue.first?.request.id == id else { return }
         let entry = mediaQueue.removeFirst()
         entry.continuation.resume(returning: allow)
+        if entry.request.locationAsked, entry.request.originHost == nil {
+            settleLocation(serviceID: entry.serviceID, allow: allow)
+        }
         presentNextMediaRequest()
+    }
+
+    /// Saves the answer for the service's own site and gives it to the
+    /// service's other waiting questions: a page and a frame in it each ask, and
+    /// the user should see one question.
+    private func settleLocation(serviceID: UUID, allow: Bool) {
+        persistMediaAnswer(serviceID: serviceID, allow: allow, camAsked: false, micAsked: false, locationAsked: true)
+        let isSame = { (entry: PendingMediaEntry) in
+            entry.serviceID == serviceID && entry.request.locationAsked && entry.request.originHost == nil
+        }
+        let same = mediaQueue.filter(isSame)
+        mediaQueue.removeAll(where: isSame)
+        for entry in same { entry.continuation.resume(returning: allow) }
     }
 
     /// Offers "always appear active" right after adding a presence-sensitive
@@ -978,11 +1069,12 @@ final class AppState {
 
     /// Persists an "ask" answer as an explicit allow/deny, on only the fields that
     /// were asked (leaving an already-explicit camera or mic policy untouched).
-    private func persistMediaAnswer(serviceID: UUID, allow: Bool, camAsked: Bool, micAsked: Bool) {
+    private func persistMediaAnswer(serviceID: UUID, allow: Bool, camAsked: Bool, micAsked: Bool, locationAsked: Bool = false) {
         guard let service = fetchService(id: serviceID) else { return }
         let policy: MediaPermissionPolicy = allow ? .allow : .deny
         if camAsked { service.cameraPolicy = policy }
         if micAsked { service.microphonePolicy = policy }
+        if locationAsked { service.locationPolicy = policy }
         do {
             try modelContainer.mainContext.save()
         } catch {
@@ -1467,7 +1559,8 @@ final class AppState {
         cssChanged: Bool = false,
         userAgentChanged: Bool = false,
         darkModeChanged: Bool = false,
-        presenceChanged: Bool = false
+        presenceChanged: Bool = false,
+        locationChanged: Bool = false
     ) {
         guard let service = currentServiceInstance(id: serviceID) else { return }
         webViewPool.setNeverHibernate(service.hibernationPolicyEffective == .never, for: serviceID)
@@ -1492,6 +1585,10 @@ final class AppState {
             }
             if userAgentChanged {
                 webViewPool.setUserAgent(service.userAgent, for: serviceID)
+            } else if locationChanged {
+                // A page keeps the answer it got until it loads again, so a
+                // page set to Deny would go on following the user.
+                webViewPool.allWebViews(for: serviceID).forEach { $0.reload() }
             }
             if urlChanged, let url = URL(string: service.url) {
                 webViewPool.navigate(serviceID, to: url)

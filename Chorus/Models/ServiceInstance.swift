@@ -52,7 +52,7 @@ enum HibernationResolver {
     }
 }
 
-/// Per-service camera/microphone permission. `ask` prompts once and remembers
+/// Per-service camera, microphone or location permission. `ask` prompts once and remembers
 /// the answer (flipping to allow/deny); `allow` grants silently; `deny` blocks.
 enum MediaPermissionPolicy: String, CaseIterable {
     case ask, allow, deny
@@ -196,6 +196,10 @@ final class ServiceInstance {
     var cameraPolicyRaw: String?
     var microphonePolicyRaw: String?
 
+    /// Per-service location permission, stored raw for SwiftData lightweight
+    /// migration. nil is `.ask`; location has no global default.
+    var locationPolicyRaw: String?
+
     /// Open a link that leaves this service in an in-app Chorus window instead of
     /// the system browser. Only affects links that no other Chorus service owns —
     /// a link matching another service still switches to it. nil follows the
@@ -292,6 +296,12 @@ final class ServiceInstance {
         set { microphonePolicyRaw = newValue.rawValue }
     }
 
+    /// The service's location policy (nil → `.ask`).
+    var locationPolicy: MediaPermissionPolicy {
+        get { locationPolicyRaw.flatMap(MediaPermissionPolicy.init(rawValue:)) ?? .ask }
+        set { locationPolicyRaw = newValue.rawValue }
+    }
+
     /// Materialises the storage-optional in-app-links flag: the service's own
     /// choice, or the global default when it has none.
     func opensExternalLinksInApp(globalDefault: Bool) -> Bool {
@@ -379,6 +389,7 @@ final class ServiceInstance {
         hasSeenPasskeyNotice: Bool? = nil,
         cameraPolicyRaw: String? = nil,
         microphonePolicyRaw: String? = nil,
+        locationPolicyRaw: String? = nil,
         openExternalLinksInApp: Bool? = nil,
         stayActiveInBackground: Bool? = nil,
         hibernationPolicyRaw: String? = nil,
@@ -407,6 +418,7 @@ final class ServiceInstance {
         self.hasSeenPasskeyNotice = hasSeenPasskeyNotice
         self.cameraPolicyRaw = cameraPolicyRaw
         self.microphonePolicyRaw = microphonePolicyRaw
+        self.locationPolicyRaw = locationPolicyRaw
         self.openExternalLinksInApp = openExternalLinksInApp
         self.stayActiveInBackground = stayActiveInBackground
         self.hibernationPolicyRaw = hibernationPolicyRaw

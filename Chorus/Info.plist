@@ -12,6 +12,9 @@
     <string>Chorus needs camera access so your web services can use video calls and meetings.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Chorus needs microphone access so your web services can use voice and video calls.</string>
+    <!-- Shown the first time the user lets a service use their location. -->
+    <key>NSLocationUsageDescription</key>
+    <string>Chorus shares your location only with the web services you allow.</string>
 
     <!-- Sparkle auto-update (direct distribution). See DISTRIBUTION.md.
          SUPublicEDKey is the same EdDSA key used for WatchMeType (verified to

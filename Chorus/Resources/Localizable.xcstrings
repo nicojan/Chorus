@@ -1092,6 +1092,16 @@
         }
       }
     },
+    "Ask the first time this service wants your location and remember the choice, always allow, or always deny." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務第一次要使用你的位置時詢問並記住選擇、一律允許，或一律拒絕。"
+          }
+        }
+      }
+    },
     "Ask the first time this service wants your microphone and remember the choice, always allow, or always deny." : {
       "localizations" : {
         "zh-Hant" : {
@@ -1378,6 +1388,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更改圖像⋯"
+          }
+        }
+      }
+    },
+    "Changing this reloads the service. macOS also asks once whether Chorus may use your location." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "變更此設定會重新載入服務。macOS 也會詢問一次是否允許 Chorus 使用你的位置。"
           }
         }
       }
@@ -3271,6 +3291,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在載入服務⋯"
+          }
+        }
+      }
+    },
+    "Location" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置"
           }
         }
       }
@@ -6479,6 +6509,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在載入"
+          }
+        }
+      }
+    },
+    "location" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置"
           }
         }
       }

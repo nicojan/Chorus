@@ -181,6 +181,11 @@ public final class WebViewPool {
     /// nor the prompt UI.
     public var mediaCapturePolicyProvider: ((UUID, WKMediaCaptureType, WKFrameInfo) async -> WKPermissionDecision)?
 
+    /// Decides a page's location request, for the service with this id. Nil ⇒
+    /// deny. Called on macOS 27 and later only. WebKit waits for the answer and
+    /// keeps it until the page loads again, so take as long as the user needs.
+    public var locationPolicyProvider: ((UUID, WKFrameInfo) async -> WKPermissionDecision)?
+
     /// Called after a service has been preloaded (web view created and load
     /// dispatched, but not yet displayed). Allows callers to start background
     /// polling so the service can collect badge counts before the user clicks it.
@@ -1021,6 +1026,7 @@ public final class WebViewPool {
         coordinator.serviceOwnsURL = serviceOwnsURL
         coordinator.downloadCenter = downloadCenter
         coordinator.mediaCapturePolicyProvider = mediaCapturePolicyProvider
+        coordinator.locationPolicyProvider = locationPolicyProvider
         coordinator.onNavigationFinished = { [weak self] id in
             self?.onNavigationFinished?(id)
         }

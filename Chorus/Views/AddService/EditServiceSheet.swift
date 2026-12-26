@@ -36,11 +36,13 @@ struct EditServiceSheet: View {
     @State private var customJS: String = ""
     @State private var cameraPolicy: MediaPermissionPolicy = .ask
     @State private var microphonePolicy: MediaPermissionPolicy = .ask
+    @State private var locationPolicy: MediaPermissionPolicy = .ask
     // The effective values the pickers opened at, so save only pins a policy the
     // user actually changed — editing an unrelated field must not silently pin
     // (and thus stop inheriting) the global default.
     @State private var initialCameraPolicy: MediaPermissionPolicy = .ask
     @State private var initialMicrophonePolicy: MediaPermissionPolicy = .ask
+    @State private var initialLocationPolicy: MediaPermissionPolicy = .ask
     @State private var initialUserAgent: String?
     @State private var errorMessage: String?
     @State private var confirmingClearSession = false
@@ -237,6 +239,8 @@ struct EditServiceSheet: View {
 
         cameraMicrophoneSection
 
+        locationSection
+
         Divider()
 
         customCSSSection
@@ -401,6 +405,8 @@ struct EditServiceSheet: View {
             serviceRaw: service.cameraPolicyRaw, globalRaw: appState.defaultCameraPolicy.rawValue)
         microphonePolicy = MediaPermissionResolver.effectivePolicy(
             serviceRaw: service.microphonePolicyRaw, globalRaw: appState.defaultMicrophonePolicy.rawValue)
+        locationPolicy = service.locationPolicy
+        initialLocationPolicy = locationPolicy
         initialCameraPolicy = cameraPolicy
         initialMicrophonePolicy = microphonePolicy
     }
@@ -456,6 +462,26 @@ struct EditServiceSheet: View {
             Text("Screen sharing is handled by macOS and isn't controlled here.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    /// WebKit lets an app answer a page's location request from macOS 27.
+    @ViewBuilder
+    private var locationSection: some View {
+        if #available(macOS 27, *) {
+            VStack(alignment: .leading, spacing: 8) {
+                Picker("Location", selection: $locationPolicy) {
+                    ForEach(MediaPermissionPolicy.allCases, id: \.self) { policy in
+                        Text(policy.displayName).tag(policy)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .help("Ask the first time this service wants your location and remember the choice, always allow, or always deny.")
+
+                Text("Changing this reloads the service. macOS also asks once whether Chorus may use your location.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -603,6 +629,8 @@ struct EditServiceSheet: View {
             // read at the next getUserMedia; applyServiceEdits saves the context.
             if cameraPolicy != initialCameraPolicy { service.cameraPolicy = cameraPolicy }
             if microphonePolicy != initialMicrophonePolicy { service.microphonePolicy = microphonePolicy }
+            let locationChanged = locationPolicy != initialLocationPolicy
+            if locationChanged { service.locationPolicy = locationPolicy }
 
             appState.applyServiceEdits(
                 serviceID: service.id,
@@ -610,7 +638,8 @@ struct EditServiceSheet: View {
                 cssChanged: cssChanged || customJSChanged,
                 userAgentChanged: userAgentChanged,
                 darkModeChanged: darkModeChanged,
-                presenceChanged: presenceChanged
+                presenceChanged: presenceChanged,
+                locationChanged: locationChanged
             )
             if muteChanged || badgeChanged {
                 appState.refreshBadgeState(for: service.id)

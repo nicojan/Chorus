@@ -139,6 +139,9 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
     /// and the "ask" prompt. Nil ⇒ deny (fail closed).
     var mediaCapturePolicyProvider: ((UUID, WKMediaCaptureType, WKFrameInfo) async -> WKPermissionDecision)?
 
+    /// Resolves a page's location request. Set by `WebViewPool`. Nil ⇒ deny.
+    var locationPolicyProvider: ((UUID, WKFrameInfo) async -> WKPermissionDecision)?
+
     /// URL schemes the OS handles natively. We forward to NSWorkspace rather
     /// than letting WebKit fail with an unsupported-scheme error.
     nonisolated private static let nonWebSchemes: Set<String> = [
@@ -1283,6 +1286,36 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         }
         Task { @MainActor in
             decisionHandler(await provider(id, type, frame))
+        }
+    }
+
+    // MARK: - Location permission
+
+    /// Gates `navigator.geolocation`, on macOS 27 and later. Earlier versions
+    /// never call this and refuse every request.
+    ///
+    /// CI compiles against the macOS 26 SDK, whose `WKUIDelegate` lacks the
+    /// method, so the Objective-C name is spelled out: there it is a plain
+    /// method that WebKit finds by that name. As above, `decisionHandler` must be
+    /// `@MainActor`.
+    ///
+    /// WebKit asks once per page and remembers the answer until the page loads
+    /// again, and it holds a request from a page that is not visible (measured
+    /// on 27.3).
+    @objc(webView:requestGeolocationPermissionForOrigin:initiatedByFrame:decisionHandler:)
+    public func webView(
+        _ webView: WKWebView,
+        requestGeolocationPermissionFor origin: WKSecurityOrigin,
+        initiatedByFrame frame: WKFrameInfo,
+        decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void
+    ) {
+        AppLogger.webView.info("Location request (mainFrame \(frame.isMainFrame))")
+        guard let id = instanceID, let provider = locationPolicyProvider else {
+            decisionHandler(.deny)
+            return
+        }
+        Task { @MainActor in
+            decisionHandler(await provider(id, frame))
         }
     }
 
