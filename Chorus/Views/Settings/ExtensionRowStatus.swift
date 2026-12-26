@@ -35,9 +35,12 @@ struct ExtensionRowStatus: Equatable {
     ///   - available: the newest release seen while automatic updates are off.
     ///   - lastTrial: what its last trial came to this session.
     ///   - isInCatalog: whether its catalog id is still in the catalog.
+    ///   - isHeld: launch held it back and Chorus Plus still does not cover
+    ///     extensions. It stays on, but says it is not running.
     static func make(record: WebExtensionRecord, failure: String?, runningVersion: String?,
                      downloadingVersion: String?, available: WebExtensionRelease?,
-                     lastTrial: WebExtensionUpdateTrial?, isInCatalog: Bool) -> ExtensionRowStatus {
+                     lastTrial: WebExtensionUpdateTrial?, isInCatalog: Bool,
+                     isHeld: Bool = false) -> ExtensionRowStatus {
         if let failure { return ExtensionRowStatus(failure, tone: .failure) }
         if let downloadingVersion {
             return ExtensionRowStatus(String(localized: "Downloading version \(downloadingVersion)\u{2026}"), showsSpinner: true)
@@ -50,6 +53,7 @@ struct ExtensionRowStatus: Equatable {
             guard let staged = record.stagedUpdate else { return ExtensionRowStatus(String(localized: "Off")) }
             return ExtensionRowStatus(String(localized: "Off \u{00B7} Version \(staged.version) installs when you turn it on"))
         }
+        if isHeld { return ExtensionRowStatus(ExtensionRowText.held) }
         if let staged = record.stagedUpdate {
             return ExtensionRowStatus(String(localized: "Version \(staged.version) installs when Chorus restarts"))
         }

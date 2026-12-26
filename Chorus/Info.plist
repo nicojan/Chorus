@@ -13,6 +13,21 @@
     <key>NSMicrophoneUsageDescription</key>
     <string>Chorus needs microphone access so your web services can use voice and video calls.</string>
 
+    <!-- chorus://activate?license=… brings a Chorus Plus license in from the
+         license Worker's success page (release/license-worker). Debug builds
+         use chorus-debug:// (CHORUS_URL_SCHEME in project.yml). -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.nicojan.Chorus.activate</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>$(CHORUS_URL_SCHEME)</string>
+            </array>
+        </dict>
+    </array>
+
     <!-- Sparkle auto-update (direct distribution). See DISTRIBUTION.md.
          SUPublicEDKey is the same EdDSA key used for WatchMeType (verified to
          match the private key in the login Keychain). SUFeedURL is served by

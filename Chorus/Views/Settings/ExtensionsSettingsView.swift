@@ -37,11 +37,15 @@ struct ExtensionsSettingsView: View {
     private var content: some View {
         Form {
             if manager.needsRestart { RestartBannerSection() }
+            if manager.isHeldForPlus, manager.records.contains(where: \.isEnabled), !appState.plus.isEntitled(.extensions) {
+                HeldForPlusSection()
+            }
             InstalledExtensionsSection(isBusy: isBusy, onRemove: remove, onReview: review, onError: showError)
             ExtensionUpdatesSection()
             ExtensionCatalogSections(isBusy: isBusy, onError: showError)
             AddOwnExtensionSection(isWorking: isWorking, isBusy: isBusy,
-                                   onSafari: { sheet = .safariList }, onFile: pickPackage)
+                                   onSafari: { appState.withPlus(.extensions, in: .settings) { sheet = .safariList } },
+                                   onFile: { appState.withPlus(.extensions, in: .settings) { pickPackage() } })
         }
         .formStyle(.grouped)
         .modifier(ExtensionSettingsDialogs(sheet: $sheet, error: $error, onSafariPick: pickSafari, onConfirm: finish))
@@ -229,6 +233,22 @@ private struct RestartBannerSection: View {
     }
 }
 
+/// Launch kept the extensions but did not start them: Plus does not cover
+/// extensions.
+private struct HeldForPlusSection: View {
+    @Environment(AppState.self) private var appState
+
+    var body: some View {
+        Section {
+            HStack {
+                Text("Your extensions are kept but not running. Extensions are part of Chorus Plus.")
+                Spacer()
+                Button("Chorus Plus\u{2026}") { appState.withPlus(.extensions, in: .settings) {} }
+            }
+        }
+    }
+}
+
 /// The extensions the user added.
 private struct InstalledExtensionsSection: View {
     let isBusy: Bool
@@ -279,5 +299,17 @@ private struct AddOwnExtensionSection: View {
             }
             .foregroundStyle(.secondary)
         }
+    }
+}
+
+/// The words an extension's row shows and reads out. A held extension keeps
+/// its switch on, since it runs once Plus covers extensions, but says it is
+/// not running.
+enum ExtensionRowText {
+    static let held = String(localized: "Not running without Chorus Plus")
+
+    static func switchValue(isEnabled: Bool, isHeld: Bool) -> String {
+        guard isEnabled else { return String(localized: "Off") }
+        return isHeld ? String(localized: "On, not running without Chorus Plus") : String(localized: "On")
     }
 }

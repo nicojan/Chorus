@@ -155,6 +155,18 @@ final class ExtensionManager {
 
     // MARK: - Launch
 
+    /// Whether extensions may run: false while Chorus Plus does not cover
+    /// extensions. Launch then runs none of them, and keeps every one.
+    @ObservationIgnored var mayRun: () -> Bool = { true }
+    /// Launch held the extensions back for Plus; `startHeldForPlus` runs them
+    /// once a trial starts or a license arrives.
+    private(set) var isHeldForPlus = false
+
+    func startHeldForPlus() async {
+        guard isHeldForPlus else { return }
+        await startEnabled()
+    }
+
     /// Starts every enabled extension at once, so one slow background does
     /// not push the others past WebKit's 5 s startup window. Update trials
     /// still run one at a time. The host's wait for a failed worker to be
@@ -176,6 +188,11 @@ final class ExtensionManager {
         // App-hosted tests build an AppState; they must not run the
         // developer's own extensions.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil || isTestLibrary else { return }
+        guard mayRun() else {
+            isHeldForPlus = records.contains(where: \.isEnabled)
+            return
+        }
+        isHeldForPlus = false
         let ids = enabledIDs
         // Every id busy before the first await, so the update check never
         // restages one that has not begun.
@@ -252,6 +269,17 @@ final class ExtensionManager {
             failures = failures.merging([id: Self.describe(error)]) { $1 }
             AppLogger.extensions.error("Could not start \(current.name, privacy: .public): \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    /// Settings gates adding and turning on, but Plus can lapse before the
+    /// user answers (a trial ends, a refund lands). The extension then stays
+    /// on and waits for `startHeldForPlus`, as it would at launch.
+    private func startOrHold(_ record: WebExtensionRecord, isNewlyAdded: Bool = false) async {
+        guard mayRun() else {
+            isHeldForPlus = true
+            return
+        }
+        await start(record, isNewlyAdded: isNewlyAdded)
     }
 
     /// Counts one start of `id` as finished, dropping the key at zero.
@@ -383,7 +411,7 @@ final class ExtensionManager {
             return nil
         }
         activateIfFirst()
-        await start(record, isNewlyAdded: true)
+        await startOrHold(record, isNewlyAdded: true)
         return record
     }
 
@@ -395,7 +423,7 @@ final class ExtensionManager {
         save()
         if enabled {
             activateIfFirst()
-            await start(record.enabled(true))
+            await startOrHold(record.enabled(true))
         } else {
             if #available(macOS 15.4, *) { host?.unload(id) }
             failures = failures.filter { $0.key != id }

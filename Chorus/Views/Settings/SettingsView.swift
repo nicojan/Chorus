@@ -60,12 +60,20 @@ struct SettingsView: View {
                     Label("Extensions", systemImage: "puzzlepiece.extension")
                 }
 
+            if appState.plus.enabled {
+                PlusSettingsView()
+                    .tabItem {
+                        Label("Chorus Plus", systemImage: "plus.circle")
+                    }
+            }
+
             aboutTab
                 .tabItem {
                     Label("About", systemImage: "info.circle")
                 }
         }
         .frame(width: 520, height: 460)
+        .plusSheet(in: .settings)
     }
 
     @ViewBuilder

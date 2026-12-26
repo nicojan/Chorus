@@ -27,9 +27,10 @@ final class ExtensionRowStatusTests: XCTestCase {
 
     private func status(_ record: WebExtensionRecord, failure: String? = nil, running: String? = nil,
                         downloading: String? = nil, available: WebExtensionRelease? = nil,
-                        trial: WebExtensionUpdateTrial? = nil, inCatalog: Bool = true) -> ExtensionRowStatus {
+                        trial: WebExtensionUpdateTrial? = nil, inCatalog: Bool = true,
+                        held: Bool = false) -> ExtensionRowStatus {
         .make(record: record, failure: failure, runningVersion: running, downloadingVersion: downloading,
-              available: available, lastTrial: trial, isInCatalog: inCatalog)
+              available: available, lastTrial: trial, isInCatalog: inCatalog, isHeld: held)
     }
 
     // MARK: - Rungs
@@ -103,6 +104,18 @@ final class ExtensionRowStatusTests: XCTestCase {
 
     func testNeedsOKBeatsOff() {
         XCTAssertEqual(status(record(enabled: false, update: update(needsOK: true))).action, .review(folder: staged))
+    }
+
+    /// Launch held it back for Chorus Plus: it stays on but says it is not
+    /// running, and offers no update. An error and Off still come first.
+    func testHeldForPlus() {
+        let held = status(record(), available: release("3.0"), held: true)
+        XCTAssertEqual(held.text, "Not running without Chorus Plus")
+        XCTAssertEqual(held.action, .none)
+        XCTAssertEqual(status(record(catalog: false), running: "1.0", held: false).text,
+                       "Version 1.0 \u{00B7} Added from a file")
+        XCTAssertEqual(status(record(enabled: false), held: true).text, "Off")
+        XCTAssertEqual(status(record(), failure: "Broke", held: true).text, "Broke")
     }
 
     func testAvailableBeatsRolledBack() {

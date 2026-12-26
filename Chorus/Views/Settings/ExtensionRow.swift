@@ -40,8 +40,14 @@ struct ExtensionRow: View {
             downloadingVersion: controller.downloading[record.id],
             available: controller.available[record.id],
             lastTrial: manager.lastTrials[record.id],
-            isInCatalog: record.catalogID.flatMap { controller.catalog.entry(id: $0) } != nil
+            isInCatalog: record.catalogID.flatMap { controller.catalog.entry(id: $0) } != nil,
+            isHeld: isHeld
         )
+    }
+
+    /// Launch held the extensions back and Plus still does not cover them.
+    private var isHeld: Bool {
+        manager.isHeldForPlus && !appState.plus.isEntitled(.extensions)
     }
 
     private var statusLine: some View {
@@ -102,12 +108,24 @@ struct ExtensionRow: View {
     private var enabledToggle: some View {
         Toggle("On", isOn: Binding(
             get: { record.isEnabled },
-            set: { value in Task { await manager.setEnabled(record.id, value) } }
+            set: { value in
+                guard value else {
+                    Task { await manager.setEnabled(record.id, false) }
+                    return
+                }
+                appState.withPlus(.extensions, in: .settings) {
+                    Task { await manager.setEnabled(record.id, true) }
+                }
+            }
         ))
         .labelsHidden()
         .toggleStyle(.switch)
         .controlSize(.small)
         .accessibilityLabel(name)
+        .accessibilityValue(ExtensionRowText.switchValue(isEnabled: record.isEnabled, isHeld: isHeld))
+        // Rebuilt when the Plus sheet comes and goes, so a refused switch
+        // does not stay on screen as On.
+        .id(appState.plusRequest?.id)
     }
 
     private var moreMenu: some View {

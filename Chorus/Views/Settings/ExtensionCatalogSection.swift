@@ -113,11 +113,13 @@ struct ExtensionCatalogRow: View {
 
     private func get() {
         let entry = entry
-        Task {
-            do {
-                try await controller.get(entry)
-            } catch {
-                onError(String(localized: "Chorus couldn't get \(entry.name)"), ExtensionManager.describe(error))
+        appState.withPlus(.extensions, in: .settings) {
+            Task {
+                do {
+                    try await controller.get(entry)
+                } catch {
+                    onError(String(localized: "Chorus couldn't get \(entry.name)"), ExtensionManager.describe(error))
+                }
             }
         }
     }

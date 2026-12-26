@@ -87,6 +87,16 @@
         }
       }
     },
+    "%@ is part of Chorus Plus" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」是 Chorus Plus 的功能"
+          }
+        }
+      }
+    },
     "%@ is still there, with its services." : {
       "localizations" : {
         "zh-Hant" : {
@@ -422,6 +432,16 @@
     "999+" : {
       "shouldTranslate" : false
     },
+    "A few extra features, each with a free trial. Everything else in Chorus stays free." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幾項額外功能，每項都可免費試用。Chorus 的其他功能仍然免費。"
+          }
+        }
+      }
+    },
     "A file can be a .zip, .crx or .xpi, or a folder with a manifest.json in it." : {
       "localizations" : {
         "zh-Hant" : {
@@ -498,6 +518,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "輔助使用"
+          }
+        }
+      }
+    },
+    "Activate" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用"
           }
         }
       }
@@ -792,6 +822,16 @@
         }
       }
     },
+    "Add web extensions to your services, from the catalog or from a file." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從目錄或檔案為你的服務加入網頁延伸功能。"
+          }
+        }
+      }
+    },
     "Added" : {
       "localizations" : {
         "zh-Hant" : {
@@ -872,6 +912,16 @@
         }
       }
     },
+    "All Features" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有功能"
+          }
+        }
+      }
+    },
     "All services on the left" : {
       "localizations" : {
         "zh-Hant" : {
@@ -938,6 +988,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允許通知"
+          }
+        }
+      }
+    },
+    "Already Bought It?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經購買？"
+          }
+        }
+      }
+    },
+    "Already bought it?" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經購買？"
           }
         }
       }
@@ -1262,6 +1332,16 @@
         }
       }
     },
+    "Bought" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已購買"
+          }
+        }
+      }
+    },
     "Browse" : {
       "localizations" : {
         "zh-Hant" : {
@@ -1298,6 +1378,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用"
+          }
+        }
+      }
+    },
+    "Buy" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購買"
+          }
+        }
+      }
+    },
+    "Buy %@: US$3" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購買「%@」：US$3"
+          }
+        }
+      }
+    },
+    "Buy All Features: US$10" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購買所有功能：US$10"
           }
         }
       }
@@ -1445,6 +1555,26 @@
     "Chorus" : {
       "shouldTranslate" : false
     },
+    "Chorus Plus" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus Plus"
+          }
+        }
+      }
+    },
+    "Chorus Plus…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus Plus⋯"
+          }
+        }
+      }
+    },
     "Chorus can't find %@ on this Mac." : {
       "localizations" : {
         "zh-Hant" : {
@@ -1475,6 +1605,36 @@
         }
       }
     },
+    "Chorus could not confirm this license. Copy it again from the page you bought it on, or restore it with the key from your receipt." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法確認這個授權。請從購買頁面重新拷貝，或使用收據上的金鑰回復。"
+          }
+        }
+      }
+    },
+    "Chorus could not reach the license server. Check your connection, then try again." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法連到授權伺服器。請檢查連線，然後再試一次。"
+          }
+        }
+      }
+    },
+    "Chorus could not reach the license server. Try again later." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法連到授權伺服器。請稍後再試。"
+          }
+        }
+      }
+    },
     "Chorus could not restart itself. Quit and open it again to put this backup back." : {
       "localizations" : {
         "zh-Hant" : {
@@ -1501,6 +1661,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chorus 無法加入這個延伸功能"
+          }
+        }
+      }
+    },
+    "Chorus couldn't add the license" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chorus 無法加入授權"
           }
         }
       }
@@ -2035,6 +2205,16 @@
         }
       }
     },
+    "Custom JavaScript is part of Chorus Plus." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂 JavaScript 是 Chorus Plus 的功能。"
+          }
+        }
+      }
+    },
     "Custom URL" : {
       "localizations" : {
         "zh-Hant" : {
@@ -2091,6 +2271,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "資料"
+          }
+        }
+      }
+    },
+    "Debug" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "除錯"
           }
         }
       }
@@ -2585,6 +2775,16 @@
         }
       }
     },
+    "Features" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "功能"
+          }
+        }
+      }
+    },
     "Find in page" : {
       "localizations" : {
         "zh-Hant" : {
@@ -2695,6 +2895,26 @@
         }
       }
     },
+    "Free in this version" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這個版本中免費"
+          }
+        }
+      }
+    },
+    "Free trial available" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可免費試用"
+          }
+        }
+      }
+    },
     "Frees the memory and CPU of a service you haven't opened in a while, releasing its process until you return. Chat apps (Slack, Teams, WhatsApp, and the like) stay live so their notifications still arrive the instant a message lands, even when many services are open. A hibernated service still refreshes its unread badge every few minutes, though that count only climbs until you open it again. Mark any service \"Keep Loaded\" to exempt it." : {
       "localizations" : {
         "zh-Hant" : {
@@ -2765,12 +2985,32 @@
         }
       }
     },
+    "Get Custom JavaScript" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得自訂 JavaScript"
+          }
+        }
+      }
+    },
     "Get Extensions" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "取得延伸功能"
+          }
+        }
+      }
+    },
+    "Get It" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得"
           }
         }
       }
@@ -3165,6 +3405,16 @@
         }
       }
     },
+    "Keep a service in the rail of every space." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓服務留在每個空間的側邊欄。"
+          }
+        }
+      }
+    },
     "Keep the rail on the left, move your services to a bar along the top, or mix the two. They're in Settings, under General." : {
       "localizations" : {
         "zh-Hant" : {
@@ -3181,6 +3431,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "讓這個服務在 Chorus 位於背景時不會將你顯示為離開或閒置，即使你在使用其他 App，狀態仍會保持上線。適合 Microsoft Teams。服務會以為你正在看它，所以可能會少送一些通知。"
+          }
+        }
+      }
+    },
+    "Key from your receipt (CHORUS-…)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收據上的金鑰（CHORUS-⋯）"
           }
         }
       }
@@ -3251,6 +3511,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服務列左端"
+          }
+        }
+      }
+    },
+    "License (starts with CHORUS1)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授權（以 CHORUS1 開頭）"
+          }
+        }
+      }
+    },
+    "Licenses on This Mac" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部 Mac 上的授權"
           }
         }
       }
@@ -3361,6 +3641,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac App"
+          }
+        }
+      }
+    },
+    "Mac Apps in the Rail" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "側邊欄中的 Mac App"
           }
         }
       }
@@ -3878,6 +4168,16 @@
         }
       }
     },
+    "None" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無"
+          }
+        }
+      }
+    },
     "None found" : {
       "localizations" : {
         "zh-Hant" : {
@@ -3904,6 +4204,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "現在不要"
+          }
+        }
+      }
+    },
+    "Not running without Chorus Plus" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要 Chorus Plus 才能執行"
           }
         }
       }
@@ -3994,6 +4304,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「開啟」會在 App 為深色時為這個服務套用深色主題。「關閉」則一律不套用。"
+          }
+        }
+      }
+    },
+    "On, not running without Chorus Plus" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟，需要 Chorus Plus 才能執行"
           }
         }
       }
@@ -4118,6 +4438,36 @@
         }
       }
     },
+    "Or buy one feature for US$3 with its Get It button." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "或按功能旁的「取得」按鈕，以 US$3 購買單一功能。"
+          }
+        }
+      }
+    },
+    "Order %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂單 %@"
+          }
+        }
+      }
+    },
+    "Override" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覆寫"
+          }
+        }
+      }
+    },
     "Pages open as tabs" : {
       "localizations" : {
         "zh-Hant" : {
@@ -4168,6 +4518,16 @@
         }
       }
     },
+    "Paste the license key from your receipt email." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請貼上收據電子郵件中的授權金鑰。"
+          }
+        }
+      }
+    },
     "Pause Audio" : {
       "localizations" : {
         "zh-Hant" : {
@@ -4214,6 +4574,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從側邊欄選擇服務即可開始"
+          }
+        }
+      }
+    },
+    "Polar does not know that key. Copy it again from your receipt email." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polar 找不到該金鑰。請從收據電子郵件中重新拷貝。"
           }
         }
       }
@@ -4274,6 +4644,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隱私權"
+          }
+        }
+      }
+    },
+    "Put Mac apps in the rail beside your services." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 Mac App 放在側邊欄，和你的服務並列。"
           }
         }
       }
@@ -4344,6 +4724,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最近使用"
+          }
+        }
+      }
+    },
+    "Refunded: this license no longer works." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已退款：這個授權已失效。"
           }
         }
       }
@@ -4498,6 +4888,16 @@
         }
       }
     },
+    "Restore" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復"
+          }
+        }
+      }
+    },
     "Restore and Restart" : {
       "localizations" : {
         "zh-Hant" : {
@@ -4534,6 +4934,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "回復你的空間和服務"
+          }
+        }
+      }
+    },
+    "Restoring…" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在回復⋯"
           }
         }
       }
@@ -4624,6 +5034,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在服務上按右鍵可將它靜音，或選擇「編輯服務」來隱藏未讀標記或更改主題。"
+          }
+        }
+      }
+    },
+    "Run your own script in a service's page." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在服務的頁面中執行自己的程式碼。"
           }
         }
       }
@@ -4804,6 +5224,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服務名稱"
+          }
+        }
+      }
+    },
+    "Services in Every Space" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個空間都有的服務"
           }
         }
       }
@@ -5148,6 +5578,16 @@
         }
       }
     },
+    "Simulate a new install" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模擬全新安裝"
+          }
+        }
+      }
+    },
     "Sites: %@, and %lld more." : {
       "localizations" : {
         "zh-Hant" : {
@@ -5244,6 +5684,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從空白開始並重新啟動"
+          }
+        }
+      }
+    },
+    "Start Trial" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始試用"
           }
         }
       }
@@ -5348,12 +5798,42 @@
         }
       }
     },
+    "Thank you. This Mac now has %@." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "謝謝你。這部 Mac 現在可以使用%@。"
+          }
+        }
+      }
+    },
     "That doesn't look like a valid URL" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "這看起來不像有效的網址"
+          }
+        }
+      }
+    },
+    "That is not a Chorus license. It starts with CHORUS1." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這不是 Chorus 授權。授權以 CHORUS1 開頭。"
+          }
+        }
+      }
+    },
+    "That purchase was refunded, so its license no longer works." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該筆購買已退款，所以授權已失效。"
           }
         }
       }
@@ -5488,6 +5968,26 @@
         }
       }
     },
+    "This license is for a feature this version of Chorus does not have. Update Chorus, then try again." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個授權適用的功能不在這個版本的 Chorus 中。請更新 Chorus，然後再試一次。"
+          }
+        }
+      }
+    },
+    "This license needs a newer Chorus. Update Chorus, then try again." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個授權需要較新版本的 Chorus。請更新 Chorus，然後再試一次。"
+          }
+        }
+      }
+    },
     "This version asks for more than the one you have. If you allow it, it can also:" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5538,6 +6038,16 @@
         }
       }
     },
+    "Too many tries. Wait a minute, then try again." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "嘗試次數過多。請稍等一分鐘再試。"
+          }
+        }
+      }
+    },
     "Top of the rail" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5568,6 +6078,36 @@
         }
       }
     },
+    "Trial ended" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試用已結束"
+          }
+        }
+      }
+    },
+    "Trial: %lld days left" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試用：剩下 %lld 天"
+          }
+        }
+      }
+    },
+    "Trial: 1 day left" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試用：剩下 1 天"
+          }
+        }
+      }
+    },
     "Try It" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5594,6 +6134,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "試試其他佈局"
+          }
+        }
+      }
+    },
+    "Try it free for 14 days. Nothing you set up goes away when the trial ends." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免費試用 14 天。試用結束後，你的設定都會保留。"
           }
         }
       }
@@ -5704,6 +6254,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解鎖 Chorus 以更改設定。"
+          }
+        }
+      }
+    },
+    "Unlock everything" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部解鎖"
+          }
+        }
+      }
+    },
+    "Unlocked (Debug)" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已解鎖（除錯）"
           }
         }
       }
@@ -6008,6 +6578,16 @@
         }
       }
     },
+    "You used Chorus before Chorus Plus existed, so every feature is yours. Thank you." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在 Chorus Plus 推出前就已使用 Chorus，所以所有功能都是你的。謝謝你。"
+          }
+        }
+      }
+    },
     "You're offline. Services won't load new content until your connection returns." : {
       "localizations" : {
         "zh-Hant" : {
@@ -6068,12 +6648,62 @@
         }
       }
     },
+    "Your extensions are kept but not running. Extensions are part of Chorus Plus." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的延伸功能會保留，但不會執行。延伸功能是 Chorus Plus 的功能。"
+          }
+        }
+      }
+    },
     "Your saved data couldn't be loaded, so Chorus is running with temporary storage — changes won't be saved. Chorus keeps automatic backups from before each update; your data folder (with those backups) is at: %@" : {
       "localizations" : {
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法載入你儲存的資料，所以 Chorus 正使用暫存空間執行，更動不會儲存。Chorus 在每次更新前都會自動備份；你的資料檔案夾（內含這些備份）位於：%@"
+          }
+        }
+      }
+    },
+    "Your script still runs. Changing it is part of Chorus Plus." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的程式碼仍會執行。更改程式碼是 Chorus Plus 的功能。"
+          }
+        }
+      }
+    },
+    "Your trial ended on %@. What you set up during it is still here." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的試用已於 %@ 結束。試用期間的設定都還在。"
+          }
+        }
+      }
+    },
+    "Your trial has ended." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的試用已結束。"
+          }
+        }
+      }
+    },
+    "Yours" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已擁有"
           }
         }
       }
@@ -6352,6 +6982,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "，"
+          }
+        }
+      }
+    },
+    "every Chorus Plus feature" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有 Chorus Plus 功能"
           }
         }
       }
