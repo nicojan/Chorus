@@ -25,6 +25,17 @@ final class ExtensionCatalogTests: XCTestCase {
         }
     }
 
+    /// Before 27.3 WebKit keeps a site's cookie from its extension, and
+    /// Raindrop.io signs in by cookie.
+    func testRaindropNeedsMacOS27_3() throws {
+        let raindrop = try XCTUnwrap(catalog.entry(id: "raindrop"))
+        for (major, minor, works) in [(15, 7, false), (26, 7, false), (27, 2, false), (27, 3, true), (28, 0, true)] {
+            let system = OperatingSystemVersion(majorVersion: major, minorVersion: minor, patchVersion: 0)
+            XCTAssertEqual(raindrop.isSupported(on: system), works, "\(major).\(minor)")
+        }
+        XCTAssertEqual(catalog.entries.filter { $0.minimumMacOS != nil }.map(\.id), ["raindrop"])
+    }
+
     func testNoDarkReaderOrViolentmonkey() {
         let names = catalog.entries.flatMap { [$0.id.lowercased(), $0.name.lowercased()] }
         for banned in ["dark reader", "darkreader", "dark-reader", "violentmonkey"] {
