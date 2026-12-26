@@ -37,6 +37,13 @@ final class ExtensionShortcutsTests: XCTestCase {
         XCTAssertFalse(ExtensionShortcuts.isTaken(lock, in: menu("l", [.command, .shift], enabled: false)))
     }
 
+    func testTheServicesMenuTakesNothing() throws {
+        let press = try press("Y", [.command, .shift], code: 16)
+        let main = menu("y", [.command, .shift])
+        XCTAssertTrue(ExtensionShortcuts.isTaken(press, in: main, services: nil))
+        XCTAssertFalse(ExtensionShortcuts.isTaken(press, in: main, services: main.items[0].submenu))
+    }
+
     func testOnlyAPressWithAModifierIsACandidate() throws {
         XCTAssertTrue(ExtensionShortcuts.isCandidate(try press("x", .control, code: 7)))
         XCTAssertFalse(ExtensionShortcuts.isCandidate(try press("x", [], code: 7)))
