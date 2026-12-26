@@ -103,7 +103,7 @@ struct SetupArchive: Codable, Equatable {
     ///   session. A setup file can come from someone else, so it never carries
     ///   code in or out. The record has no key for it, so an archive that holds
     ///   one is read without it.
-    /// - `cameraPolicyRaw`, `microphonePolicyRaw`: a permission is granted by a
+    /// - `cameraPolicyRaw`, `microphonePolicyRaw`, `locationPolicyRaw`: a permission is granted by a
     ///   person on a Mac, not carried in a file. A file that could grant camera
     ///   access to an address of its choosing, under a familiar name and icon,
     ///   would be a way in. An imported service asks, as a new one does.
@@ -111,7 +111,7 @@ struct SetupArchive: Codable, Equatable {
         "isGlobal", "globalSortOrder",
         "id", "dataStoreIdentifier", "fetchedIconData", "faviconFetchedAt",
         "forceDarkMode", "hasSeenPasskeyNotice", "createdAt", "lastAccessedAt",
-        "cameraPolicyRaw", "microphonePolicyRaw", "customJS",
+        "cameraPolicyRaw", "microphonePolicyRaw", "locationPolicyRaw", "customJS",
     ]
 
     // MARK: - Limits

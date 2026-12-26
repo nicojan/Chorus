@@ -22,5 +22,9 @@
     <true/>
     <key>com.apple.security.device.camera</key>
     <true/>
+    <!-- Location, for a service the user allows (macOS 27 and later). Pairs with
+         NSLocationUsageDescription, as in Safari. -->
+    <key>com.apple.security.personal-information.location</key>
+    <true/>
 </dict>
 </plist>

@@ -5276,7 +5276,7 @@ final class ChorusTests: XCTestCase {
                 "forceDarkMode", "darkModeRaw", "cameraPolicyRaw", "microphonePolicyRaw",
                 "openExternalLinksInApp", "stayActiveInBackground", "hasSeenPasskeyNotice",
                 "hibernationPolicyRaw", "hibernateAfterMinutes", "createdAt", "lastAccessedAt",
-                "isGlobal", "globalSortOrder", "customJS",
+                "isGlobal", "globalSortOrder", "customJS", "locationPolicyRaw",
             ],
             "ServiceInstance stored attributes changed without a new schema version"
         )
@@ -5376,6 +5376,9 @@ final class ChorusTests: XCTestCase {
         // The 1.5.11 copy that versions up to 1.5.29 share is the same shape.
         let oldest = Schema([ChorusSchemaV1_5_11.AppPreferences.self])
         XCTAssertEqual(Set((oldest.entities.first?.attributes ?? []).map(\.name)), frozenAttrs)
+        // The settings have not changed since 1.5.38.
+        let latest = Schema([ChorusSchemaV1_5_38.AppPreferences.self])
+        XCTAssertEqual(Set((latest.entities.first?.attributes ?? []).map(\.name)), liveAttrs)
     }
 
     /// The incident path. Write a store at the 1.5.11 shape, reopen it at the

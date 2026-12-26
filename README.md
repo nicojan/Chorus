@@ -53,6 +53,8 @@ with more stars than Chorus has so far.
   wants your camera or mic. You can set Allow, Ask, or Deny for a single service
   or as the default for all of them, mute every microphone at once with `⇧⌘M`, and
   see a dot on a service while its camera or mic is live.
+- **Location.** On macOS 27 and later, a service asks the first time it wants
+  your location. Set Allow, Ask, or Deny for each one.
 - **Resilient.** Pauses polling when offline or asleep, recovers from WebContent
   crashes with backoff, and never deletes your data without consent.
 
