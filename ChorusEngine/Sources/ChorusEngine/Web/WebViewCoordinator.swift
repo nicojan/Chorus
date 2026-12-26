@@ -1087,6 +1087,11 @@ public final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
             || closingTabs.contains { $0.webView === webView }
     }
 
+    /// The tabs and popups this service has open.
+    var auxiliaryWebViews: [WKWebView] {
+        tabs.tabs.map(\.webView) + popups.map(\.webView)
+    }
+
     // MARK: - Tabs
 
     /// The service's page, from a tab's point of view: the opener of the

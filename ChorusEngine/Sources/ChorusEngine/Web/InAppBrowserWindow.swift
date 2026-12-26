@@ -23,6 +23,9 @@ public final class InAppBrowserWindow: NSObject, WKNavigationDelegate, WKUIDeleg
     /// here the window stays alive without a controller to own it.
     private static var openWindows: Set<InAppBrowserWindow> = []
 
+    /// The page in each open window.
+    static var openWebViews: [WKWebView] { openWindows.map(\.webView) }
+
     private let window: NSWindow
     private let webView: WKWebView
     private var titleObservation: NSKeyValueObservation?
@@ -42,6 +45,7 @@ public final class InAppBrowserWindow: NSObject, WKNavigationDelegate, WKUIDeleg
         let size = NSRect(x: 0, y: 0, width: 1100, height: 800)
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
+        GlobalPrivacyControl.apply(to: config.defaultWebpagePreferences)
         config.userContentController.addUserScript(UserScriptManager.windowSizeScript)
         webView = WKWebView(frame: size, configuration: config)
         // WebKit's default agent makes Google and others call the browser

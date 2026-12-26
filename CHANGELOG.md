@@ -8,6 +8,7 @@ All notable changes to Chorus are documented here. Format loosely follows
 ### Added
 
 - Settings > Extensions now lists extensions we tried in Chorus: Bitwarden, Proton Pass, uBlock Origin Lite, Consent-O-Matic, Simple Translate, To DeepL, Obsidian Web Clipper, Raindrop.io, Read Aloud, SponsorBlock, DeArrow and Return YouTube Dislike. Click Get and Chorus downloads the extension from its publisher, on GitHub or addons.mozilla.org, checks the file, and shows what it will be able to do before it goes on. Chorus looks for new versions when it opens and once a day after that, and installs a new version the next time it starts. If a new version asks for more than you allowed, it waits for your OK on the extension's row. Turn off "Update extensions automatically" to update by hand instead. If a new version won't start, Chorus keeps the one you had and doesn't offer that version again. If you added one of these yourself, from a file or with a Mac app, its row says so and doesn't offer a second copy. Chorus doesn't update the copy you added. To ask for another extension, click "Suggest an Extension", which opens a form on GitHub.
+- On macOS 27 and later, Settings > Privacy has a new switch, "Tell sites not to sell or share my data". It sends a signal called Global Privacy Control to every site you open in Chorus. Some places, such as California, require many businesses to honor it. It is off until you turn it on, and a page that is already open sends it from the next time it loads.
 
 ## [1.5.44] - 2026-12-26
 

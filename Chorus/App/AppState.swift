@@ -644,6 +644,7 @@ final class AppState {
         self.networkMonitor = NetworkMonitor()
 
         loadAppPreferences()
+        webViewPool.setGlobalPrivacyControl(UserDefaults.standard.bool(forKey: Self.globalPrivacyControlKey))
         startContentBlocker()
         setupNotificationNavigation()
         setupHibernationCallbacks()
@@ -3734,6 +3735,12 @@ final class AppState {
         }
         Task { await FaviconFetcher.shared.setGoogleFallbackEnabled(enabled) }
     }
+
+    /// Whether pages send Global Privacy Control. It lives in defaults rather
+    /// than `AppPreferences` so it needs no schema version, the way
+    /// `OutsideLinkDefault` does. Off unless the user turns it on: some sites
+    /// answer it by turning features off.
+    static let globalPrivacyControlKey = "globalPrivacyControlEnabled"
 
     /// Flips annoyance hiding, persists it, and re-attaches lists to live views.
     func setAnnoyanceBlockingEnabled(_ enabled: Bool) {

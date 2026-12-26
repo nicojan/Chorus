@@ -2815,6 +2815,16 @@
         }
       }
     },
+    "Global Privacy Control" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全球隱私權控制"
+          }
+        }
+      }
+    },
     "Global services" : {
       "localizations" : {
         "zh-Hant" : {
@@ -4758,6 +4768,16 @@
         }
       }
     },
+    "Sends a signal called Global Privacy Control to every site you open in Chorus. Some places, such as California, require many businesses to honor it. Elsewhere a site can ignore it. A page that is already open sends it from the next time it loads." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向你在 Chorus 中開啟的每個網站傳送名為「全球隱私權控制」（Global Privacy Control）的訊號。加州等地的法律要求許多企業遵守此訊號，其他地方的網站則可以忽略。已開啟的頁面會從下次載入時開始傳送。"
+          }
+        }
+      }
+    },
     "Service" : {
       "localizations" : {
         "zh-Hant" : {
@@ -5344,6 +5364,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "符號"
+          }
+        }
+      }
+    },
+    "Tell sites not to sell or share my data" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要求網站不要販售或分享我的資料"
           }
         }
       }

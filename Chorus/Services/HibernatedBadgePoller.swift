@@ -457,6 +457,7 @@ final class TransientBadgeFetcher {
         config.websiteDataStore = dataStoreManager.dataStore(forIdentifier: target.dataStoreIdentifier)
         let prefs = WKWebpagePreferences()
         prefs.allowsContentJavaScript = true
+        GlobalPrivacyControl.apply(to: prefs)
         config.defaultWebpagePreferences = prefs
         // A view nobody can see must make no sound, and macOS lets media play
         // without a click by default. A page that autoplays (a stream on a
