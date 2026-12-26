@@ -53,6 +53,7 @@ private struct ExtensionButtonRow: View {
     private func icon(for item: WebExtensionToolbarItem) -> some View {
         if let image = item.icon {
             Image(nsImage: image)
+                .renderingMode(ExtensionIconTint.isDarkShape(image) ? .template : .original)
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
