@@ -644,6 +644,7 @@ final class AppState {
         self.networkMonitor = NetworkMonitor()
 
         loadAppPreferences()
+        webViewPool.keepsSessionStorage = UserDefaults.standard.bool(forKey: Self.keepSessionStorageKey)
         startContentBlocker()
         setupNotificationNavigation()
         setupHibernationCallbacks()
@@ -1508,6 +1509,11 @@ final class AppState {
         }
     }
 
+    /// The switch for the session storage trial, off unless set by hand:
+    /// `defaults write com.nicojan.Chorus.debug keepSessionStorage -bool YES`,
+    /// then relaunch. See `WebViewPool.keepsSessionStorage`.
+    static let keepSessionStorageKey = "keepSessionStorage"
+
     /// Wipes all website data (cookies, local/session storage, caches) for a
     /// service's data store — effectively logging the user out — then reloads
     /// the live web view so the logged-out state is visible immediately. The
@@ -1520,9 +1526,12 @@ final class AppState {
         let affected = [service] + signInPartners(of: serviceID)
         let homes = affected.map { (id: $0.id, url: URL(string: $0.url)) }
         let pool = webViewPool
+        homes.forEach { pool.forgetSessionStorage(for: $0.id) }
         Task { @MainActor in
             let types = WKWebsiteDataStore.allWebsiteDataTypes()
             await store.removeData(ofTypes: types, modifiedSince: .distantPast)
+            // Again, for one that hibernated during the wait.
+            homes.forEach { pool.forgetSessionStorage(for: $0.id) }
             for home in homes {
                 // The service's own page goes home; its tabs reload, so none
                 // of them keeps showing a signed-in page.

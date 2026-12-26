@@ -9,6 +9,13 @@ public final class WebViewPool {
     private var lastAccessTimes: [UUID: Date] = [:]
     private var coordinators: [UUID: WebViewCoordinator] = [:]
     private var suspendedURLs: [UUID: String] = [:]
+
+    /// Trial, off by default: hibernating a page keeps its session storage in
+    /// memory, and waking it puts it back. Needs macOS 26.
+    public var keepsSessionStorage = false
+    let sessionStorage = SessionStorageKeeper()
+    /// The store each live page was built on.
+    private var pageStores: [UUID: WebSurface.DataStore] = [:]
     private var snapshots: [UUID: NSImage] = [:]
     /// Snapshot ids in the order they were stored, oldest first. Drives the cap
     /// below; `snapshots` alone has no order to evict by.
@@ -307,6 +314,8 @@ public final class WebViewPool {
         coordinators[surface.id] = coordinator
 
         webViews[surface.id] = webView
+        pageStores[surface.id] = surface.dataStore
+        sessionStorage.restore(into: webView, for: surface.id, store: surface.dataStore)
         lastAccessTimes[surface.id] = Date()
         observeCaptureState(webView, id: surface.id)
         extensionHost?.pageOpened(webView, service: surface.id)
@@ -358,6 +367,8 @@ public final class WebViewPool {
         coordinators[surface.id] = coordinator
 
         webViews[surface.id] = webView
+        pageStores[surface.id] = surface.dataStore
+        sessionStorage.restore(into: webView, for: surface.id, store: surface.dataStore)
         lastAccessTimes[surface.id] = Date()
         observeCaptureState(webView, id: surface.id)
         extensionHost?.pageOpened(webView, service: surface.id)
@@ -399,6 +410,7 @@ public final class WebViewPool {
     public func removeWebView(for instanceID: UUID) {
         teardownWebView(instanceID)
         suspendedURLs.removeValue(forKey: instanceID)
+        sessionStorage.forget(instanceID)
         hibernatedServiceIDs.remove(instanceID)
         // Permanent removal (deletion, not hibernation): drop every trace of
         // the service so stale IDs can't dangle. The active pointer must be
@@ -431,6 +443,9 @@ public final class WebViewPool {
     public func hibernate(_ instanceID: UUID) {
         guard let webView = webViews[instanceID] else { return }
         suspendedURLs[instanceID] = WebViewCoordinator.pageURL(of: webView)?.absoluteString ?? ""
+        if keepsSessionStorage, let store = pageStores[instanceID] {
+            sessionStorage.keep(webView, for: instanceID, store: store)
+        }
         teardownWebView(instanceID)
         hibernatedServiceIDs.insert(instanceID)
         onServiceHibernated?(instanceID)
@@ -524,6 +539,13 @@ public final class WebViewPool {
     /// sign-in, whether or not a view is up to tear down.
     public func forgetSuspendedURL(for instanceID: UUID) {
         suspendedURLs.removeValue(forKey: instanceID)
+        sessionStorage.forget(instanceID)
+    }
+
+    /// Drops the session storage kept for a hibernated service. Call it when
+    /// the user clears the service's data, or waking it would bring some back.
+    public func forgetSessionStorage(for instanceID: UUID) {
+        sessionStorage.forget(instanceID)
     }
 
     public func recreateWebView(for instanceID: UUID, preserveURL: Bool = true) {
@@ -828,6 +850,7 @@ public final class WebViewPool {
         // service that was torn down would outlive the failure.
         serviceHealth.removeValue(forKey: instanceID)
         webViews.removeValue(forKey: instanceID)
+        pageStores.removeValue(forKey: instanceID)
         lastAccessTimes.removeValue(forKey: instanceID)
         coordinators.removeValue(forKey: instanceID)
         dropSnapshot(for: instanceID)
