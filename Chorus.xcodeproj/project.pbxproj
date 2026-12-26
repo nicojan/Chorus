@@ -83,6 +83,7 @@
 		79F69990EE72D6196FBB80B8 /* RailDividerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24ECDB7D8F7F0F324289AD37 /* RailDividerView.swift */; };
 		7AB0D5E58637925AFCAD2276 /* ExtensionCatalogSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = E00FCAAE94EF0362F39C66DE /* ExtensionCatalogSection.swift */; };
 		7AC2ADDF366CF435BDB65C3E /* RailRuns.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2200EDE680C15FBE00601E12 /* RailRuns.swift */; };
+		7B9341804208B73B7A104B28 /* BadgeOverhangTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A958CC7EF39238C9AA045C55 /* BadgeOverhangTests.swift */; };
 		81484C97FB37DDBE47FC1232 /* AccessibilityGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F7D16925B322588A2BCE64A /* AccessibilityGuide.swift */; };
 		817A70A10923352BBAC3F63E /* CatalogIconCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0693A705E1552F5809BA3399 /* CatalogIconCache.swift */; };
 		82D6FDD5898997D70B6BF484 /* ExtensionLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BF65E92CC692B9A2A8EBDF5 /* ExtensionLaunchTests.swift */; };
@@ -277,6 +278,7 @@
 		A81455BBBD65D1115E9A8DA3 /* OutsideLinkDefault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutsideLinkDefault.swift; sourceTree = "<group>"; };
 		A83F5BC25BB6A8A26F8439DA /* RailDivider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RailDivider.swift; sourceTree = "<group>"; };
 		A8A7E8CC060D732C04B951B8 /* UserAgentChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserAgentChoice.swift; sourceTree = "<group>"; };
+		A958CC7EF39238C9AA045C55 /* BadgeOverhangTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgeOverhangTests.swift; sourceTree = "<group>"; };
 		AD2B240CAC6C5AD94A056FA8 /* ServiceTabStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceTabStrip.swift; sourceTree = "<group>"; };
 		AF759721B9D982F6552C3490 /* AccessibilityAlerts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityAlerts.swift; sourceTree = "<group>"; };
 		B0B9A380FFE19B47DFFC3FED /* AnnouncementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnouncementTests.swift; sourceTree = "<group>"; };
@@ -653,6 +655,7 @@
 			isa = PBXGroup;
 			children = (
 				B0B9A380FFE19B47DFFC3FED /* AnnouncementTests.swift */,
+				A958CC7EF39238C9AA045C55 /* BadgeOverhangTests.swift */,
 				F876D930A26532E1FC1E5FD1 /* BadgeSweepStuckPageTests.swift */,
 				FBA2B8A19B41207F66E51CC3 /* ChorusTests.swift */,
 				1647769589E8EC1C38A70D30 /* ConnectionRetryTests.swift */,
@@ -912,6 +915,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FFD206EAD01B7B1BD41051B6 /* AnnouncementTests.swift in Sources */,
+				7B9341804208B73B7A104B28 /* BadgeOverhangTests.swift in Sources */,
 				A0831FDAD6AFD3EC9BABCE15 /* BadgeSweepStuckPageTests.swift in Sources */,
 				C4ADA7C24E806E00FF4709D1 /* ChorusTests.swift in Sources */,
 				2F451ACA439BF45BF2F58CE5 /* ConnectionRetryTests.swift in Sources */,
@@ -1037,7 +1041,7 @@
 				CHORUS_URL_SCHEME = chorus;
 				CODE_SIGN_ENTITLEMENTS = Chorus/Chorus.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 56;
+				CURRENT_PROJECT_VERSION = 57;
 				DEVELOPMENT_TEAM = 3CY4DX3K45;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1049,7 +1053,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.5.43;
+				MARKETING_VERSION = 1.5.44;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nicojan.Chorus;
 				PRODUCT_NAME = Chorus;
 				SDKROOT = macosx;
@@ -1128,7 +1132,7 @@
 				CHORUS_URL_SCHEME = "chorus-debug";
 				CODE_SIGN_ENTITLEMENTS = Chorus/Chorus.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 56;
+				CURRENT_PROJECT_VERSION = 57;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Chorus/Info.plist;
@@ -1139,7 +1143,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.5.43;
+				MARKETING_VERSION = 1.5.44;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nicojan.Chorus.debug;
 				PRODUCT_NAME = Chorus;
 				SDKROOT = macosx;
