@@ -3,6 +3,13 @@
 All notable changes to Chorus are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.5.44] - 2026-12-26
+
+### Fixed
+
+- When a top bar had more services than it could fit, it cut off the tops of the unread badges. The badges now show in full. The same goes for a global services box in the sidebar that is long enough to scroll.
+- With Show Chorus in set to Dock only, the default, Chorus still showed its icon in the menu bar. It no longer does. To keep the icon, choose Both in Settings > General. jpagh found and fixed this (#59).
+
 ## [1.5.43] - 2026-12-25
 
 ### Fixed
@@ -13,7 +20,6 @@ All notable changes to Chorus are documented here. Format loosely follows
 - An extension you turned off and on again while it was starting could stay switched on without running. It now starts.
 - A service whose site refuses Chorus's request for its icon, such as Uber, showed a letter. Chorus now uses the icon the page names once it loads.
 - Chorus refreshed service icons only when it started. It now also looks once a day for icons more than a week old. It never replaces an icon you chose yourself.
-- With Show Chorus in set to Dock only, the default, Chorus still showed its icon in the menu bar. It no longer does. To keep the icon, choose Both in Settings > General. jpagh found and fixed this (#59).
 
 ## [1.5.42] - 2026-12-24
 

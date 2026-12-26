@@ -112,9 +112,6 @@ struct UnifiedRailView: View {
     /// The horizontal bar is the top band: a 32 point header and 32 point tabs
     /// with 10 points clear above and below.
     static let barHeight: CGFloat = ChorusCard.topBand
-    /// How much of the scrolling tab row's trailing edge is softened to say the
-    /// row runs past the window.
-    private static let overflowFadeFraction: CGFloat = 0.06
     /// Room above each space's heading in the all-services rail, between one
     /// group's card and the next.
     private static let groupGap: CGFloat = 10
@@ -963,20 +960,7 @@ struct UnifiedRailView: View {
     /// with nothing to say it scrolled, and a clipped icon reads as broken.
     private var scrollingTabRow: some View {
         ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                tabRow
-            }
-            .mask(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black, location: 1 - Self.overflowFadeFraction),
-                        .init(color: .black.opacity(0.15), location: 1)
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            )
+            FadingTabScrollView { tabRow }
             // Keep the active service visible when it's selected off-screen
             // (⌘1–9, quick switcher, or a routed link).
             .onChange(of: selectedServiceID) { _, newID in
