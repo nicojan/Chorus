@@ -1,5 +1,23 @@
 # Open items
 
+## Open: three WebKit features (2026-12-26)
+
+None is merged. Each is its own pull request off main. They conflict with #88 to #90 and each other only where each adds a line in the same place (`CHANGELOG.md`, `ENGINE.md`, `Localizable.xcstrings` with `feat/chorus-plus`, one spot in `AppState.init`): keep both sides.
+
+- PR #91 (`feat/global-privacy-control`): one switch in Settings > Privacy, macOS 27 and later, off by default. A local server saw `Sec-GPC: 1` on the page, its frame and its image.
+- PR #92 (`feat/service-location`): Ask, Allow or Deny per service, macOS 27 and later. New schema version 1.5.45. A copy of the real store migrated intact (3 spaces, 27 services, 19 links).
+- PR #93 (`feat/session-storage-hibernation`): the trial, off unless `keepSessionStorage` is set by hand. macOS 26 and later.
+
+Still by hand, with Nico there:
+
+1. Location: Allow has never been clicked, since macOS then asks about this Mac's location. Open a map service in a signed build, allow it in Chorus and in macOS, and see that it finds you.
+2. The privacy switch in a running app.
+3. The trial on real services: set the default, hibernate a signed-in one, wake it. The log says how much was kept. If no service gains from it, close #93.
+
+Do these after the sign-in checks for #88 to #90. A Debug build of #92 migrates the shared `Chorus-debug` store to the new schema, and an older Debug build may not open it afterwards. Copy `default.store*` out first, and put it back with no Debug Chorus running.
+
+CI has no macOS 27, so the tests for #91 and most of #92's skip there. Run them on this Mac.
+
 ## Released: 1.5.42 on 2026-12-24, Traditional Chinese
 
 Build 55, tag `v1.5.42` on `d4d0578`. DMG 14,211,153 bytes, sha256 `e62f6e10…c57f`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Built with `hdiutil`. Appcast `fc6a10d`, served by both feeds. Cask `f0c58e4` here, `6e93ec4` in the tap; `brew style`, `livecheck` and `audit` all passed. No What's New sheet, no schema change, no engine API change. CI on the release commit green on 15 and 26 (run 51524831889).
