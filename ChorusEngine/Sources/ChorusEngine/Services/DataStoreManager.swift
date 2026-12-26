@@ -79,7 +79,7 @@ public final class DataStoreManager {
     /// wrong way round and leaves no trace.
     private typealias BoolSetter = @convention(c) (AnyObject, Selector, ObjCBool) -> Void
 
-    private static func disableTrackingPrevention(on store: WKWebsiteDataStore) {
+    static func disableTrackingPrevention(on store: WKWebsiteDataStore) {
         guard store.responds(to: resourceLoadStatisticsSelector),
               let method = class_getInstanceMethod(type(of: store), resourceLoadStatisticsSelector)
         else {

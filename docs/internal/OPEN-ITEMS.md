@@ -1,5 +1,30 @@
 # Open items
 
+## Open: three pull requests from Nico's extension check (2026-12-26)
+
+None is merged. Nico said on 2026-12-26 to leave the sign-in tests for a session when he is at the Mac. Merge order once they pass: #88, #90, #89, then main into `feat/chorus-plus` (check the Plus gates).
+
+- PR #88 (`fix/extension-sign-in`): extensions can sign in, the catalog shows their icons, and a black toolbar icon takes the toolbar's color. Before macOS 27.3 WebKit keeps the cookie from the extension, so Raindrop's row says it needs 27.3.
+- PR #90 (`feat/extension-shortcuts`), on top of #88: extension keyboard shortcuts.
+- PR #89 (`feat/webkit-dark-mode`): on 27.3 a service set to a dark theme uses the engine behind Safari's Adaptive Dark Mode.
+
+Seen working in a signed Debug build of all three on macOS 27.3.1 (2026-12-26, driven by Claude with Nico away): Raindrop's Sign in opens in a Chorus window and reaches Google's sign-in; Proton Pass's script runs in that window; Control-X opens Raindrop's popup; Command-Shift-Y opens an extension's popup, after a fix (Make New Sticky Note in the Services menu has the same keys); a key with an extra modifier goes to the page; the dark theme covers a local page and its frame and leaves the next service light; no white frame on a reload or on waking from hibernation with a server 1.5 s slow.
+
+Still by hand, with Nico there:
+
+1. Raindrop: sign in with Google. The extensions' store has no Google session, so it asks for his email and password. Then Control-X on a page, save, and look for the bookmark in Raindrop.
+2. Proton Pass: sign in with his Proton account and fill one login.
+3. The dark theme on a few real services, against Dark Reader (`defaults write com.nicojan.Chorus.debug themeWithDarkReader -bool YES`, then relaunch). Also that a service's open tabs follow the switch.
+4. Command-Shift-L fills from Bitwarden with the app lock off. Search With Google in the Services menu has the same keys; the fix covers it but nobody has tried it.
+
+The build: `../wt-try/Chorus`, branch `rehearsal/extensions-and-dark` (local only), `build/dd-signed`.
+
+### WebKit features worth building next (looked at 2026-12-26, none started)
+
+1. Location per service: `webView(_:requestGeolocationPermissionFor:initiatedBy:)` in `WKUIDelegate` (macOS 27.0), a question like the camera's. Chorus has no location usage text or entitlement yet. A stored choice on `ServiceInstance` is a new schema version (CLAUDE.md).
+2. Global Privacy Control: `WKWebpagePreferences.globalPrivacyControlEnabled` (27.0), one switch in Settings > Privacy that tells sites not to sell or share data.
+3. Session storage through hibernation: `WKWebView.fetchData(of:)` and `restoreData` (26.0). Needs a trial first: it holds session storage only, not the page.
+
 ## Released: 1.5.42 on 2026-12-24, Traditional Chinese
 
 Build 55, tag `v1.5.42` on `d4d0578`. DMG 14,211,153 bytes, sha256 `e62f6e10…c57f`, notarized and stapled (app and DMG), Gatekeeper "Notarized Developer ID". Built with `hdiutil`. Appcast `fc6a10d`, served by both feeds. Cask `f0c58e4` here, `6e93ec4` in the tap; `brew style`, `livecheck` and `audit` all passed. No What's New sheet, no schema change, no engine API change. CI on the release commit green on 15 and 26 (run 51524831889).

@@ -44,6 +44,20 @@ struct ExtensionCatalogEntry: Codable, Identifiable, Sendable, Equatable {
     /// `testedVersion`, so a bump fails until someone reads the new builds.
     var namesReadFrom: String? = nil
 
+    /// The first macOS it works on in Chorus, such as "27.3", when that is
+    /// later than Chorus's own minimum.
+    var minimumMacOS: String? = nil
+
+    /// Whether it works on `system`.
+    func isSupported(on system: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion) -> Bool {
+        guard let minimumMacOS else { return true }
+        let needed = minimumMacOS.split(separator: ".").map { Int($0) ?? 0 } + [0, 0]
+        return (needed[0], needed[1]) <= (system.majorVersion, system.minorVersion)
+    }
+
+    /// Its icon in the asset catalog.
+    var iconAssetName: String { "extension-\(id)" }
+
     /// Whether `name` is one this entry's builds use: the whole name, trimmed,
     /// case ignored. Never a prefix: "Bitwarden Authenticator" is another
     /// product.

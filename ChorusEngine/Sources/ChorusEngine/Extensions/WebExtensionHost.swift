@@ -135,6 +135,9 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     /// Opens a URL an extension asked to open in a new tab or window. Chorus
     /// has no free-standing tabs, so it routes it like a link leaving a service.
     @ObservationIgnored public var onOpenURL: ((URL) -> Void)?
+    /// Whether an extension may open a window now; unset means yes. The app
+    /// says no while it is locked, since the window would show over the lock.
+    @ObservationIgnored public var canOpenWindows: (() -> Bool)?
     /// Brings a service to the front, for `tabs.update({active: true})`.
     @ObservationIgnored public var onActivateService: ((UUID) -> Void)?
     /// Asks the user about permissions an extension requests while running.
@@ -168,6 +171,13 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         let pageConfiguration = configuration.webViewConfiguration ?? WKWebViewConfiguration()
         pageConfiguration.applicationNameForUserAgent = Self.extensionApplicationName
         configuration.webViewConfiguration = pageConfiguration
+        // An extension's requests to its own service come from another origin,
+        // so tracking prevention kept that service's cookie from its
+        // background: signed in, yet every request said signed out (measured
+        // on macOS 27.3, 2026-12-26).
+        if let store = configuration.defaultWebsiteDataStore {
+            DataStoreManager.disableTrackingPrevention(on: store)
+        }
         controller = WKWebExtensionController(configuration: configuration)
         controllerCreatedAt = .now
         super.init()
@@ -546,7 +556,20 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     /// A start still under way is called off first. Returns false when the
     /// storage-API data could not be reached, because the extension's files
     /// are gone or damaged.
-    public func removeStoredData(for record: WebExtensionRecord, library: WebExtensionLibrary) async -> Bool {
+    ///
+    /// Also signs out of the extension's own sites, unless one of `others`,
+    /// the extensions that stay, names the same site. `others` is read last,
+    /// so one added meanwhile counts. When it is empty, nothing uses the shared
+    /// store any more and all of it goes, a Google sign-in made on the way
+    /// included. Nil leaves the sites alone.
+    public func removeStoredData(
+        for record: WebExtensionRecord,
+        library: WebExtensionLibrary,
+        others: (() -> [WebExtensionRecord])? = nil
+    ) async -> Bool {
+        // An open page could sign in again after the clearing.
+        orderedTabs.filter { $0.openerID == record.id }.forEach { $0.webView?.window?.close() }
+        if let host = record.baseURL.host { ExtensionPageWindow.closeAll(on: host) }
         callOff(record.id)
         while loading.contains(record.id) {
             unload(record.id)
@@ -557,8 +580,11 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
             _ = try? await load(record, library: library, grantingAccess: false)
         }
         var reached = false
+        // Of an extension whose files are gone, only the grants are left.
+        var domains = Self.ownDomains(of: record.grantedMatchPatterns.compactMap { try? WKWebExtension.MatchPattern(string: $0) })
         if let context = contexts[record.id] {
             reached = true
+            domains = Self.ownDomains(of: context.webExtension.allRequestedMatchPatterns)
             let types = WKWebExtensionController.allExtensionDataTypes
             let dataRecord: WKWebExtension.DataRecord? = await withCheckedContinuation { continuation in
                 controller.fetchDataRecord(ofTypes: types, for: context) { continuation.resume(returning: $0) }
@@ -572,18 +598,43 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         if !wasRunning { unload(record.id) }
         // The extension is going, and its id with it.
         failedWorkerReleases = failedWorkerReleases.filter { $0.key != record.id }
-        await removeSiteData(for: record)
+        if let others {
+            domains = await domainsOnlyUsed(domains, others: others(), library: library)
+        } else {
+            domains = []
+        }
+        await removeSiteData(for: record, domains: domains, everything: others?().isEmpty == true)
         return reached
     }
 
-    /// The website data WebKit keeps for the extension's origin. Main actor
-    /// on purpose: `WKWebsiteDataStore` removal off the main thread crashes.
-    private func removeSiteData(for record: WebExtensionRecord) async {
+    /// `domains` without the ones an extension in `others` names. An extension
+    /// that cannot be read keeps every sign-in, since it may use any of them.
+    private func domainsOnlyUsed(_ domains: Set<String>, others: [WebExtensionRecord], library: WebExtensionLibrary) async -> Set<String> {
+        var left = domains
+        for other in others where !left.isEmpty {
+            if let running = contexts[other.id]?.webExtension {
+                left = left.subtracting(Self.ownDomains(of: running.allRequestedMatchPatterns))
+            } else if let read = try? await Self.makeExtension(other.source, library: library) {
+                left = left.subtracting(Self.ownDomains(of: read.allRequestedMatchPatterns))
+            } else {
+                return []
+            }
+        }
+        return left
+    }
+
+    /// The website data WebKit keeps for the extension's origin and for
+    /// `domains`, or everything in the store. Main actor on purpose:
+    /// `WKWebsiteDataStore` removal off the main thread crashes.
+    private func removeSiteData(for record: WebExtensionRecord, domains: Set<String>, everything: Bool) async {
         guard let store = controller.configuration.defaultWebsiteDataStore else { return }
         let types = WKWebsiteDataStore.allWebsiteDataTypes()
         let host = record.baseURL.host ?? record.id.uuidString.lowercased()
         let records = await store.dataRecords(ofTypes: types)
-        let matching = records.filter { $0.displayName.lowercased().contains(host) }
+        let matching = records.filter {
+            let name = $0.displayName.lowercased()
+            return everything || name.contains(host) || domains.contains(name)
+        }
         guard !matching.isEmpty else { return }
         await store.removeData(ofTypes: types, for: matching)
     }
@@ -640,10 +691,15 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
     }
 
     public func pageOpened(_ webView: WKWebView, service: UUID) {
+        openTab(webView, service: service)
+    }
+
+    /// `service` is nil for a page in a window the extension `opener` opened.
+    private func openTab(_ webView: WKWebView, service: UUID?, opener: UUID? = nil) {
         guard webView.configuration.webExtensionController === controller,
               tabsByView[ObjectIdentifier(webView)] == nil else { return }
         dropTabsWithoutPages()
-        let tab = WebExtensionTab(webView: webView, serviceID: service, host: self)
+        let tab = WebExtensionTab(webView: webView, serviceID: service, openerID: opener, host: self)
         tabsByView[ObjectIdentifier(webView)] = tab
         orderedTabs = orderedTabs + [tab]
         tab.startObserving { [weak self] tab, property in
@@ -768,7 +824,11 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         ExtensionPageWindow.open(
             url: url,
             configuration: configuration,
-            title: context.webExtension.displayName ?? String(localized: "Extension Settings", bundle: .module)
+            title: context.webExtension.displayName ?? String(localized: "Extension Settings", bundle: .module),
+            onLeave: { [weak self, weak context] url in
+                guard let context else { return }
+                self?.openRequestedPage(url, context: context)
+            }
         )
     }
 }
@@ -857,19 +917,74 @@ extension WebExtensionHost: WKWebExtensionControllerDelegate {
         ])
     }
 
-    private func openRequestedPage(_ url: URL?, context: WKWebExtensionContext) {
+    func openRequestedPage(_ url: URL?, context: WKWebExtensionContext) {
         guard let url else { return }
         if url.fragment == Self.offscreenMarker, url.scheme == context.baseURL.scheme, url.host == context.baseURL.host {
             openOffscreenPage(url, context: context)
             return
         }
+        guard canOpenWindows?() ?? true else {
+            AppLogger.extensions.info("An extension asked for a window while none may open")
+            return
+        }
         // An extension's own page (a welcome or settings page) can only load
         // with the extension's configuration, so it gets a window of its own.
         if url.scheme == context.baseURL.scheme, let configuration = context.webViewConfiguration {
-            ExtensionPageWindow.open(url: url, configuration: configuration, title: context.webExtension.displayName ?? String(localized: "Extension", bundle: .module))
+            ExtensionPageWindow.open(
+                url: url,
+                configuration: configuration,
+                title: context.webExtension.displayName ?? String(localized: "Extension", bundle: .module),
+                onLeave: { [weak self, weak context] url in
+                    guard let context else { return }
+                    self?.openRequestedPage(url, context: context)
+                }
+            )
+            return
+        }
+        // Its own site, most often to sign in. In the browser, or in a
+        // service's store, the extension would never see that sign-in.
+        if Self.isOwnSite(url, of: context.webExtension), let store = controller.configuration.defaultWebsiteDataStore {
+            InAppBrowserWindow.openForExtension(
+                url,
+                store: store,
+                controller: controller,
+                onOpen: { [weak self, opener = recordID(of: context)] in self?.openTab($0, service: nil, opener: opener) },
+                onClose: { [weak self] in self?.pageClosed($0) }
+            )
             return
         }
         onOpenURL?(url)
+    }
+
+    /// Whether `url` is on a site the extension's manifest asks for by name.
+    /// Asking for every site names none.
+    static func isOwnSite(_ url: URL, of webExtension: WKWebExtension) -> Bool {
+        guard ["http", "https"].contains(url.scheme?.lowercased()), let host = url.host else { return false }
+        return ownDomains(of: webExtension.allRequestedMatchPatterns).contains(siteDomain(of: host))
+    }
+
+    /// The registrable domains of the sites `patterns` name.
+    private static func ownDomains(of patterns: some Sequence<WKWebExtension.MatchPattern>) -> Set<String> {
+        let hosts = patterns.compactMap { pattern -> String? in
+            guard !pattern.matchesAllHosts, let host = pattern.host else { return nil }
+            let name = host.hasPrefix("*.") ? String(host.dropFirst(2)) : host
+            return name.isEmpty || name.contains("*") ? nil : name
+        }
+        return Set(hosts.map(siteDomain))
+    }
+
+    /// `host`'s registrable domain. An address stays whole, and a country
+    /// suffix the shared list lacks, such as `com.tw`, still counts as one:
+    /// taken for a site, it would make every `.com.tw` page the extension's.
+    static func siteDomain(of host: String) -> String {
+        let host = host.lowercased()
+        if host.contains(":") || host.allSatisfy({ $0.isNumber || $0 == "." }) { return host }
+        let labels = host.split(separator: ".")
+        let generic: Set<Substring> = ["com", "co", "net", "org", "edu", "gov", "ac", "or", "ne", "go", "gob", "idv"]
+        if labels.count >= 3, labels[labels.count - 1].count == 2, generic.contains(labels[labels.count - 2]) {
+            return labels.suffix(3).joined(separator: ".")
+        }
+        return WebViewCoordinator.captureRegistrableDomain(host)
     }
 
     /// The fragment `ExtensionCompatibility`'s `chrome.offscreen` puts on the

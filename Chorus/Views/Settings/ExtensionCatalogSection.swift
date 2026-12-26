@@ -67,10 +67,7 @@ struct ExtensionCatalogRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "puzzlepiece.extension")
-                .font(.system(size: 18))
-                .frame(width: 24, height: 24)
-                .foregroundStyle(.secondary)
+            icon
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name)
                 Text(entry.localizedSummary).font(.caption).foregroundStyle(.secondary)
@@ -85,6 +82,19 @@ struct ExtensionCatalogRow: View {
             }
             Spacer()
             trailing
+        }
+    }
+
+    /// The publisher's icon, bundled by `scripts/catalog_extension_icons.py`.
+    @ViewBuilder
+    private var icon: some View {
+        if NSImage(named: entry.iconAssetName) != nil {
+            Image(entry.iconAssetName).resizable().aspectRatio(contentMode: .fit).frame(width: 24, height: 24)
+        } else {
+            Image(systemName: "puzzlepiece.extension")
+                .font(.system(size: 18))
+                .frame(width: 24, height: 24)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -103,6 +113,8 @@ struct ExtensionCatalogRow: View {
                 ProgressView().controlSize(.small)
                 Text("Getting\u{2026}").foregroundStyle(.secondary)
             }
+        } else if let system = entry.minimumMacOS, !entry.isSupported() {
+            Text("Needs macOS \(system)").foregroundStyle(.secondary)
         } else {
             Button("Get", action: get)
                 .controlSize(.small)

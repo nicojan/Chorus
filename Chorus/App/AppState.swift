@@ -755,6 +755,7 @@ final class AppState {
         host.onOpenURL = { [weak self] url in
             self?.handleExternalLink(url, from: nil)
         }
+        host.canOpenWindows = { [weak self] in self?.isLocked != true }
         host.onActivateService = { [weak self] serviceID in
             self?.navigateToServiceFromNotification(serviceID)
         }

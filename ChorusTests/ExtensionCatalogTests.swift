@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import Chorus
 @testable import ChorusEngine
@@ -16,6 +17,23 @@ final class ExtensionCatalogTests: XCTestCase {
     /// Catches a typo the lossy decode would hide, and a renamed id.
     func testBundledCatalogHasTheTwelveCheckedEntries() {
         XCTAssertEqual(catalog.entries.map(\.id), pinnedIDs)
+    }
+
+    func testEveryEntryHasABundledIcon() {
+        for entry in catalog.entries {
+            XCTAssertNotNil(NSImage(named: entry.iconAssetName), "\(entry.id): run scripts/catalog_extension_icons.py")
+        }
+    }
+
+    /// Before 27.3 WebKit keeps a site's cookie from its extension, and
+    /// Raindrop.io signs in by cookie.
+    func testRaindropNeedsMacOS27_3() throws {
+        let raindrop = try XCTUnwrap(catalog.entry(id: "raindrop"))
+        for (major, minor, works) in [(15, 7, false), (26, 7, false), (27, 2, false), (27, 3, true), (28, 0, true)] {
+            let system = OperatingSystemVersion(majorVersion: major, minorVersion: minor, patchVersion: 0)
+            XCTAssertEqual(raindrop.isSupported(on: system), works, "\(major).\(minor)")
+        }
+        XCTAssertEqual(catalog.entries.filter { $0.minimumMacOS != nil }.map(\.id), ["raindrop"])
     }
 
     func testNoDarkReaderOrViolentmonkey() {

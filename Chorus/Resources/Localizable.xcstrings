@@ -3645,6 +3645,16 @@
         }
       }
     },
+    "Needs macOS %@" : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要 macOS %@"
+          }
+        }
+      }
+    },
     "Never" : {
       "localizations" : {
         "zh-Hant" : {
