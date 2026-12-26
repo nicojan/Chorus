@@ -55,6 +55,20 @@ public final class WebViewPool {
     /// opted into dark theming starts in the right state.
     private(set) var effectiveAppearanceDark = false
 
+    /// Set before the first page to theme with Dark Reader where WebKit's own
+    /// dark mode is available too.
+    public var prefersDarkReader = false
+
+    private var usesWebKitDarkMode: Bool { WebKitDarkMode.isAvailable && !prefersDarkReader }
+
+    /// Sets WebKit's dark mode on `preferences` and returns what Dark Reader
+    /// should still do: nothing, when WebKit does the theming.
+    private func themeWithWebKit(_ injection: DarkReaderSupport.DarkInjection, on preferences: WKPreferences) -> DarkReaderSupport.DarkInjection {
+        guard usesWebKitDarkMode else { return injection }
+        WebKitDarkMode.set(injection == .themed, on: preferences)
+        return .none
+    }
+
     /// The currently active/displayed service
     public private(set) var activeServiceID: UUID?
 
@@ -1064,9 +1078,9 @@ public final class WebViewPool {
         // exposes video PiP through the native media controls automatically.
 
         let controller = WKUserContentController()
-        let injection = DarkReaderSupport.injection(
-            themed: surface.darkThemed,
-            appDark: effectiveAppearanceDark
+        let injection = themeWithWebKit(
+            DarkReaderSupport.injection(themed: surface.darkThemed, appDark: effectiveAppearanceDark),
+            on: config.preferences
         )
         userScriptManager.configureScripts(
             for: surface.id,
@@ -1151,6 +1165,7 @@ public final class WebViewPool {
         to webView: WKWebView,
         surface: WebSurface
     ) {
+        let injection = themeWithWebKit(injection, on: webView.configuration.preferences)
         let world = DarkReaderSupport.world
         switch injection {
         case .themed:

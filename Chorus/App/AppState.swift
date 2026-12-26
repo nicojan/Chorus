@@ -641,6 +641,9 @@ final class AppState {
             userScriptManager: userScriptManager,
             contentBlocker: contentBlocker
         )
+        // A way back if WebKit's dark mode looks wrong on a service:
+        // `defaults write com.nicojan.Chorus themeWithDarkReader -bool YES`.
+        webViewPool.prefersDarkReader = UserDefaults.standard.bool(forKey: "themeWithDarkReader")
         self.networkMonitor = NetworkMonitor()
 
         loadAppPreferences()

@@ -9,6 +9,10 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 - Settings > Extensions now lists extensions we tried in Chorus: Bitwarden, Proton Pass, uBlock Origin Lite, Consent-O-Matic, Simple Translate, To DeepL, Obsidian Web Clipper, Raindrop.io, Read Aloud, SponsorBlock, DeArrow and Return YouTube Dislike. Click Get and Chorus downloads the extension from its publisher, on GitHub or addons.mozilla.org, checks the file, and shows what it will be able to do before it goes on. Chorus looks for new versions when it opens and once a day after that, and installs a new version the next time it starts. If a new version asks for more than you allowed, it waits for your OK on the extension's row. Turn off "Update extensions automatically" to update by hand instead. If a new version won't start, Chorus keeps the one you had and doesn't offer that version again. If you added one of these yourself, from a file or with a Mac app, its row says so and doesn't offer a second copy. Chorus doesn't update the copy you added. To ask for another extension, click "Suggest an Extension", which opens a form on GitHub.
 
+### Changed
+
+- On macOS 27.3 and later, a service set to a dark theme now uses the dark mode built into WebKit, the one Safari 27.3 uses. It covers frames inside the page and leaves alone a site that has its own dark theme. Earlier versions of macOS still use Dark Reader.
+
 ## [1.5.44] - 2026-12-26
 
 ### Fixed
