@@ -56,17 +56,6 @@
         }
       }
     },
-    "Its keyboard shortcut doesn't work in Chorus." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "它的鍵盤快速鍵在 Chorus 中無法使用。"
-          }
-        }
-      }
-    },
     "Reads a page or the text you select out loud." : {
       "extractionState" : "manual",
       "localizations" : {

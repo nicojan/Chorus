@@ -773,6 +773,15 @@ public final class WebExtensionHost: NSObject, WebExtensionHosting {
         context.performAction(for: tab)
     }
 
+    /// Runs the first extension in `order` that has the event's keyboard
+    /// shortcut. Returns false when none does. The app calls this for a key
+    /// press none of its own shortcuts use.
+    public func performCommand(for event: NSEvent, order: [UUID]) -> Bool {
+        guard let context = order.lazy.compactMap({ self.contexts[$0] }).first(where: { $0.command(for: event) != nil }) else { return false }
+        syncActiveTab()
+        return context.performCommand(for: event)
+    }
+
     /// The view an extension's popup points at: its toolbar button.
     public func setAnchor(_ view: NSView?, for id: UUID) {
         anchors[id] = view.map(WeakView.init)
