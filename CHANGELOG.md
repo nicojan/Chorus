@@ -9,10 +9,12 @@ All notable changes to Chorus are documented here. Format loosely follows
 
 - Settings > Extensions now lists extensions we tried in Chorus: Bitwarden, Proton Pass, uBlock Origin Lite, Consent-O-Matic, Simple Translate, To DeepL, Obsidian Web Clipper, Raindrop.io, Read Aloud, SponsorBlock, DeArrow and Return YouTube Dislike. Click Get and Chorus downloads the extension from its publisher, on GitHub or addons.mozilla.org, checks the file, and shows what it will be able to do before it goes on. Chorus looks for new versions when it opens and once a day after that, and installs a new version the next time it starts. If a new version asks for more than you allowed, it waits for your OK on the extension's row. Turn off "Update extensions automatically" to update by hand instead. If a new version won't start, Chorus keeps the one you had and doesn't offer that version again. If you added one of these yourself, from a file or with a Mac app, its row says so and doesn't offer a second copy. Chorus doesn't update the copy you added. To ask for another extension, click "Suggest an Extension", which opens a form on GitHub.
 
+## [1.5.44] - 2026-12-26
+
 ### Fixed
 
-- With Show Chorus in set to Dock only, the default, Chorus still showed its icon in the menu bar. It no longer does. To keep the icon, choose Both in Settings > General. jpagh found and fixed this (#59).
 - When a top bar had more services than it could fit, it cut off the tops of the unread badges. The badges now show in full. The same goes for a global services box in the sidebar that is long enough to scroll.
+- With Show Chorus in set to Dock only, the default, Chorus still showed its icon in the menu bar. It no longer does. To keep the icon, choose Both in Settings > General. jpagh found and fixed this (#59).
 
 ## [1.5.43] - 2026-12-25
 

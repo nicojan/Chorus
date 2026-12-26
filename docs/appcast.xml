@@ -3,6 +3,23 @@
     <channel>
         <title>Chorus</title>
         <item>
+            <title>1.5.44</title>
+            <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.44</link>
+            <pubDate>Sat, 26 Dec 2026 11:14:17 +0800</pubDate>
+            <sparkle:version>57</sparkle:version>
+            <sparkle:shortVersionString>1.5.44</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<p>Chorus 1.5.44 shows unread badges in full when the top bar is crowded, and keeps its icon out of the menu bar when you choose Dock only.</p>
+<h3>Fixed</h3>
+<ul>
+<li>When a top bar had more services than it could fit, it cut off the tops of the unread badges. The badges now show in full. The same goes for a global services box in the sidebar that is long enough to scroll.</li>
+<li>With Show Chorus in set to Dock only, the default, Chorus still showed its icon in the menu bar. It no longer does. To keep the icon, choose Both in Settings > General. <a href="https://github.com/jpagh">jpagh</a> found and fixed this (<a href="https://github.com/nicojan/Chorus/pull/59">#59</a>).</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/nicojan/Chorus/releases/download/v1.5.44/Chorus-1.5.44.dmg" length="14293572" type="application/octet-stream" sparkle:edSignature="CiZ262xQPPWQ5zOJpuXN5AQ07Oefmt1obRlVYI1K04tv7Vm7chxbm5gQY70QW4U7+Agd7GBRVst1CYRUqBTwDA=="/>
+        </item>
+        <item>
             <title>1.5.43</title>
             <link>https://github.com/nicojan/Chorus/releases/tag/v1.5.43</link>
             <pubDate>Fri, 25 Dec 2026 14:50:24 +0800</pubDate>
