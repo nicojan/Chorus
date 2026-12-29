@@ -44,6 +44,8 @@ struct SpaceHeaderView: View {
     /// True while the palette this header opens is on screen. Held by the owner
     /// so the header can draw itself as pressed for as long as it is.
     var isPaletteOpen: Bool = false
+    /// The header's width in the horizontal bar. See `BarHeaderWidth`.
+    var barWidth: CGFloat = SpaceHeaderView.barHeaderWidth
     let action: () -> Void
 
     @State private var isHovering = false
@@ -53,10 +55,11 @@ struct SpaceHeaderView: View {
     /// The nameless header: the emoji alone, matching the compact service cell
     /// under it.
     static let compactWidth: CGFloat = ServiceRowView.compactRailCellWidth
-    /// The horizontal bar's header is a fixed width rather than hugging its
+    /// The horizontal bar's header has a set width rather than hugging its
     /// name: it is the leftmost thing in the bar and a header that resized on
-    /// every space switch would shove every service tab sideways.
-    static let barHeaderWidth: CGFloat = 150
+    /// every space switch would shove every service tab sideways. The width is
+    /// the user's to drag, within `BarHeaderWidth`'s range.
+    static let barHeaderWidth: CGFloat = BarHeaderWidth.defaultWidth
     static let barHeaderHeight: CGFloat = 32
 
     private static let cornerRadius: CGFloat = 8
@@ -143,7 +146,7 @@ struct SpaceHeaderView: View {
         }
         .padding(.horizontal, Self.gutter)
         .frame(
-            width: axis == .vertical ? ServiceRowView.rowWidth(forRail: railWidth) : Self.barHeaderWidth,
+            width: axis == .vertical ? ServiceRowView.rowWidth(forRail: railWidth) : BarHeaderWidth.clamp(barWidth),
             height: axis == .vertical ? Self.headerHeight : Self.barHeaderHeight
         )
     }
@@ -163,5 +166,20 @@ struct SpaceHeaderView: View {
             return AnyShapeStyle(ChorusColor.hoverFill)
         }
         return AnyShapeStyle(Color.clear)
+    }
+}
+
+/// The range the horizontal bar's space header can be dragged across, by the
+/// line between it and the service tabs (`BarHeaderResizeHandle`). The low end
+/// still shows the emoji, a few letters and the chevron; the high end stops a
+/// long name from eating the bar the tabs need.
+enum BarHeaderWidth {
+    static let defaultsKey = "spaceHeaderBarWidth"
+    static let defaultWidth: CGFloat = 150
+    static let minWidth: CGFloat = 110
+    static let maxWidth: CGFloat = 320
+
+    static func clamp(_ width: CGFloat) -> CGFloat {
+        Swift.min(maxWidth, Swift.max(minWidth, width))
     }
 }
