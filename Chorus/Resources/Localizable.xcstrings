@@ -2385,6 +2385,16 @@
         }
       }
     },
+    "Drag to resize. Double-click to reset." : {
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖移可調整大小。按兩下可還原。"
+          }
+        }
+      }
+    },
     "Drag to resize. Pull it far to the left for icons only." : {
       "localizations" : {
         "zh-Hant" : {

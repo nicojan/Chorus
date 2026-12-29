@@ -68,6 +68,8 @@ struct UnifiedRailView: View {
     /// The space strip's names setting, which global rows follow when this
     /// view draws them inside the strip. See `globalsOnly`.
     @AppStorage(SpaceStripMetrics.defaultsKey) private var stripShowsNames = true
+    /// The space header's width in the horizontal bar. See `BarHeaderWidth`.
+    @AppStorage(BarHeaderWidth.defaultsKey) private var barHeaderWidth = Double(BarHeaderWidth.defaultWidth)
     /// Where the global group sits. See `GlobalPlacement`. Read here rather
     /// than through `GlobalPlacement.current()` so a change redraws the rail.
     @AppStorage(GlobalPlacement.edgeKey) private var globalEdgeRaw = GlobalEdge.start.rawValue
@@ -820,7 +822,7 @@ struct UnifiedRailView: View {
                 spaceHeader
                     .padding(.leading, leadingInset)
 
-                Divider().frame(width: 1, height: 20)
+                BarHeaderResizeHandle(width: $barHeaderWidth)
             }
 
             if globalsLead {
@@ -899,7 +901,8 @@ struct UnifiedRailView: View {
             needsAttention: !muted && appState.badgeManager.needsAttention(anyOf: serviceIDs),
             isMuted: muted,
             showsName: axis == .horizontal || showServiceNames,
-            isPaletteOpen: showingPalette
+            isPaletteOpen: showingPalette,
+            barWidth: CGFloat(barHeaderWidth)
         ) {
             showingPalette = true
         }

@@ -8,6 +8,11 @@ All notable changes to Chorus are documented here. Format loosely follows
 ### Added
 
 - Settings > Extensions now lists extensions we tried in Chorus: Bitwarden, Proton Pass, uBlock Origin Lite, Consent-O-Matic, Simple Translate, To DeepL, Obsidian Web Clipper, Raindrop.io, Read Aloud, SponsorBlock, DeArrow and Return YouTube Dislike. Click Get and Chorus downloads the extension from its publisher, on GitHub or addons.mozilla.org, checks the file, and shows what it will be able to do before it goes on. Chorus looks for new versions when it opens and once a day after that, and installs a new version the next time it starts. If a new version asks for more than you allowed, it waits for your OK on the extension's row. Turn off "Update extensions automatically" to update by hand instead. If a new version won't start, Chorus keeps the one you had and doesn't offer that version again. If you added one of these yourself, from a file or with a Mac app, its row says so and doesn't offer a second copy. Chorus doesn't update the copy you added. To ask for another extension, click "Suggest an Extension", which opens a form on GitHub.
+- In the top bar layout, drag the line between the space switcher and the services to make the switcher wider or narrower, so a long space name fits. It goes from 110 to 320 points and keeps the width you leave it at. Double-click the line to go back to the default.
+
+### Fixed
+
+- In the sidebar layouts, the pointer turned into a resize arrow above the sidebar's edge, next to the back and forward buttons, but dragging there did nothing. The arrow now shows only where a drag works.
 
 ## [1.5.44] - 2026-12-26
 

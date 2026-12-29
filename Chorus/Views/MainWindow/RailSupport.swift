@@ -683,7 +683,6 @@ struct RailWidthHandle: View {
             .frame(width: Self.width)
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
-            .padding(.top, topInset)
             .resizeCursor()
             .gesture(
                 DragGesture(minimumDistance: 1, coordinateSpace: .global)
@@ -698,6 +697,9 @@ struct RailWidthHandle: View {
                     }
                     .onEnded { _ in namesAtStart = nil }
             )
+            // The inset goes on last, after the cursor and the drag, so the
+            // band above the handle shows no resize arrow it cannot honour.
+            .padding(.top, topInset)
             .help(showsNames ? "Drag left to hide names" : "Drag right to show names")
             .accessibilityHidden(true)
     }
@@ -777,7 +779,6 @@ struct RailResizeHandle: View {
             .frame(width: ChorusCard.gutter)
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
-            .padding(.top, topInset)
             .resizeCursor()
             .gesture(
                 DragGesture(minimumDistance: 1, coordinateSpace: .global)
@@ -807,7 +808,50 @@ struct RailResizeHandle: View {
                     }
                     .onEnded { _ in startWidth = nil }
             )
+            // The inset goes on last, after the cursor and the drag, so the
+            // band above the handle shows no resize arrow it cannot honour.
+            .padding(.top, topInset)
             .help(showsNames ? "Drag to resize. Pull it far to the left for icons only." : "Drag to the right to show names.")
+            .accessibilityHidden(true)
+    }
+}
+
+/// The line between the horizontal bar's space header and its tabs. Dragging
+/// it widens or narrows the header within `BarHeaderWidth`'s range, so a long
+/// space name can show whole; a double-click puts it back to the default. The
+/// line itself stays 1 point wide, and the grab area reaches 4 points past it
+/// on each side without taking room from the bar.
+struct BarHeaderResizeHandle: View {
+    @Binding var width: Double
+    /// The header's width when this drag began.
+    @State private var startWidth: CGFloat?
+
+    var body: some View {
+        Divider()
+            .frame(width: 1, height: 20)
+            .frame(maxHeight: .infinity)
+            .padding(.horizontal, 4)
+            .contentShape(Rectangle())
+            .resizeCursor()
+            .gesture(
+                DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                    .onChanged { value in
+                        let start = startWidth ?? BarHeaderWidth.clamp(CGFloat(width))
+                        startWidth = start
+                        let next = Double(BarHeaderWidth.clamp(start + value.translation.width))
+                        guard next != width else { return }
+                        // Follows the pointer: no animation, or it lags.
+                        var transaction = Transaction()
+                        transaction.disablesAnimations = true
+                        withTransaction(transaction) { width = next }
+                    }
+                    .onEnded { _ in startWidth = nil }
+            )
+            .simultaneousGesture(TapGesture(count: 2).onEnded {
+                width = Double(BarHeaderWidth.defaultWidth)
+            })
+            .padding(.horizontal, -4)
+            .help("Drag to resize. Double-click to reset.")
             .accessibilityHidden(true)
     }
 }
