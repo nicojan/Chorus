@@ -55,6 +55,37 @@ with more stars than Chorus has so far.
   see a dot on a service while its camera or mic is live.
 - **Resilient.** Pauses polling when offline or asleep, recovers from WebContent
   crashes with backoff, and never deletes your data without consent.
+- **Links for scripts and launchers.** A `chorus://` link opens a service or a
+  space from Raycast, Alfred, Shortcuts or the shell. See below.
+
+## Open a service from a script
+
+Chorus answers `chorus://` links, so a launcher or a script can open a service
+or a space in one step:
+
+| Link | What it does |
+| --- | --- |
+| `chorus://service/Teams` | Opens Teams, and switches to its space if you're in another one. |
+| `chorus://service/Slack?space=Work` | Opens the Slack in your Work space, when more than one service is called Slack. |
+| `chorus://space/Work` | Switches to the Work space. |
+
+From the shell:
+
+```sh
+open "chorus://service/Teams"
+open "chorus://space/Side%20Projects"
+```
+
+- Names ignore case and accents. A whole name beats part of one, so `teams`
+  opens Teams even if you also have Teams Work, and `wor` opens Teams Work if
+  nothing else has "wor" in its name.
+- Write a space in a name as `%20`.
+- You can use a service's or space's id instead of its name.
+- If no service fits the name, or more than one does, Chorus opens the quick
+  switcher with the name typed in, so you can pick. A space name that fits
+  nothing changes nothing.
+- The link works whether Chorus is open or not, and brings its window to the
+  front.
 
 ## How Chorus compares
 

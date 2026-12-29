@@ -56,6 +56,9 @@ final class AppState {
     }
     var showAddService = false
     var showQuickSwitcher = false
+    /// Text the Quick Switcher opens with, set by a `chorus://` link that
+    /// named no single service. The switcher reads it once and clears it.
+    var quickSwitcherQuery: String?
     /// The tab Add Service opens on next, set by a tip's "Show Me". The sheet
     /// reads it once and clears it.
     var pendingAddServiceTab: AddServiceSheet.AddServiceTab?
@@ -3893,7 +3896,7 @@ final class AppState {
 
     /// Selects `service`, moving to a space that contains it when the current
     /// one does not, so the selection is visible in the sidebar.
-    private func select(_ service: ServiceInstance) {
+    func select(_ service: ServiceInstance) {
         // Guard the link relationships first: reading `$0.space.id` on a link
         // whose Space was deleted (a dangling link that outlived StoreRepair)
         // faults the freed model and traps. Reading `.modelContext` is safe.

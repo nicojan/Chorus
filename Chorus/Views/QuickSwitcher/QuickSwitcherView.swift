@@ -67,7 +67,11 @@ struct QuickSwitcherView: View {
         .onChange(of: linksSignature) {
             recomputeResults()
         }
+        // A `chorus://` link that names no single service while the switcher
+        // is already open. See `takeLinkQuery`.
+        .onChange(of: appState.quickSwitcherQuery) { takeLinkQuery() }
         .onAppear {
+            takeLinkQuery()
             recomputeResults()
             // Focus set during onAppear is dropped while the overlay is still
             // joining the window (the rail kept the keys), so ask again a beat
@@ -84,6 +88,14 @@ struct QuickSwitcherView: View {
 
     private func dismiss() {
         appState.showQuickSwitcher = false
+    }
+
+    /// A `chorus://` link that named no single service opens the switcher on
+    /// its text. See `AppState.open(_:)`.
+    private func takeLinkQuery() {
+        guard let query = appState.quickSwitcherQuery else { return }
+        appState.quickSwitcherQuery = nil
+        searchText = query
     }
 
     /// A stable string signature of the links' displayed content, so onChange

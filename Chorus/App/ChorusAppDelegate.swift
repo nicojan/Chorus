@@ -6,7 +6,13 @@ import AppKit
 final class ChorusAppDelegate: NSObject, NSApplicationDelegate {
     /// Set once the main window appears. Until then there are no pages to
     /// release, and a quit goes straight through.
-    weak var appState: AppState?
+    weak var appState: AppState? {
+        didSet { openPendingURLs() }
+    }
+
+    /// `chorus://` links that came before the main window first appeared, as
+    /// the link that launched Chorus does. They open once `appState` is set.
+    private var pendingURLs: [URL] = []
 
     /// Opens the main window, from SwiftUI's `openWindow`. The main window
     /// sets it when it first appears.
@@ -42,6 +48,25 @@ final class ChorusAppDelegate: NSObject, NSApplicationDelegate {
         item.target = self
         menu.addItem(item)
         return menu
+    }
+
+    /// A `chorus://` link from a script, a launcher or another app. Chorus
+    /// comes forward for any of them, even one that names nothing it can
+    /// find, so the link never seems to do nothing. See `ChorusURL`.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        let links = urls.filter(ChorusURL.isChorusURL)
+        guard !links.isEmpty else { return }
+        pendingURLs += links
+        openPendingURLs()
+        NSApp.activate()
+        showMainWindow()
+    }
+
+    private func openPendingURLs() {
+        guard let appState, !pendingURLs.isEmpty else { return }
+        let links = pendingURLs
+        pendingURLs = []
+        for link in links { appState.open(link) }
     }
 
     @objc func showMainWindowFromDockMenu(_ sender: Any?) {
