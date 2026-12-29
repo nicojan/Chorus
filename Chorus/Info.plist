@@ -31,6 +31,19 @@
     <true/>
     <key>SUScheduledCheckInterval</key>
     <integer>86400</integer>
+    <!-- chorus://service/<name> and chorus://space/<name> pick a service
+         or a space from a script or a launcher. See ChorusURL.swift. -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.nicojan.Chorus</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>chorus</string>
+            </array>
+        </dict>
+    </array>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>
